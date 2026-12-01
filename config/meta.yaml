@@ -68,7 +68,7 @@ accounts:
       - https://hnrss.org/frontpage?points=300
 
 cadence:
-  queue_target: 24         # one daily run fills a day of posts per account (pending + approved)
+  queue_target: 5          # posts per account per day (pending + approved); was 24, cut 2026-12-01 (owner choice: flat ~350 views/day regardless of volume)
   write_batch: 6           # drafts per write job
   min_gap_minutes: 30      # between two posts on one account; the hourly cloud cron can start late
   post_hours_vn: [0, 24]   # 24/7 at user request; publish window in Vietnam time (UTC+7)

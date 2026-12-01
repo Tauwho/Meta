@@ -54,7 +54,7 @@ jobs:
           printf 'THREADS_A_TOKEN=%s\nTHREADS_A_USER_ID=%s\nTHREADS_B_TOKEN=%s\nTHREADS_B_USER_ID=%s\n' \
             "$A_TOKEN" "$A_USER" "$B_TOKEN" "$B_USER" > .env
       # 50-min gap per account: an early or extra run (manual, cron) never posts twice in an hour
-      - run: meta publish --min-gap 50
+      - run: meta publish --min-gap 270
       - name: Commit publish events
         if: always()
         run: |
