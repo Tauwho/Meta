@@ -68,11 +68,12 @@ accounts:
       - https://hnrss.org/frontpage?points=300
 
 cadence:
-  queue_target: 5          # posts per account per day (pending + approved); was 24, cut 2026-12-01 (owner choice: flat ~350 views/day regardless of volume)
+  queue_target: 10         # posts per account in the queue (pending + approved); ~2 days of runway, output stays ~5/day (min-gap 270 in publish.yml); 5 until 2026-12-13 (owner choice: buffer for missed daily runs)
   write_batch: 6           # drafts per write job
   min_gap_minutes: 30      # between two posts on one account; the hourly cloud cron can start late
   post_hours_vn: [0, 24]   # 24/7 at user request; publish window in Vietnam time (UTC+7)
-  max_age_hours: 36        # trend posts older than this are expired instead of published
+  max_age_hours: 36        # news posts older than this are expired instead of published
+  take_max_age_hours: 120  # timeless `take` posts live 5 days: the reserve when a daily run is missed
   max_jobs_per_run: 30     # the daily run stops after this many agent jobs
 
 publish:

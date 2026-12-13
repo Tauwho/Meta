@@ -259,3 +259,18 @@ def test_shared_feeds_false_drops_vn_trends(repo, monkeypatch):
     monkeypatch.setattr(trends, "_fetch", lambda url: fetched.append(url) or GT)
     trends.collect("B")
     assert fetched == ["https://example.com/feed"]
+
+
+def test_takes_outlive_news_and_news_publishes_first(repo, monkeypatch):
+    config.settings()["cadence"].update(max_age_hours=36, take_max_age_hours=120)
+    at = datetime(2026, 11, 27, 5, 0, tzinfo=timezone.utc)  # 12:00 in Vietnam
+    monkeypatch.setattr(config, "now", lambda: at)
+    ps = [{"id": "old-take", "account": "A", "state": "approved", "kind": "take",
+           "created": posts.iso(at - timedelta(hours=60))},
+          {"id": "old-news", "account": "A", "state": "approved", "kind": "news",
+           "created": posts.iso(at - timedelta(hours=40))},
+          {"id": "news", "account": "A", "state": "approved", "kind": "news",
+           "created": posts.iso(at - timedelta(hours=2))}]
+    assert posts.expire_stale(ps) == 1
+    assert [p["state"] for p in ps] == ["approved", "expired", "approved"]
+    assert posts.due(ps, "A", at)["id"] == "news"  # expires at +34h, the take at +60h

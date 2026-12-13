@@ -205,11 +205,18 @@ def apply_reviews(data: dict) -> dict:
 
 # ---------- publishing choice ----------
 
+def _expires(p: dict) -> datetime:
+    """`take` posts are timeless, so they live longer and carry the feed through missed daily runs."""
+    cad = config.settings()["cadence"]
+    hours = cad.get("take_max_age_hours", cad["max_age_hours"]) if p.get("kind") == "take" else cad["max_age_hours"]
+    return _ts(p, "created") + timedelta(hours=hours)
+
+
 def expire_stale(posts: list[dict]) -> int:
-    cutoff = config.now() - timedelta(hours=config.settings()["cadence"]["max_age_hours"])
+    now = config.now()
     n = 0
     for p in posts:
-        if p["state"] in ("pending", "approved") and _ts(p, "created") < cutoff:
+        if p["state"] in ("pending", "approved") and _expires(p) < now:
             p["state"] = "expired"
             n += 1
     return n
@@ -217,7 +224,7 @@ def expire_stale(posts: list[dict]) -> int:
 
 def due(posts: list[dict], account: str, at: datetime, ignore_gap: bool = False,
         gap_minutes: int | None = None) -> dict | None:
-    """Oldest approved post for the account, if the posting window and gap allow one now."""
+    """Approved post that expires soonest (news before reserve takes), if the window and gap allow one now."""
     cad = config.settings()["cadence"]
     start, end = cad["post_hours_vn"]
     if not start <= at.astimezone(config.VN).hour < end:
@@ -228,4 +235,4 @@ def due(posts: list[dict], account: str, at: datetime, ignore_gap: bool = False,
         if at - last < timedelta(minutes=gap_minutes or cad["min_gap_minutes"]):
             return None
     ready = [p for p in posts if p["account"] == account and p["state"] == "approved"]
-    return min(ready, key=lambda p: p["created"]) if ready else None
+    return min(ready, key=lambda p: (_expires(p), p["created"])) if ready else None
