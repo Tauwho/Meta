@@ -29,7 +29,9 @@ def host(png: Path) -> str:
     rel = png.relative_to(repo()).as_posix()
     _git("pull", "-q", "--ff-only")
     _git("add", rel)
-    _git("commit", "-q", "-m", f"card {rel}")
+    # A retry after a failed push finds the card already committed: nothing staged, only push.
+    if subprocess.run(["git", "-C", str(repo()), "diff", "--cached", "--quiet", "--", rel]).returncode:
+        _git("commit", "-q", "-m", f"card {rel}")
     _git("push", "-q")
     url = RAW + rel
     for _ in range(12):  # raw.githubusercontent.com can lag a few seconds after a push
