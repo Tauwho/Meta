@@ -8,6 +8,8 @@ Runs **once a day at 06:00** (local time). It tops each account's queue up to 10
 
 Work in `C:\Data\Singapore\SMU\Meta`. CLI: `.venv\Scripts\meta.exe` (if missing: `python -m venv .venv` then `.venv\Scripts\python -m pip install -e .`).
 
+On Linux: work in the folder this repo is cloned in, CLI `.venv/bin/meta`, and read every `.venv\Scripts\python` below as `.venv/bin/python`. `scripts/setup-linux.sh` installs everything.
+
 1. `git pull --rebase --autostash`, then `meta track` (if it fails with a token error, see Self-healing and continue).
 2. Check the cloud publisher: `gh run list --workflow publish -L 6`. If recent runs failed, `gh run view <id> --log-failed`, and look in `data/events.jsonl` for `last_error` entries; fix with **Self-healing** below. If no run is in progress or queued and none started in the last 2 hours, the chain broke: restart it with `gh workflow run publish.yml` (the gap check makes an extra run safe).
 3. Loop until `meta agent next` says done, at most **30 jobs** (usually 1-2 write + 1-2 review jobs per account top the queue up to 10):
