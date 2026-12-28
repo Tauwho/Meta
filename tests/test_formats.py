@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from meta_engine import agent, cli, config, media, metrics, posts, threads, trends, video
+from meta_engine import agent, cli, config, media, metrics, posts, quality, threads, trends, video
 
 REPO = Path(__file__).resolve().parents[1]
 SAMPLES = {a: json.loads((REPO / "samples" / f"{a}.json").read_text(encoding="utf-8"))["posts"] for a in "AB"}
@@ -44,23 +44,39 @@ def test_samples_and_examples_follow_their_own_rules(repo):
     for account, items in SAMPLES.items():
         assert len(posts.add_drafts(account, {"posts": items})) == len(items)
         for name in posts.formats(account):
-            assert sum(p["format"] == name for p in items) == 3
+            assert sum(p["format"] == name for p in items) == 2
             example = json.loads((REPO / "prompts" / "examples" / f"{name}.json").read_text(encoding="utf-8"))
             assert example["format"] == name
             posts.check_format(account, example, name)
     assert {p["topic"] for p in SAMPLES["A"]}.isdisjoint(p["topic"] for p in SAMPLES["B"])
 
 
+def shot(n, **kw):
+    """Change one shot of a storyboard."""
+    return lambda v: v["shots"][n].update(kw)
+
+
 @pytest.mark.parametrize("change, message", [
-    (lambda v: v["scenes"][0].update(place="moon"), "place"),
-    (lambda v: v["scenes"][0]["actors"][0].update(who="tam"), "who"),  # the other account's host
-    (lambda v: v["scenes"][0].update(secs=0.8), "too short to read"),
-    (lambda v: v["scenes"][0].update(actors=[{"who": "goy", "move": "enter"}], say={}), "first frame"),
-    (lambda v: v["scenes"].insert(1, copy.deepcopy(v["scenes"][0])), "repeats"),
-    (lambda v: v["scenes"][2].update(props=[{"icon": "ab"}]), "emoji"),
-    (lambda v: v.update(scenes=v["scenes"][:2]), "lasts"),
+    (shot(0, place="moon"), "place"),
+    (shot(0, actors=[{"who": "tam"}]), "who"),  # the other account's host
+    (shot(0, actors=[{"who": "goy", "move": "enter"}], cam="wide", say={}), "already be there"),
+    (shot(0, actors=[]), "first picture"),
+    (shot(3, cam="two"), "same picture"),
+    (shot(1, cam="close:vit"), "no face"),
+    (shot(1, props=[{"icon": "🍰"}]), "emoji"),
+    (shot(1, say={"who": "vit", "text": "ủa gì vậy ta"}), "not in the shot"),
+    (shot(1, say={"who": "goy", "text": "nè " * 30}), "characters"),
+    (shot(1, music="techno"), "music"),
+    (shot(1, sfx=["bang"]), "sfx"),
+    (shot(3, hold=2.6, say={"who": "goy", "text": "trời ơi cái bánh kem của tui đâu mất tiêu rồi"}), "split it"),
+    (shot(-1, hold=0.3), "last picture"),
+    (shot(-1, pause=0, hold=0.9, say={"who": "vit", "text": "tui nói năm phút nữa là năm phút nữa thôi", "how": "fast"}), "9 words"),
+    (lambda v: [x.pop("music", None) for x in v["shots"][1:]], "music never changes"),
+    (lambda v: [x.pop("say", None) for x in v["shots"]], "no spoken line|words"),
+    (lambda v: v.update(shots=v["shots"][:3]), "4-16 shots"),
     (lambda v: v.update(title=""), "title"),
-    (lambda v: v.update(scenes=["x", "y"]), "shape"),
+    (lambda v: v.update(shots=["x", "y", "z", "t"]), "shape"),
+    (lambda v: v.update(scenes=v.pop("shots")), "old voiceless format"),
 ])
 def test_storyboard_that_cannot_be_drawn_or_read_is_refused(repo, change, message):
     p = sample()
@@ -80,7 +96,7 @@ def test_format_needs_a_video_and_claims_need_a_source(repo):
 
 def test_accounts_never_cross_each_other_or_tiktok(repo):
     p = sample()
-    p["video"]["scenes"][1]["note"] = "crush nhắn nè"  # the words on screen count too
+    p["video"]["shots"][1]["note"] = "crush nhắn nè"  # the words on screen count too
     with pytest.raises(ValueError, match="crush"):
         posts.add_drafts("A", {"posts": [p]})
     with pytest.raises(ValueError, match="OTP|otp"):
@@ -101,9 +117,10 @@ def test_accounts_never_cross_each_other_or_tiktok(repo):
 def test_review_cannot_wave_a_broken_storyboard_through(repo):
     (pid,) = posts.add_drafts("A", {"posts": [sample()]})
     job = agent.plan()
-    assert job["stage"] == "review" and "scenes" in job["prompt"]
+    assert job["stage"] == "review" and "shots" in job["prompt"]
+    assert (repo / "jobs" / "stills" / f"{pid}.png").exists() and f"{pid}.png" in job["prompt"]  # the reviewer sees pictures
     broken = sample()["video"]
-    broken["scenes"][0]["place"] = "moon"
+    broken["shots"][0]["place"] = "moon"
     fix = {"id": pid, "verdict": "fix", "score": 8, "text": "tui nói rồi mà"}
     with pytest.raises(ValueError, match="place"):
         posts.apply_reviews({"reviews": [{**fix, "video": broken}]})
@@ -123,12 +140,14 @@ def test_write_job_shows_formats_kit_and_follows_shares(repo):
 def test_video_waits_until_hosted_then_publishes_as_video(repo, monkeypatch):
     pid = approve()
     assert posts.due(posts.load(), "A", AT) is None  # the cloud cannot render it
-    monkeypatch.setattr(video, "render", lambda v, account, out: out)
+    monkeypatch.setattr(quality, "make", lambda v, account, out: ([], {"lufs": -14.1}))
     monkeypatch.setattr(media, "repo", lambda: repo / "media")
     monkeypatch.setattr(media, "prune", lambda: 0)
     monkeypatch.setattr(media, "host", lambda path: "https://cdn/" + path.name)
     cli.cmd_cards(None)
     assert posts.due(posts.load(), "A", AT)["id"] == pid
+    unchecked = [{**p, "quality": {}} for p in posts.load()]
+    assert posts.due(unchecked, "A", AT) is None  # hosted, but nobody checked it
     sent = {}
     monkeypatch.setattr(config, "active_accounts", lambda: {"A": {}})
     monkeypatch.setattr(cli, "_already_live", lambda acc, text: None)
@@ -173,10 +192,33 @@ def test_numbers_are_frozen_at_48h_without_our_own_reply(repo, monkeypatch):
     assert "votri: 1 posts, median 50 views, 0 got a reply" in out and "too few to judge" in out
 
 
-def test_short_video_renders_to_what_threads_accepts(tmp_path):
-    if not shutil.which("ffmpeg"):
-        pytest.skip("ffmpeg is only needed on the machine that renders")
-    v = {"title": "thử", "scenes": [{"place": "nha", "secs": 0.8, "actors": [{"who": "goy"}]},
-                                    {"place": "bep", "secs": 0.8, "actors": [{"who": "meo"}]}]}
-    data = video.render(v, "A", tmp_path / "v.mp4").read_bytes()
-    assert 0 < data.find(b"moov") < data.find(b"mdat") and b"elst" not in data
+def test_refused_video_goes_back_once_then_is_dropped(repo, monkeypatch):
+    pid = approve()
+    monkeypatch.setattr(quality, "make", lambda v, account, out: (["loudness -29 LUFS"], {"lufs": -29}))
+    monkeypatch.setattr(media, "repo", lambda: repo / "media")
+    monkeypatch.setattr(media, "prune", lambda: 0)
+    monkeypatch.setattr(media, "host", lambda path: pytest.fail("a refused video was hosted"))
+    with pytest.raises(SystemExit, match="loudness"):
+        cli.cmd_cards(None)
+    assert posts.load()[0]["state"] == "draft" and "loudness -29" in agent.plan()["prompt"]
+    ps = posts.load()
+    ps[0]["state"] = "approved"
+    posts.save(ps)
+    with pytest.raises(SystemExit, match="rejected"):
+        cli.cmd_cards(None)
+    assert posts.find(posts.load(), pid)["state"] == "rejected"
+
+
+def test_old_voiceless_videos_never_go_out(repo, monkeypatch):
+    old = {"id": "o", "account": "A", "state": "approved", "created": posts.iso(AT), "kind": "take", "video_url": "https://cdn/o.mp4",
+           "text": "x", "format": "votri", "category": "", "reply": "", "sources": [], "topic": "cũ",
+           "video": {"title": "cũ", "scenes": [{"place": "bep", "secs": 2, "note": "3 phút sau"}]}}
+    assert posts.due([old], "A", AT) is None
+    posts.save([old])
+    monkeypatch.setattr(media, "repo", lambda: repo / "media")
+    monkeypatch.setattr(media, "prune", lambda: 0)
+    assert agent.plan()["stage"] == "write"  # and they do not fill the queue either
+    cli.cmd_queue(None)
+    with pytest.raises(SystemExit, match="voiceless"):
+        cli.cmd_cards(None)
+    assert posts.load()[0]["state"] == "rejected"

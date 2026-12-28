@@ -1,125 +1,25 @@
 {
  "format": "pov",
- "topic": "Sếp nói xíu thôi",
- "category": "boss",
- "why_now": "send it to a colleague at 5 p.m.",
- "video": {
-  "title": "POV: sếp nói “xíu thôi”",
-  "scenes": [
-   {
-    "place": "vanphong",
-    "secs": 2.2,
-    "actors": [
-     {
-      "who": "tam",
-      "at": "left",
-      "mood": "calm",
-      "pose": "down",
-      "move": "idle"
-     },
-     {
-      "who": "sep",
-      "at": "right",
-      "mood": "happy",
-      "pose": "wave",
-      "move": "enter"
-     }
-    ],
-    "say": {
-     "who": "sep",
-     "text": "em rảnh không, xíu thôi"
-    }
-   },
-   {
-    "place": "vanphong",
-    "secs": 1.6,
-    "actors": [
-     {
-      "who": "tam",
-      "at": "center",
-      "mood": "happy",
-      "pose": "down",
-      "move": "idle"
-     }
-    ],
-    "say": {
-     "who": "tam",
-     "text": "dạ rảnh"
-    }
-   },
-   {
-    "place": "vanphong",
-    "secs": 2.0,
-    "actors": [
-     {
-      "who": "tam",
-      "at": "left",
-      "mood": "shock",
-      "pose": "down",
-      "move": "idle"
-     }
-    ],
-    "props": [
-     {
-      "icon": "📚",
-      "at": "right",
-      "level": "floor",
-      "move": "grow"
-     }
-    ],
-    "note": "xíu"
-   },
-   {
-    "place": "hop",
-    "secs": 2.0,
-    "actors": [
-     {
-      "who": "tam",
-      "at": "left",
-      "mood": "tired",
-      "pose": "down",
-      "move": "idle"
-     }
-    ],
-    "props": [
-     {
-      "icon": "📚",
-      "at": "right",
-      "level": "floor",
-      "move": "idle"
-     }
-    ],
-    "note": "21:47"
-   },
-   {
-    "place": "vanphong",
-    "secs": 2.2,
-    "actors": [
-     {
-      "who": "sep",
-      "at": "right",
-      "mood": "happy",
-      "pose": "point",
-      "move": "idle"
-     },
-     {
-      "who": "tam",
-      "at": "left",
-      "mood": "calm",
-      "pose": "down",
-      "move": "sink"
-     }
-    ],
-    "say": {
-     "who": "sep",
-     "text": "còn một xíu nữa nè"
-    }
-   }
-  ]
- },
- "text": "đơn vị đo lường khó hiểu nhất chỗ làm",
+ "topic": "Tan làm đúng 17:30",
+ "category": "leaving-on-time",
+ "why_now": "send it at 17:29",
+ "text": "3 giây dài nhất trong ngày",
  "card": "",
  "topic_tag": "Đi làm",
- "reply": "quy đổi giùm mình: 1 xíu = 4 tiếng, 2 xíu = cuối tuần",
- "sources": []
+ "reply": "hai chữ “em ơi” sau 17:25 nên bị cấm nha ae",
+ "sources": [],
+ "video": {
+  "title": "POV: định về đúng 17:30",
+  "shots": [
+   {"place": "vanphong", "music": "tense", "cam": "two", "cam_move": "push", "actors": [{"who": "tam", "at": "left", "mood": "suspicious", "pose": "down", "move": "tremble", "look": "dongho", "bag": true}], "props": [{"what": "dongho", "at": "right", "level": "air", "text": "17:29"}], "say": {"who": "tam", "text": "còn một phút nữa thôi", "think": true}},
+   {"cam": "prop:dongho", "cam_move": "still", "props": [{"what": "dongho", "at": "right", "level": "air", "text": "17:30", "move": "shake"}], "sfx": ["ting"], "hold": 0.7},
+   {"cam": "wide", "music": "sneaky", "actors": [{"who": "tam", "at": "center", "mood": "smug", "pose": "down", "move": "sneak", "look": "cam"}], "hold": 1.1},
+   {"cam": "eyes:tam", "cam_move": "punch", "music": "stop", "actors": [{"who": "tam", "mood": "shock", "look": "cam"}], "say": {"who": "sep", "text": "em ơi, khoan đã", "off": true}, "hold": 0.5},
+   {"cam": "two", "cam_move": "still", "actors": [{"who": "tam", "at": "left", "mood": "panic", "pose": "down", "move": "tremble", "look": "cam"}, {"who": "sep", "at": "right", "mood": "calm", "pose": "back", "move": "grow", "look": "tam"}], "say": {"who": "tam", "text": "thôi xong, mất thứ bảy rồi", "think": true, "how": "fast"}, "sfx": ["heart"], "hold": 0.25},
+   {"cam": "mid:sep", "cam_move": "pull", "music": "warm", "actors": [{"who": "tam", "mood": "panic"}, {"who": "sep", "mood": "happy", "pose": "hold", "holds": "du", "holds_state": "dong", "look": "tam"}], "say": {"who": "sep", "text": "mưa đó, cầm dù về nè em"}},
+   {"cam": "close:tam", "cam_move": "push", "actors": [{"who": "tam", "mood": "plead", "pose": "pray", "look": "sep"}, {"who": "sep", "mood": "happy"}], "fx": ["sparkle"], "hold": 0.9},
+   {"place": "duong", "cam": "mid:tam", "cam_move": "still", "actors": [{"who": "tam", "at": "center", "mood": "happy", "pose": "hold", "holds": "du", "holds_state": "mo", "bag": true, "look": "cam"}], "props": [], "fx": ["rain"], "say": {"who": "sep", "text": "bảy giờ sáng mai trả anh nha", "off": true}, "pause": 0.45, "hold": 0.2},
+   {"cam": "close:tam", "cam_move": "punch", "music": "stop", "actors": [{"who": "tam", "mood": "calm", "look": "cam"}], "fx": ["rain"], "hold": 1.3}
+  ]
+ }
 }

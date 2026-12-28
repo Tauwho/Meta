@@ -1,127 +1,24 @@
 {
  "format": "noithiet",
- "topic": "Để mai tính",
- "category": "procrastination",
- "why_now": "send it to the friend who says it daily",
- "video": {
-  "title": "lỡ nói “để mai tính” mà mai tính thiệt",
-  "scenes": [
-   {
-    "place": "phongngu",
-    "secs": 2.2,
-    "actors": [
-     {
-      "who": "goy",
-      "at": "left",
-      "mood": "happy",
-      "pose": "shrug",
-      "move": "idle"
-     },
-     {
-      "who": "vit",
-      "at": "right",
-      "mood": "calm",
-      "pose": "down",
-      "move": "idle"
-     }
-    ],
-    "say": {
-     "who": "goy",
-     "text": "thôi, để mai tính"
-    }
-   },
-   {
-    "place": "phongngu",
-    "secs": 1.6,
-    "actors": [
-     {
-      "who": "goy",
-      "at": "center",
-      "mood": "sleep",
-      "pose": "down",
-      "move": "lie"
-     }
-    ],
-    "note": "sáng hôm sau"
-   },
-   {
-    "place": "nha",
-    "secs": 2.2,
-    "actors": [
-     {
-      "who": "vit",
-      "at": "left",
-      "mood": "happy",
-      "pose": "point",
-      "move": "enter"
-     },
-     {
-      "who": "goy",
-      "at": "right",
-      "mood": "tired",
-      "pose": "down",
-      "move": "idle"
-     }
-    ],
-    "props": [
-     {
-      "icon": "🧮",
-      "at": "center",
-      "level": "floor",
-      "move": "hop"
-     }
-    ],
-    "say": {
-     "who": "vit",
-     "text": "mai rồi nè, tính đi"
-    }
-   },
-   {
-    "place": "nha",
-    "secs": 1.8,
-    "actors": [
-     {
-      "who": "goy",
-      "at": "center",
-      "mood": "shock",
-      "pose": "up",
-      "move": "shake"
-     }
-    ],
-    "props": [
-     {
-      "icon": "🧮",
-      "at": "left",
-      "level": "air",
-      "move": "fall"
-     },
-     {
-      "icon": "🧮",
-      "at": "right",
-      "level": "air",
-      "move": "fall"
-     }
-    ]
-   },
-   {
-    "place": "trong",
-    "secs": 2.2,
-    "actors": [
-     {
-      "who": "goy",
-      "at": "center",
-      "mood": "calm",
-      "pose": "down",
-      "move": "sink"
-     }
-    ],
-    "note": "để mốt tính"
-   }
-  ]
- },
- "text": "tui nói cho có thôi mà",
+ "topic": "Cho xin một miếng thôi",
+ "category": "food",
+ "why_now": "send it to the friend who never orders",
+ "text": "về mặt kỹ thuật thì nó không có nói dối",
  "card": "",
- "topic_tag": "Hài hước",
- "reply": "đời tui có 3 mốc thời gian: để đó, để mai, để mốt",
- "sources": []
+ "topic_tag": "Mèo",
+ "reply": "từ đó tui ăn bánh trong phòng tắm",
+ "sources": [],
+ "video": {
+  "title": "nó nói “một miếng thôi”",
+  "shots": [
+   {"place": "nha", "music": "sneaky", "cam": "close:meo", "cam_move": "push", "actors": [{"who": "meo", "at": "right", "mood": "plead", "pose": "pray", "look": "cam"}, {"who": "goy", "at": "left", "mood": "suspicious", "pose": "hold", "holds": "banh", "look": "meo"}], "say": {"who": "meo", "text": "cho xin miếng bánh đi"}},
+   {"cam": "two", "actors": [{"who": "goy", "mood": "suspicious"}, {"who": "meo", "mood": "plead", "look": "goy"}], "say": {"who": "goy", "text": "một miếng thôi đó nha"}},
+   {"cam": "mid:meo", "cam_move": "still", "actors": [{"who": "goy"}, {"who": "meo", "mood": "calm", "pose": "down", "look": "cam"}], "say": {"who": "meo", "text": "ừ. đúng một miếng."}, "hold": 0.35},
+   {"cam": "two", "cam_move": "still", "music": "stop", "actors": [{"who": "goy", "mood": "happy", "look": "meo"}, {"who": "meo", "mood": "happy", "move": "chomp"}], "fx": ["crumbs"], "hold": 1.5},
+   {"cam": "close:goy", "cam_move": "push", "actors": [{"who": "goy", "mood": "calm", "look": "cam"}, {"who": "meo", "mood": "calm", "move": "full"}], "sfx": ["crickets"], "hold": 1.2},
+   {"cam": "mid:meo", "cam_move": "still", "music": "sneaky", "actors": [{"who": "goy"}, {"who": "meo", "mood": "smug", "pose": "shrug", "look": "goy"}], "say": {"who": "meo", "text": "thì đúng một miếng mà"}, "hold": 0.5},
+   {"place": "phongngu", "cam": "mid:goy", "cam_move": "drift", "music": "night", "note": "3 giờ sáng", "actors": [{"who": "goy", "at": "left", "mood": "suspicious", "pose": "hold", "holds": "banh", "holds_state": "mieng", "look": "right"}], "fx": ["dark"], "hold": 1.3},
+   {"cam": "two", "cam_move": "push", "music": "stop", "note": "", "actors": [{"who": "goy", "mood": "shock", "look": "meo"}, {"who": "meo", "at": "right", "mood": "calm", "pose": "down", "move": "lurk"}], "fx": ["dark"], "say": {"who": "meo", "text": "cho xin miếng đi", "how": "slow"}, "pause": 0.6, "hold": 1.0}
+  ]
+ }
 }

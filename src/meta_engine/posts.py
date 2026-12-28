@@ -10,7 +10,7 @@ import json
 import re
 from datetime import datetime, timedelta
 
-from . import config, video
+from . import config, quality, video
 
 MAX_CHARS = 500  # Threads hard limit per post
 CARD_CHARS = 160  # beyond this the card text gets too small to read in the feed
@@ -295,6 +295,23 @@ def expire_stale(posts: list[dict]) -> int:
     return n
 
 
+def can_go_out(p: dict) -> bool:
+    """A video needs a hosted file that passed every check in quality.py; without the stamp it never leaves."""
+    return not p.get("video") or bool(p.get("video_url")) and quality.passed(p)
+
+
+def refuse_video(p: dict, problems: list[str]) -> str:
+    """A video that failed its checks goes back to the reviewer with the reasons, once; the second time it is dropped."""
+    p["refused"] = p.get("refused", 0) + 1
+    p["video_url"] = ""
+    if p["refused"] >= 2 or video.legacy(p["video"]):
+        p["state"] = "rejected"
+        p["review"] = {**p.get("review", {}), "reason": "video refused: " + "; ".join(problems)[:400]}
+    else:
+        p["state"] = "draft"
+    return p["state"]
+
+
 def due(posts: list[dict], account: str, at: datetime, ignore_gap: bool = False,
         gap_minutes: int | None = None) -> dict | None:
     """Approved post that expires soonest (news before reserve takes), if the window and gap allow one now."""
@@ -316,6 +333,5 @@ def due(posts: list[dict], account: str, at: datetime, ignore_gap: bool = False,
         last = max(_ts(p, "published_at") for p in published)
         if at - last < timedelta(minutes=gap_minutes or cad["min_gap_minutes"]):
             return None
-    ready = [p for p in posts if p["account"] == account and p["state"] == "approved"
-             and (not p.get("video") or p.get("video_url"))]  # a video waits until `meta cards` has hosted it
+    ready = [p for p in posts if p["account"] == account and p["state"] == "approved" and can_go_out(p)]
     return min(ready, key=lambda p: (_expires(p), p["created"])) if ready else None

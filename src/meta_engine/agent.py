@@ -15,7 +15,7 @@ import json
 from datetime import date, timedelta
 from pathlib import Path
 
-from . import config, metrics, posts, trends, video
+from . import config, metrics, posts, props, sound, stage, trends, video, voice
 
 
 def jobs_dir() -> Path:
@@ -88,14 +88,35 @@ def _format_guide(account: str, names: list[str], examples: bool) -> str:
 
 
 def _kit(account: str) -> str:
-    """What the video renderer can draw, straight from the renderer, so prompt and code never disagree."""
+    """What the engine can draw, film and play, straight from the engine, so prompt and code never disagree."""
     def names(d):
         return "; ".join(f"`{k}` {v}" for k, v in d.items())
     return "\n".join([
-        f"- place: {names(video.PLACES)}", f"- who (only these): {names(video.CAST[account])}",
-        f"- at: {', '.join(video.AT)}; props also have level: {', '.join(video.LEVELS)}",
+        f"- place: {names(video.PLACES)}", f"- who (only these; each has its own voice): {names(video.CAST[account])}",
+        f"- at: {', '.join(stage.AT)} (one character per place). look: {', '.join(video.LOOKS)}, or the name of a character or thing in the shot",
         f"- mood: {', '.join(video.MOODS)}", f"- pose: {', '.join(video.POSES)}",
-        f"- move (actors and props): {', '.join(video.MOVES)}", "- props.icon: any one single emoji, drawn as a sticker; `\"big\": true` doubles it"])
+        f"- move: {', '.join(stage.MOVES)}. `chomp` eats what the other one holds (or the prop with move `eaten`), `full` a round belly, "
+        "`lurk` two eyes rising in the dark (with fx dark), `peek` a head from below, `sink` melting from shame, `float` the soul leaving",
+        f"- holds: any prop below, with holds_state and holds_text; pose `hold` shows it best. `\"bag\": true` puts a backpack on",
+        "- props.what: " + "; ".join(f"`{k}` {v[3]}" for k, v in props.PROPS.items()),
+        f"- props.level: {', '.join(stage.LEVELS)} (`front` = big, near the camera). props.move: {', '.join(stage.PROP_MOVES)}. "
+        "size 0.4-2.5. `face`: a mood; the thing gets a face and may speak",
+        "- cam: wide | two | mid:<who> | close:<who> | eyes:<who> | prop:<what>. cam_move: " + ", ".join(stage.CAM_MOVES),
+        f"- music: {names(sound.MUSIC)}; `stop` silence", f"- sfx: {names(sound.SFX)}", f"- fx: {names(video.FX)}",
+        f"- say.how: {', '.join(voice.HOW)}"])
+
+
+def _stills(batch: list[dict]) -> str:
+    """A sheet of stills per drafted video, so the reviewer judges pictures and not only JSON."""
+    rows = []
+    for p in batch:
+        if not p.get("video") or video.legacy(p["video"]):
+            continue
+        try:
+            rows.append(f"- {p['id']}: {video.sheet(p['video'], p['account'], jobs_dir() / 'stills' / (p['id'] + '.png'))}")
+        except OSError as e:  # no fonts on this machine
+            return f"(no stills: {e})"
+    return "\n".join(rows) or "(no videos)"
 
 
 def _season(account: str) -> str:
@@ -125,16 +146,18 @@ def plan() -> dict | None:
         account = drafts[0]["account"]
         batch = [p for p in drafts if p["account"] == account]
         acc = config.settings()["accounts"][account]
-        view = [{k: p.get(k, "") for k in ("id", "format", "topic", "kind", "category", "video", "why_now", "text", "card", "reply", "topic_tag", "poll", "quote_post_id", "sources")}
+        view = [{**{k: p.get(k, "") for k in ("id", "format", "topic", "kind", "category", "video", "why_now", "text", "card", "reply", "topic_tag", "poll", "quote_post_id", "sources")},
+                 **({"refused_by_the_renderer": p["quality"]["problems"]} if p.get("refused") and p.get("quality") else {})}
                 for p in batch]
         return {"stage": "review", "account": account, "web": True, "prompt": config.prompt(
             "review", account=account, persona=acc["persona"], min_score=config.settings()["review"]["min_score"],
             drafts=json.dumps(view, ensure_ascii=False, indent=2), recent=_recent(all_posts, account),
-            others=_others(all_posts, account), kit=_kit(account),
+            others=_others(all_posts, account), kit=_kit(account), stills=_stills(batch),
             formats=_format_guide(account, [p.get("format", "") for p in batch], examples=False))}
     cad = config.settings()["cadence"]
     def ready_count(account):
-        return sum(1 for p in all_posts if p["account"] == account and p["state"] in ("pending", "approved"))
+        return sum(1 for p in all_posts if p["account"] == account and p["state"] in ("pending", "approved")
+                   and not video.legacy(p.get("video")))  # the old voiceless ones never go out
 
     # emptiest queue first, so one account never starves the others within a run's job limit
     for account, acc in sorted(config.active_accounts().items(), key=lambda kv: ready_count(kv[0])):

@@ -1,13 +1,13 @@
 # Meta engine settings. Every stage reads this; edit by hand, never during an agent run.
 #
-# Short cartoons, drawn by our own code (video.py). Nothing overlaps: not between the accounts, not with TikTok
+# Short cartoons, drawn and voiced by our own code (video.py, voice.py, sound.py). Nothing overlaps: not between the accounts, not with TikTok
 # (dating dilemmas, lists about love, scam stories and phone-safety checks live there and nowhere here).
 # One test decides: it happens at HOME or on the street, with family, friends or a cat -> A.
 # It happens at WORK or in CLASS, or a work thing is talking -> B. Why: ../THREADS_REVAMP_PLAN.md.
 #
 # `formats`: what each account makes. `share` = how often it comes up (0 = off). The other keys are rules the
 # code enforces on every draft and every review fix (posts.check_format):
-#   kind: take | news    video: true + secs: [min, max]    card: required | none (default: optional)
+#   kind: take | news    video: true + secs: [min, max] with the voices    card: required | none (default: optional)
 #   max_chars    reply: true    sources: true
 # Any post that mentions a study, survey or police warning needs a source, whatever its format.
 
@@ -38,26 +38,30 @@ accounts:
         share: 2
         kind: take
         video: true
-        secs: [8, 16]
+        secs: [8, 17]
         max_chars: 160
         reply: true
         brief: >
           A thing every Vietnamese person SAYS WITHOUT MEANING IT ("nhà không có gì ăn đâu", "5 phút nữa tới") comes
-          true, exactly as said. 4-6 scenes: the phrase; the other one believes it; it happens literally; it gets one
-          step worse; a deadpan last picture. The title names the phrase, so the joke is clear in the first second.
-          The phrase must be one people really use every day; if you have to explain it, pick another.
+          true, exactly as said. 6-9 shots: somebody says the phrase, close up; the other one believes it; it happens
+          literally, in one big picture; the silent face; the culprit defends the phrase word for word; one step worse.
+          The title names the phrase, so the joke is clear in the first second. Everybody in the picture speaks with
+          their own voice; nobody narrates. The phrase must be one people really use every day; if you have to explain
+          it, pick another.
       votri:
         name: Mặt vô tri
         share: 1
         kind: take
         video: true
-        secs: [5, 10]
+        secs: [6, 14]
         max_chars: 140
         reply: true
         brief: >
-          ONE TINY EMBARRASSMENT everybody has had, and the raccoon's blank face through it. 2-5 scenes, few words. The
-          title is the situation ("mở tủ lạnh lần thứ 7..."). The face stays calm while the world gets worse; no
-          punchline is explained. It must work as a reply to somebody else's post: people reuse it to say "tui đó".
+          ONE TINY EMBARRASSMENT everybody has had, and the raccoon's blank face through it. 5-8 shots, at most three
+          lines. The title is the situation ("mở tủ lạnh lần thứ 7"). The raccoon's mouth stays shut: we hear only its
+          inner voice (`think`), and perhaps one thing or person who says what everybody would. The face stays calm
+          while the world gets worse; silence is the joke. The last thought answers the first one. It must work as a
+          reply to somebody else's post: people reuse it to say "tui đó".
       tin:                       # NEWS, off since the 2026-12 revamp; set share to 1-2 to bring it back (owner's call)
         name: Hóng chuyện
         share: 0
@@ -105,14 +109,15 @@ accounts:
         share: 2
         kind: take
         video: true
-        secs: [8, 16]
+        secs: [8, 17]
         max_chars: 160
         reply: true
         brief: >
           ONE SCHOOL OR WORK MOMENT everybody has lived; at least every second one is from class (school jokes travel
-          further than office ones). The title starts with "POV:". 4-6 scenes: the ordinary start;
-          the sentence that ruins it, in the exact words people use; the polite face; what happens inside, drawn
-          literally (the brain walks out, the boy melts); a last picture with a small turn. The turn may be kind.
+          further than office ones). The title starts with "POV:". 7-9 shots: the hope, already
+          moving; the sentence that ruins it, in the exact words people use, best from outside the picture (`off`); the
+          eyes; the polite face with the panic in his inner voice (`think`), or drawn literally (the brain walks out,
+          the boy melts); a small turn, which may be kind; one last cost, and his face. He speaks aloud only to be polite.
       hopkin:
         name: Đồ nghề họp kín
         share: 1
@@ -122,10 +127,11 @@ accounts:
         max_chars: 160
         reply: true
         brief: >
-          HIS THINGS TALK BEHIND HIS BACK. 4-6 scenes, place `hop` unless he walks in. ONE object brags about its job
-          ("có tui là ổng thức tới sáng"), another doubts it, then he appears and the picture proves the bragging wrong
-          at once. Two or three speakers at most, one short line each. The title names the object and its claim. What
-          makes it work: the reader recognises their own habit.
+          HIS THINGS TALK BEHIND HIS BACK. 6-9 shots, place `hop` unless he walks in. ONE object brags about its job
+          ("có tui là ổng thức tới sáng"), to boastful music; another doubts it; cut to him, and the picture proves the
+          bragging wrong at once, with the music gone; the other one throws the boast back; a last word from somebody
+          who knew all along. Two or three voices, short lines. The title names the object and its claim. What makes it
+          work: the reader recognises their own habit.
       tin:                       # NEWS, off since the 2026-12 revamp; set share to 1-2 to bring it back (owner's call)
         name: Tin công nghệ
         share: 0

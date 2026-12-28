@@ -14,11 +14,38 @@ step() {
   echo "updating $name"; "$@"; echo "$want" > ".setup/$name"
 }
 need() { command -v "$1" >/dev/null || { echo "MISSING $1: the owner must run: sudo apt install $2" >&2; exit 1; }; }
-py() { [ -x .venv/bin/python ] || python3 -m venv .venv; .venv/bin/pip -q install -e ".[dev]"; }
+py() { [ -x .venv/bin/python ] || python3 -m venv .venv; .venv/bin/pip -q install -e ".[dev]" uv; }
+# The voices (VieNeu-TTS) and the ear that checks them (Whisper) need Python 3.11 and about 1.3 GB of their own.
+voice() {
+  [ -x .venv-voice/bin/python ] || .venv/bin/uv venv -q --python 3.11 --seed .venv-voice
+  .venv-voice/bin/pip -q install -r requirements-voice.txt
+}
+# About 1.1 GB of models. The TikTok engine next door has the same files: link them instead of downloading again.
+models() {
+  mkdir -p model-cache
+  local there=../TikTok/model-cache
+  for m in vieneu whisper-small; do
+    [ -e "model-cache/$m" ] || { [ -d "$there/$m" ] && cp -al "$there/$m" "model-cache/$m"; } 2>/dev/null || true
+  done
+  HF_HOME="$PWD/model-cache/vieneu" .venv-voice/bin/python - <<'PY'
+from huggingface_hub import snapshot_download as get
+get("pnnbao-ump/VieNeu-TTS-v3-Turbo", revision="b5daee790bf7f94da74232259b4d8388dd2b80a7")
+get("OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX", revision="ceff0d0749bfb3fa2d61149794ec6feef0d1e1ae")
+get("Systran/faster-whisper-small", local_dir="model-cache/whisper-small")
+PY
+}
+# One spoken and heard line: a broken voice must stop the setup, not the third video of the night.
+speaks() { .venv/bin/python -c "from meta_engine import voice; print(voice.record([{'who': 'goy', 'text': 'để mai tính nha'}], 'A')[0]['heard'])"; }
 media() { [ -d media/.git ] || git clone -q https://github.com/Tauwho/meta-media.git media; }
 
 need python3 python3-venv; need gh gh; need git git; need ffmpeg ffmpeg
+ffmpeg -hide_banner -filters 2>/dev/null | grep -q ' rubberband ' || { echo "MISSING the rubberband filter in ffmpeg: the owner must run: sudo apt install ffmpeg" >&2; exit 1; }
+fc-list | grep -q 'NotoSans-Bold.ttf' || { echo "MISSING font Noto Sans: the owner must run: sudo apt install fonts-noto-core" >&2; exit 1; }
+fc-list | grep -q 'NotoSans-Black' || { echo "MISSING font Noto Sans Black: the owner must run: sudo apt install fonts-noto-extra" >&2; exit 1; }
 step python .venv/bin/meta pyproject.toml -- py
+step voice .venv-voice/bin/python requirements-voice.txt -- voice
+step models model-cache/whisper-small/model.bin requirements-voice.txt -- models
+step speaks .setup/models src/meta_engine/voice.py src/meta_engine/voice_worker.py -- speaks
 media
 git -C media pull -q --rebase --autostash
 echo "setup done"

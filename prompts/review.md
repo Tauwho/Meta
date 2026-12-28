@@ -8,13 +8,19 @@ $persona
 
 $formats
 
-## Drawing kit
+## Kit
 
 $kit
 
 ## Drafts
 
 $drafts
+
+## Stills of the drafts
+
+Two pictures per shot, in order, with their times. Open each file with the Read tool and look at it before you judge the video.
+
+$stills
 
 ## Topics this account already covered recently
 
@@ -29,9 +35,17 @@ $others
 1. **Whose topic is it?** Home, family, food, sleep, street, cat = @goycoon. Work, class, talking work things = @comtumb. Love and dating, scams and phone safety = TikTok. News and politics = nobody while the persona drops them. On the wrong side, or a version of a topic listed above = reject. Do not rescue it with a new angle.
 2. **Hard rules**: real people, brands or agencies, borrowed characters or known jokes, politics, religion, sexual/gore, danger to copy, fake engagement, invented experience told as real. Any breach = reject. A joke at the cost of a region, accent, body, gender, age or poverty = reject.
 3. **Facts.** If `text`, `reply` or the video states a fact, a study or a warning, open the `sources` and check it. Wrong or unverifiable = remove the claim (fix) or reject.
-4. **Play the storyboard in your head with the sound off.** Is the situation clear in the first second from title and picture? Does each scene change something? Is the speaker's line possible for that speaker? Is the last picture held, and is the joke left unexplained? Fix weak moves, moods, seconds and lines by returning the full new `video`.
+4. **Watch it.** Go through the stills, then read every line aloud at its place. Answer these; a "no" must be fixed (return the full new `video`) or the draft is rejected:
+   - *Opening*: would the first picture alone stop a thumb? A strong face, or something wrong, and somebody acting at once. A calm person in a room is a no.
+   - *Question*: by second 3, do I know what should happen, and do I want to see whether it does?
+   - *Middle*: does every shot change what I know or feel? Two shots with the same information: cut one. Is there one silent face after the turn?
+   - *Punchline*: does the last shot go one step further than I expected, in a picture, with air after it? Cover the last two shots: if you guessed them, it does not land. An ending that only comments, explains or poses is a no.
+   - *On mute*: do pictures and bubbles tell the whole joke without sound?
+   - *Aloud*: would that character really say it, that short, with that pause? Does the music change or stop where the joke turns?
+   - *Pictures*: is the thing the joke is about big enough to see on a phone? Is anybody hidden, cut off, or looking the wrong way?
+   A draft with `refused_by_the_renderer` failed the machine's checks for exactly those reasons: fix that first. "garbled voice" or "not understood" means: say it in other, plainer words.
 5. **Voice.** Check title, lines, caption and reply against "How Vietnamese Threads actually sounds": the persona's pronoun, natural particles, no AI tells, no teacher tone, no engagement bait. The caption must not describe the video. `topic_tag` must be the one fitting, popular topic.
-6. **Score 1-10**: how likely is a young Vietnamese viewer to send this to one particular person, or to answer "y chang tui"? 9-10: I know exactly who. 7-8: likely. 5-6: I would smile and scroll. Below $min_score = reject. A joke that needs explaining, or that could come from any country, scores at most 6.
+6. **Score 1-10**: how likely is a young Vietnamese viewer to send this to one particular person, or to answer "y chang tui"? 9-10: I know exactly who. 7-8: likely. 5-6: I would smile and scroll. Below $min_score = reject. A joke that needs explaining, or that could come from any country, scores at most 6. So does a video with a weak opening, a flat middle or a punchline that does not land and that you could not repair: a good idea is not enough.
 7. Verdict:
    - "pass": publish as is.
    - "fix": you rewrote something. Always give the full `text`, plus whatever else changed. The checked rules still apply: the code refuses a fix that breaks them. No links in text.
@@ -45,7 +59,7 @@ Only this JSON object, one review per draft id:
   {"id": "draft id", "verdict": "pass | fix | reject", "score": 1-10,
    "reason": "one line, naming what you checked",
    "text": "full caption (only for fix)",
-   "video": {"title": "...", "scenes": ["the full corrected storyboard (optional, only for fix)"]},
+   "video": {"title": "...", "shots": ["the full corrected storyboard (optional, only for fix)"]},
    "reply": "rewritten reply (optional, only for fix)",
    "topic_tag": "corrected topic tag (optional, only for fix)",
    "sources": ["full corrected list of opened URLs (optional, only for fix)"]}

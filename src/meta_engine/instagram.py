@@ -22,7 +22,7 @@ from getpass import getpass
 
 from dotenv import set_key
 
-from . import config, posts, threads
+from . import config, posts, quality, threads
 
 GRAPH = "https://graph.instagram.com"
 FB_GRAPH = "https://graph.facebook.com/v27.0"
@@ -143,11 +143,36 @@ def publish(slot, container) -> str:
     sys.exit(f"Instagram container timed out after {WAIT_SECONDS}s")
 
 
+READ = "views,reach,likes,comments,shares,saved,ig_reels_avg_watch_time,reels_skip_rate"
+NEEDS = "instagram_manage_insights"
+
+
+class NoPermission(Exception):
+    """The token may post but not read numbers."""
+
+
+def insights(slot, media_id) -> dict:
+    """A Reel's numbers as Instagram gives them. Watch time and skip rate can take 48 hours to appear."""
+    base, _, tok = _api(slot)
+    try:
+        rows = _get(f"{media_id}/insights", base=base, metric=READ, access_token=tok).get("data", [])
+    except SystemExit as e:
+        if "(#10)" in str(e) or "does not have permission" in str(e):
+            raise NoPermission(f"the Instagram token of account {slot} lacks the permission {NEEDS} (docs/INSTAGRAM.md)") from None
+        raise
+    out = {}
+    for r in rows:
+        value = (r.get("values") or [{}])[0].get("value", (r.get("total_value") or {}).get("value"))
+        if value is not None:
+            out[r["name"]] = value
+    return out
+
+
 def due(all_posts: list[dict], slot: str) -> dict | None:
     """The oldest video already live on Threads, young enough, and not yet on Instagram."""
     cutoff = config.now() - timedelta(hours=(config.settings().get("instagram") or {}).get("max_age_hours", 12))
     waiting = [p for p in all_posts if p["account"] == slot and p["state"] == "published" and p.get("video_url")
-               and not p.get("ig_done") and p.get("ig_errors", 0) < 3 and posts._ts(p, "published_at") > cutoff]
+               and quality.passed(p) and not p.get("ig_done") and p.get("ig_errors", 0) < 3 and posts._ts(p, "published_at") > cutoff]
     return min(waiting, key=lambda p: p["published_at"]) if waiting else None
 
 

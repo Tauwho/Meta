@@ -13,7 +13,7 @@ About 30 minutes for both accounts. Only you can do steps 1 to 3: they need your
    - At <https://developers.facebook.com/apps> press "Create app". Use case: "Manage messaging & content on Instagram". When it asks for a business portfolio, choose yours. No App Review and no publishing needed.
 
 **3. Create the tokens.** In the new app: "Use cases", "Customise", then **"API setup with Unified login"** in the left menu.
-   - "Configure your app": "Create new configuration". Token expiration: **Never**, if it offers the choice. Permissions needed: `instagram_basic` and `instagram_content_publish` (Meta also forces `instagram_manage_messages`; the engine does not use it). Remove the ads permissions with "Edit permissions". Press "Use this configuration". If a redirect URL is required, enter `https://localhost/`.
+   - "Configure your app": "Create new configuration". Token expiration: **Never**, if it offers the choice. Permissions needed: `instagram_basic`, `instagram_content_publish` and, to read watch time and skip rate, `instagram_manage_insights` (Meta also forces `instagram_manage_messages`; the engine does not use it). Remove the ads permissions with "Edit permissions". Press "Use this configuration". If a redirect URL is required, enter `https://localhost/`.
    - "Generate access tokens": "Add account" for @goycoon and for @comtumb. Accept each invitation on instagram.com, logged in as that account: Settings, "Website permissions", "Apps and websites", "Tester invites".
    - Press "Generate token" next to @goycoon, log in, pick a portfolio and the Instagram account, and copy the token: it is shown only once. If you share both accounts in that login, the one token works for both.
    - Skip webhooks and App Review.
@@ -50,7 +50,18 @@ If Threads is set to share posts to Instagram automatically, switch that off, or
 - The AI label follows `publish.ai_label`: off for both.
 - To stop: `instagram: enabled: false` in `config/meta.yaml`.
 - `meta delete` removes a post from Threads only. Delete the Reel in the Instagram app.
-- Instagram numbers are not read yet, so the writer still learns from Threads alone.
+- `meta track` reads each Reel's views, reach, likes, comments, shares, saves, average watch time and skip rate, and stores them with the post (`ig_insights`, and `ig48` once the post is 48 hours old). The writer sees the medians per format. Without the permission below it says so once and goes on with the Threads numbers.
+
+## Watch time and skip rate: one permission is missing
+
+Checked on 28 December 2026 with both live Reels: Instagram answers `(#10) Application does not have permission for this action`. The token has `instagram_basic`, `instagram_content_publish` and `instagram_manage_messages`; reading numbers needs **`instagram_manage_insights`** as well. Only you can add it:
+
+1. In the Meta app: "Use cases", "Customise", "API setup with Unified login", "Edit permissions", add `instagram_manage_insights`, save the configuration.
+2. "Generate token" again, log in, tick both Instagram accounts, copy the token.
+3. In the `Meta` folder: `.venv/bin/meta ig-auth A`, `.venv/bin/meta ig-auth B` (the same token if it covers both), then `.venv/bin/meta push-secrets`.
+4. `.venv/bin/meta track` should now end with a number of Reels.
+
+What the numbers mean ([Meta's reference](https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media/insights)): `ig_reels_avg_watch_time` is the average time played; `reels_skip_rate` the share of first views that left within 3 seconds, marked by Meta as estimated and still in development. Both can take 48 hours to appear.
 
 ## What Meta's documentation says (read 28 December 2026)
 

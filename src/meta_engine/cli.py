@@ -10,7 +10,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from . import agent, card, config, instagram, media, metrics, posts, threads, trends, video
+from . import agent, card, config, instagram, media, metrics, posts, quality, threads, trends, video
 
 
 def cmd_agent(a):
@@ -28,7 +28,9 @@ def cmd_agent(a):
 def _media_line(p):
     if p.get("video"):
         v = p["video"]
-        return (f"video {video.seconds(v):.0f}s ({'hosted' if p.get('video_url') else 'not hosted yet'}): "
+        state = ("OLD VOICELESS FORMAT, will not go out" if video.legacy(v) else "checked and hosted" if posts.can_go_out(p)
+                 else "not rendered yet" if not p.get("refused") else "refused: " + "; ".join((p.get("quality") or {}).get("problems", [])))
+        return (f"video {video.seconds(v):.0f}s ({state}): "
                 + " | ".join(video.words(v).splitlines()))
     return f"card: {p.get('card') or '-'}"
 
@@ -90,8 +92,13 @@ def cmd_preview(a):
     for p in posts.load():
         if p["state"] not in ("draft", "pending", "approved") or (a.ids and p["id"] not in a.ids):
             continue
-        if p.get("video"):
-            print(video.render(p["video"], p["account"], out / f"{p['id']}.mp4"))
+        if p.get("video") and video.legacy(p["video"]):
+            print(f"{p['id']}: old voiceless format, not rendered")
+        elif p.get("video"):
+            print(video.sheet(p["video"], p["account"], out / f"{p['id']}.png"))
+            if not a.stills:
+                bad, r = quality.make(p["video"], p["account"], out / f"{p['id']}.mp4")
+                print(f"{out / (p['id'] + '.mp4')}: " + ("; ".join(bad) or f"passed, {r['seconds']}s, {r['lufs']} LUFS"))
         elif p.get("card"):
             print(_render(p["account"], p, out / f"{p['id']}.png"))
 
@@ -99,15 +106,26 @@ def cmd_preview(a):
 def cmd_cards(a):
     """Render and host the card or video of every queued post now: the cloud publisher has no fonts, ffmpeg or media/."""
     all_posts = posts.load()
-    n = 0
-    if any(p.get("video") and not p.get("video_url") and p["state"] in ("approved", "pending") for p in all_posts):
+    n, refused = 0, []
+    if any(p.get("video") and not posts.can_go_out(p) and p["state"] in ("approved", "pending") for p in all_posts):
         media.prune()
     for p in all_posts:
         if p["state"] not in ("approved", "pending"):
             continue
-        if p.get("video") and not p.get("video_url"):
-            p["video_url"] = media.host(video.render(p["video"], p["account"],
-                                                     media.repo() / p["account"] / f"{p['id']}.mp4"))
+        if p.get("video") and not posts.can_go_out(p):
+            out = media.repo() / p["account"] / f"{p['id']}.mp4"
+            if video.legacy(p["video"]):
+                bad, report = ["old voiceless format"], {}
+            else:
+                bad, report = quality.make(p["video"], p["account"], out)
+            p["quality"] = quality.stamp(bad, report)
+            if bad:
+                out.unlink(missing_ok=True)
+                state = posts.refuse_video(p, bad)
+                refused.append(f"{p['id']} -> {state}: " + "; ".join(bad))
+                posts.save(all_posts)
+                continue
+            p["video_url"] = media.host(out)
         elif p.get("card") and not p.get("image_url"):
             _card_url(p["account"], p)
         else:
@@ -115,6 +133,8 @@ def cmd_cards(a):
         n += 1
         posts.save(all_posts)
     print(f"{n} card(s) and video(s) hosted")
+    if refused:  # drafts go back through `meta agent next`; the exit code makes sure somebody notices
+        sys.exit("refused:\n" + "\n".join(refused))
 
 
 def _already_live(account, text):
@@ -281,6 +301,20 @@ def cmd_track(a):
             errors.append(f"{p['id']}: {e}")
             if threads.is_account_level(e):
                 blocked.add(p["account"])
+    reels, closed = 0, set()  # Instagram never holds up the Threads numbers
+    for p in all_posts:
+        slot = p["account"]
+        if p["state"] != "published" or not p.get("ig_media_id") or slot in closed or not instagram.account(slot) \
+                or posts._ts(p, "published_at") <= cutoff:
+            continue
+        try:
+            metrics.record_reel(p, instagram.insights(slot, p["ig_media_id"]))
+            reels += 1
+        except instagram.NoPermission as e:
+            print(f"note: no Instagram watch time or skip rate: {e}", file=sys.stderr)
+            closed.add(slot)
+        except SystemExit as e:
+            errors.append(f"{p['id']} on Instagram: {e}")
     posts.save(all_posts)
     for account in config.active_accounts():
         if account in blocked:
@@ -291,7 +325,7 @@ def cmd_track(a):
             print(f"{account}: {count} follower(s)")
         except (SystemExit, KeyError, IndexError) as e:
             errors.append(f"{account} followers: {e}")
-    print(f"insights updated for {n} post(s)")
+    print(f"insights updated for {n} post(s) and {reels} Reel(s)")
     for e in errors:
         print(f"warning: {e}", file=sys.stderr)
     if blocked or (errors and not n):
@@ -377,6 +411,7 @@ def main(argv=None):
     pv = sub.add_parser("preview", help="render videos and cards of drafts and queued posts to a local folder (nothing is hosted)")
     pv.add_argument("ids", nargs="*")
     pv.add_argument("--out", default="preview")
+    pv.add_argument("--stills", action="store_true", help="only a sheet of stills per video: seconds, not minutes")
     pv.set_defaults(fn=cmd_preview)
     sub.add_parser("push-secrets", help="copy Threads tokens from .env to GitHub Actions secrets").set_defaults(fn=cmd_push_secrets)
     sub.add_parser("keepalive", help="refresh tokens older than 6 days, then push-secrets").set_defaults(fn=cmd_keepalive)

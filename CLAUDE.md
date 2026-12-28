@@ -4,7 +4,10 @@
 - Read `docs/POLICY.md` before changing anything that decides what gets published. Do not remove the review stage, the source requirement, or the hard rules in `prompts/system.md`; do not flip `publish.require_approval` unless the user asks.
 - Only the official Threads and Instagram APIs publish (Instagram: `instagram.py`, `docs/INSTAGRAM.md`, dormant without tokens). No browser automation of Threads/Instagram, no likes/follows/engagement automation, and the two accounts never interact with each other.
 - Tokens and the app secret live only in `.env`; never print, log or commit them.
-- Posts are cartoons: formats and account split in `config/meta.yaml`, drawing in `video.py`. No topic is shared between the accounts or with `../TikTok`.
+- Posts are cartoons: formats and account split in `config/meta.yaml`, rules and timing in `video.py`, pictures in `stage.py`/`draw.py`/`props.py`, voices in `voice.py` (cast table `VOICES`), music, effects and mix in `sound.py`. No topic is shared between the accounts or with `../TikTok`.
+- Every video passes `quality.py` or it does not go out: `posts.can_go_out` needs its stamp. Never weaken a check to let a video through, and never fall back to a voiceless one.
+- Voices are local presets of VieNeu-TTS (Apache-2.0). No cloned voices, no Edge voices, nothing paid without asking. Models and recordings stay in `model-cache/` (gitignored).
+- `video.py`, `voice.py`, `sound.py` and `quality.py` are imported by the cloud publisher, which has no numpy: import it inside functions.
 - Post state lives in `data/posts.jsonl` (`posts.py`); agent jobs are `write` and `review` (`agent.py`).
 - Run `pytest` after changes. Tests never call the network.
 - Commits: no AI co-author trailers.

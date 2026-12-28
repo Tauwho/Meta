@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from meta_engine import config, instagram, posts, threads
+from meta_engine import cli, config, instagram, metrics, posts, quality, threads
 from test_pipeline import repo  # noqa: F401  (fixture)
 
 NOW = datetime(2026, 12, 29, 5, 0, tzinfo=timezone.utc)
@@ -13,7 +13,7 @@ NOW = datetime(2026, 12, 29, 5, 0, tzinfo=timezone.utc)
 def video_post(**kw):
     return {"id": "x-A0", "account": "A", "state": "published", "topic": "Mẹ về", "topic_tag": "Gia đình", "text": "chời ơi",
             "video_url": "https://cdn/x.mp4", "published_at": posts.iso(NOW - timedelta(minutes=5)),
-            "created": posts.iso(NOW - timedelta(days=1)), **kw}
+            "created": posts.iso(NOW - timedelta(days=1)), "quality": quality.stamp([], {"seconds": 14.0}), **kw}
 
 
 @pytest.fixture
@@ -93,7 +93,8 @@ def test_bad_token_is_reported(ig):
 
 def test_only_fresh_published_videos_wait(ig):
     old = video_post(published_at=posts.iso(NOW - timedelta(hours=30)))
-    assert instagram.due([old, video_post(video_url=""), video_post(state="approved")], "A") is None
+    unchecked = video_post(quality={})
+    assert instagram.due([old, unchecked, video_post(video_url=""), video_post(state="approved")], "A") is None
 
 
 def test_auth_refuses_the_other_accounts_token(repo, monkeypatch):  # noqa: F811
@@ -140,3 +141,38 @@ def test_business_token_without_our_account_saves_nothing(repo, monkeypatch):  #
         with pytest.raises(SystemExit):
             instagram.auth("A")
     assert not (Path(repo) / ".env").exists()
+
+
+def test_watch_time_and_skip_rate_are_stored_and_frozen(repo, monkeypatch):  # noqa: F811
+    (repo / ".env").write_text("IG_A_TOKEN=secret\nIG_A_USER_ID=fb:42\n")
+    monkeypatch.setattr(config, "now", lambda: NOW)
+    asked = []
+
+    def call(url, data=None, api=""):
+        asked.append(url)
+        return {"data": [{"name": "ig_reels_avg_watch_time", "values": [{"value": 6200}]}, {"name": "reels_skip_rate", "values": [{"value": 38.5}]},
+                         {"name": "views", "total_value": {"value": 120}}]}
+    monkeypatch.setattr(threads, "_call", call)
+    p = video_post(ig_media_id="m1", format="votri", published_at=posts.iso(NOW - timedelta(hours=50)), at48={"views": 9, "age_h": 49})
+    metrics.record_reel(p, instagram.insights("A", "m1"))
+    assert asked[0].startswith(instagram.FB_GRAPH + "/m1/insights?") and "ig_reels_avg_watch_time" in asked[0] and "reels_skip_rate" in asked[0]
+    assert p["ig48"]["reels_skip_rate"] == 38.5 and p["ig_insights"]["views"] == 120
+    metrics.record_reel(p, {"ig_reels_avg_watch_time": 9000})
+    assert p["ig48"]["ig_reels_avg_watch_time"] == 6200  # the first reading stays
+    assert "median 6.2s watched of 14s, 38% left within 3 seconds" in metrics.summary([p], "A")
+
+
+def test_missing_insights_permission_is_named_and_never_fails_the_run(repo, monkeypatch, capsys):  # noqa: F811
+    (repo / ".env").write_text("IG_A_TOKEN=secret\nIG_A_USER_ID=fb:42\nTHREADS_A_TOKEN=t\nTHREADS_A_USER_ID=1\n")
+    monkeypatch.setattr(config, "now", lambda: NOW)
+    monkeypatch.setattr(config, "active_accounts", lambda: {"A": {}})
+    monkeypatch.setattr(threads, "insights", lambda *a: {"views": 5})
+    monkeypatch.setattr(threads, "followers", lambda slot: 3)
+
+    def refuse(*a, **k):
+        raise SystemExit("Instagram API error: (#10) Application does not have permission for this action")
+    monkeypatch.setattr(threads, "_call", refuse)
+    posts.save([video_post(id=i, media_id=i, ig_media_id="m" + i) for i in "12"])
+    cli.cmd_track(None)
+    err = capsys.readouterr().err
+    assert err.count("instagram_manage_insights") == 1 and posts.load()[0]["insights"]["views"] == 5

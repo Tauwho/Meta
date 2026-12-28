@@ -1,6 +1,6 @@
 # Publishing policy
 
-The engine posts short original cartoons to a Vietnamese audience (since 28 December 2026; before that, news and text posts). These rules keep the accounts alive and out of legal trouble. They are enforced in three places: `prompts/system.md` (hard rules the writer and reviewer follow), the review job (fact-check + reject), and code (`posts.py`: 500-character limit, no links in post text, at least one source URL for `news` posts, topic de-duplication across both accounts and TikTok, off-limits words per account, storyboard checks, 36-hour expiry).
+The engine posts short original cartoons to a Vietnamese audience (since 28 December 2026; before that, news and text posts). These rules keep the accounts alive and out of legal trouble. They are enforced in three places: `prompts/system.md` (hard rules the writer and reviewer follow), the review job (fact-check + reject), and code (`posts.py`: 500-character limit, no links in post text, at least one source URL for `news` posts, topic de-duplication across both accounts and TikTok, off-limits words per account, storyboard checks, 36-hour expiry; `quality.py`: no video goes out without a passed check of its sound, speech and picture).
 
 ## Why each rule exists
 
@@ -13,6 +13,8 @@ The engine posts short original cartoons to a Vietnamese audience (since 28 Dece
 | `publish.ai_label` sets Threads' "made with AI" label on every post. Off by default, owner's choice | The scripts are written by a model; the drawings are made by code. |
 | No targeting private people, minors, victims; no appearance mockery | Meta Community Standards (bullying and harassment) and basic decency; the fastest way to get reported. |
 | No medical, legal, investment, gambling, crypto or loan content | Meta regulated-goods and fraud policies; "money tips" accounts get flagged. |
+| Voices are preset voices of VieNeu-TTS v3 Turbo, spoken on our own machine. Its [model card](https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo) puts the model and the presets under Apache-2.0 and allows commercial, monetised content (read 28 December 2026). No cloned voice of a real person, no imitation of a known one, no Microsoft Edge voices (no published commercial terms). The watermark the model adds stays in | A voice belongs to a person; a licence that does not say yes is a no. |
+| Music and effects are computed by `sound.py`; no samples, no songs, no sound libraries. Anything added later needs its licence written here first | Nothing to license, nothing to be muted for. |
 | Own words, own characters, own music only; credit a source in the reply when a fact is stated | Copyright, and Threads ranks original commentary above reposted headlines. |
 | Official Threads and Instagram APIs only (the same cartoon goes to both, each on its own account); no automated likes, follows or replies to others; the two accounts never interact | Meta's inauthentic-behaviour policy. Automating engagement or running accounts that boost each other is what gets accounts banned. |
 | Human approval on by default (`publish.require_approval: true`) | Lets you see the quality and the risk level of AI-written Vietnamese before the account posts on its own. Turn it off only after a week or two of clean approvals. |

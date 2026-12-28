@@ -1,12 +1,12 @@
 # Meta engine
 
-Short cartoons (5-18 seconds) for two Vietnamese Threads accounts, drawn by our own code: @goycoon (home, food, family, sleep, a cat) and @comtumb (work, class, talking gadgets). A scheduled Claude Code task (on a Claude subscription, no API key) writes storyboards, reviews them, renders them and publishes through the official Threads API.
+Short cartoons (5-18 seconds) for two Vietnamese Threads accounts, drawn and voiced by our own code: @goycoon (home, food, family, sleep, a cat) and @comtumb (work, class, talking gadgets). A scheduled Claude Code task (on a Claude subscription, no API key) writes storyboards, reviews them, renders them and publishes through the official Threads API.
 
 ```
 themes (VN news RSS) + season + past numbers + topics already used here, on the other account and on TikTok
   -> write   (agent job: N storyboards in the formats of config/meta.yaml; every claim needs a source)
   -> review  (agent job: whose topic, hard rules, facts, does the joke land; pass / fix / reject)
-  -> `meta cards` (renders each storyboard to MP4 and hosts it; the cloud has no ffmpeg or fonts)
+  -> `meta cards` (records the voices, renders, mixes, checks and hosts each video; a refused one goes back to review)
   -> pending -> `meta approve` (only while publish.require_approval is true)
   -> approved -> `meta publish` (posting window, gap, expiry) -> video post (or text / card)
      (media pushed to the public Tauwho/meta-media repo, cloned at ./media) -> first reply
@@ -15,6 +15,8 @@ themes (VN news RSS) + season + past numbers + topics already used here, on the 
 ```
 
 ## Setup
+
+On Linux one script installs everything, the voices included (about 2.5 GB, no sudo): `bash scripts/setup-linux.sh`. By hand:
 
 ```powershell
 python -m venv .venv; .venv\Scripts\python -m pip install -e ".[dev]"
@@ -32,8 +34,8 @@ git clone https://github.com/Tauwho/meta-media.git media   # public image hostin
 | `meta queue` | drafts, pending and approved posts with their text and sources |
 | `meta approve <id...>\|all`, `meta reject <id...>` | your gate |
 | `meta publish [--dry-run]` | at most one due post per active account |
-| `meta cards` | render and host the videos and cards of queued posts |
-| `meta preview [id...] --out DIR` | render them locally only, to look at |
+| `meta cards` | render, check and host the videos and cards of queued posts |
+| `meta preview [id...] --out DIR [--stills]` | render them locally only, to look at; `--stills` makes one sheet of pictures per video in seconds |
 | `meta track` | pull insights for posts from the last 14 days, and follower counts |
 | `meta replies [A\|B]` | real replies nobody has answered yet (prints only; you answer by hand) |
 | `meta status` | counts by state |
@@ -47,8 +49,12 @@ git clone https://github.com/Tauwho/meta-media.git media   # public image hostin
 |---|---|
 | `config/meta.yaml` | accounts + personas, cadence, approval switch, review threshold, trend feeds |
 | `prompts/` | `system.md` (voice + hard rules), `write.md`, `review.md` |
-| `prompts/examples/`, `samples/` | one teaching example per format; three finished samples per format |
-| `src/meta_engine/video.py` | the cartoon renderer: characters, places, moods, moves, sound, storyboard checks |
+| `prompts/examples/`, `samples/` | one teaching example per format; two finished samples per format |
+| `src/meta_engine/video.py` | the storyboard: its rules, its timing (from the real length of each spoken line), the render |
+| `src/meta_engine/stage.py`, `draw.py`, `props.py` | camera, acting, words on screen; characters and rooms; drawn things |
+| `src/meta_engine/voice.py`, `voice_worker.py` | the cast (`VOICES`), recording and checking each line; the worker runs in `.venv-voice` |
+| `src/meta_engine/sound.py` | music moods, effects, mix and master, all computed |
+| `src/meta_engine/quality.py` | the gate: loudness, peaks, every line heard back from the mix, safe zone, first picture, stillness |
 | `src/meta_engine/metrics.py` | fair numbers: same age for every post, our own reply removed |
 | `src/meta_engine/card.py`, `media.py` | text-card renderer (4:5, Segoe UI) and public hosting via `media/` |
 | `data/posts.jsonl` | every post with state, sources, review, Threads ids and insights |

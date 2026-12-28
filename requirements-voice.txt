@@ -1,0 +1,6 @@
+# The cartoon voices (src/meta_engine/voice_worker.py), in their own environment .venv-voice: no torch, no network at run time.
+# VieNeu-TTS v3 Turbo speaks (Apache-2.0, preset voices included); faster-whisper listens to every line.
+vieneu==3.9.2
+faster-whisper==1.2.1
+ctranslate2==4.9.0
+av==18.1.1

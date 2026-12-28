@@ -12,7 +12,7 @@ This batch: $assignment. Each post uses exactly one of these formats.
 
 $formats
 
-## Drawing kit (use only these words)
+## Kit (use only these words)
 
 $kit
 
@@ -44,11 +44,11 @@ $performance
 
 0. Posts go out over the next 5 days, so nothing may depend on today.
 1. List 15 moments inside the persona, each as one spoken sentence or one habit. Drop what belongs to the other account or TikTok, what has been covered, and what you have seen as a finished joke elsewhere. Keep the $n where you can name the exact person you would send it to. Use the season for about a third.
-2. Write each storyboard. Read it as pictures only, with every word removed: is it still a little funny? If not, change the moves and moods before the words.
-3. Check the seconds: every line readable, the last picture held for 1.5-2.5 seconds, the total inside the format's limits.
+2. For each, write the last shot first: the picture and the line (or the silence) that lands it. Then the turn, then the first picture. If the last shot is only a comment, or a friend would guess it, take another moment from the list.
+3. Write the storyboard. Read it twice: once as pictures and bubbles with no sound (still clear? still a little funny?), once aloud with your own voice (would anybody say it like that? where is the pause?). Shot 1 stops a thumb; by second 3 there is a question; every shot changes something; one silent face; music changes or stops at the turn.
 4. Write the caption and the reply in the persona's voice. Two posts in one batch must not open the same way or end with the same move.
 5. If a post states a fact, open the source now and list it in `sources`; otherwise leave `sources` empty.
-6. Reread as a Vietnamese 24-year-old on the bus with the sound off. If it needs explaining, sounds translated or teaches something, replace it.
+6. Reread as a Vietnamese 24-year-old on the bus who has seen forty videos already. Would they stop at your first picture? If it needs explaining, sounds translated or teaches something, replace it.
 
 ## Output
 
@@ -59,11 +59,12 @@ Only this JSON object:
    "topic": "short Vietnamese topic name",
    "category": "short label inside the subject, e.g. food, sleep, grandma, meeting, overtime, objects",
    "why_now": "one line: who sends this to whom",
-   "video": {"title": "...", "scenes": [
-     {"place": "nha", "secs": 2.4,
-      "actors": [{"who": "...", "at": "left", "mood": "calm", "pose": "down", "move": "idle"}],
-      "props": [{"icon": "🍜", "at": "right", "level": "floor", "move": "idle"}],
-      "say": {"who": "...", "text": "..."}, "note": ""}]},
+   "video": {"title": "...", "shots": [
+     {"place": "nha", "cam": "close:meo", "cam_move": "push", "music": "sneaky",
+      "actors": [{"who": "meo", "at": "right", "mood": "plead", "pose": "pray", "move": "idle", "look": "cam", "holds": ""}],
+      "props": [{"what": "toi", "at": "left", "level": "floor", "state": "", "text": "", "face": "", "move": "idle", "size": 1}],
+      "say": {"who": "meo", "text": "...", "how": "slow", "think": false, "off": false}, "pause": 0.2, "hold": 0.4,
+      "sfx": [], "fx": [], "note": ""}]},
    "text": "the caption",
    "card": "",
    "topic_tag": "the one Threads topic",

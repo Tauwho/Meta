@@ -24,6 +24,23 @@ def record(p: dict, insights: dict) -> None:
         p["at48"] = {**insights, "age_h": round(age)}
 
 
+def record_reel(p: dict, insights: dict) -> None:
+    """The same for the post's Instagram Reel; `ig48` is frozen once watch time is in it."""
+    if not insights:
+        return
+    now = config.now()
+    p["ig_insights"], p["ig_insights_at"] = insights, posts.iso(now)
+    age = (now - posts._ts(p, "published_at")).total_seconds() / 3600
+    if "ig48" not in p and "ig_reels_avg_watch_time" in insights and age >= config.settings()["track"].get("freeze_hours", 48):
+        p["ig48"] = {**insights, "age_h": round(age)}
+
+
+def watched(p: dict) -> float | None:
+    """Average seconds watched on Instagram. Meta does not state the unit; the API answers in milliseconds."""
+    v = (p.get("ig48") or {}).get("ig_reels_avg_watch_time")
+    return None if v is None else v / 1000 if v > 100 else float(v)
+
+
 def replies_from_others(p: dict, reading: dict) -> int:
     """Threads counts our own first reply as a reply; take it out."""
     return max(0, reading.get("replies", 0) - (1 if p.get("reply_id") else 0))
@@ -66,6 +83,13 @@ def summary(all_posts: list[dict], account: str) -> str:
         lines.append(f"- {name}: {len(ps)} posts, median {median(r.get('views', 0) for r in rs):g} views, "
                      f"{answered} got a reply from someone else, {sum(map(_sent, rs))} shares+reposts in total"
                      + (" (too few to judge)" if len(ps) < need else ""))
+        reels = [p for p in ps if watched(p) is not None]
+        if reels:
+            secs = [p["quality"]["seconds"] for p in reels if (p.get("quality") or {}).get("seconds")]
+            skips = [p["ig48"]["reels_skip_rate"] for p in reels if p["ig48"].get("reels_skip_rate") is not None]
+            lines.append(f"  on Instagram ({len(reels)} Reels): median {median(watched(p) for p in reels):.1f}s watched"
+                         + (f" of {median(secs):.0f}s" if secs else "")
+                         + (f", {median(skips):.0f}% left within 3 seconds" if skips else ""))
     if len(done) >= 2 * need:
         # what we want is people answering and sending; views break ties
         done.sort(key=lambda p: (replies_from_others(p, p["at48"]) + _sent(p["at48"]), p["at48"].get("views", 0)),
