@@ -634,7 +634,8 @@ def _room_desk(p, wall, soft, kw):
     p.d.ellipse([v * SS for v in (100 + BLEED, WALL + 20 + BLEED, 980 + BLEED, WALL + 260 + BLEED)], fill=(92, 72, 78))
     p.line([(-330, WALL), (540, WALL), (1410, WALL)], 9, (24, 20, 30))
     p.line([(540, 200), (540, 700)], 9, (20, 24, 30))
-    p.shape([(440, 790), (490, 700), (590, 700), (640, 790)], (255, 209, 64), 9)
+    p.blob(540, 790, 36, 24, (255, 222, 130), 7)
+    p.shape([(440, 790), (490, 700), (590, 700), (640, 790)], (62, 84, 104), 9)  # dark: the yellow title passes in front of it
     p.box(-120, 1150, 60, 1410, mix(wall, (255, 255, 255), 0.12), **kw)    # a mug of pens and books far behind
     for x, c in ((-60, (206, 92, 80)), (-20, (90, 150, 200)), (20, (240, 190, 90))):
         p.line([(x, 1150), (x + 8, 1060)], 14, c)

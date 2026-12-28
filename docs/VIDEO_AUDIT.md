@@ -2,6 +2,8 @@
 
 Eleven rendered cartoons, looked at frame by frame and measured. Ranked by how many viewers I think each problem costs; the order is judgement, because no watch time could be read yet. **M** = measured, **S** = sourced, **J** = judgement.
 
+The voiced format on the right-hand side went live on 29 December 2026 (post ids from `20261228T185853` on). Compare numbers before and after that point, not across it.
+
 | # | Problem | What we saw | Fix |
 |---|---|---|---|
 | 1 | **Nothing to stop for** | Every video opens on small full-length figures standing calmly in a room (M). Instagram itself counts who leaves within 3 seconds as the skip rate (S). | Shot 1 is a big face or something wrong, already speaking or moving. A calm, dark or empty first picture is refused. |
