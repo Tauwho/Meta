@@ -17,7 +17,10 @@ def repo(tmp_path, monkeypatch):
     monkeypatch.setenv("META_ROOT", str(tmp_path))
     config.settings.cache_clear()
     config.settings()["publish"]["require_approval"] = True  # tests pin these; real config may differ
+    for acc in config.settings()["accounts"].values():  # plumbing tests use a plain text format; tests/test_formats.py has the real ones
+        acc.update(active=False, off_limits=[], formats={"chu": {"share": 1, "kind": "take", "brief": "x", "poll": True}})
     config.settings()["accounts"]["A"]["active"] = True
+    config.settings()["accounts"]["A"]["formats"] = {}
     config.settings()["cadence"].update(post_hours_vn=[7, 23], min_gap_minutes=120)
     monkeypatch.setattr(trends, "collect", lambda account: [{"source": "t", "title": "Hoa hậu Hoàn vũ 2026"}])
     yield tmp_path

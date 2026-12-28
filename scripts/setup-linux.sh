@@ -17,7 +17,7 @@ need() { command -v "$1" >/dev/null || { echo "MISSING $1: the owner must run: s
 py() { [ -x .venv/bin/python ] || python3 -m venv .venv; .venv/bin/pip -q install -e ".[dev]"; }
 media() { [ -d media/.git ] || git clone -q https://github.com/Tauwho/meta-media.git media; }
 
-need python3 python3-venv; need gh gh; need git git
+need python3 python3-venv; need gh gh; need git git; need ffmpeg ffmpeg
 step python .venv/bin/meta pyproject.toml -- py
 media
 git -C media pull -q --rebase --autostash

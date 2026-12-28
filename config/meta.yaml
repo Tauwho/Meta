@@ -1,93 +1,188 @@
 # Meta engine settings. Every stage reads this; edit by hand, never during an agent run.
+#
+# Short cartoons, drawn by our own code (video.py). Nothing overlaps: not between the accounts, not with TikTok
+# (dating dilemmas, lists about love, scam stories and phone-safety checks live there and nowhere here).
+# One test decides: it happens at HOME or on the street, with family, friends or a cat -> A.
+# It happens at WORK or in CLASS, or a work thing is talking -> B. Why: ../THREADS_REVAMP_PLAN.md.
+#
+# `formats`: what each account makes. `share` = how often it comes up (0 = off). The other keys are rules the
+# code enforces on every draft and every review fix (posts.check_format):
+#   kind: take | news    video: true + secs: [min, max]    card: required | none (default: optional)
+#   max_chars    reply: true    sources: true
+# Any post that mentions a study, survey or police warning needs a source, whatever its format.
 
 accounts:
   A:
     handle: goycoon
     active: true
     persona: >
-      Whatever Vietnam is talking about today (owner choice 2026-11-28, was love-only). A warm, witty
-      "đứa bạn hóng chuyện" account: the stories people argue about right now in Vietnam, retold in a few
-      words with a clear reaction or one question. Pillars: showbiz and celebrity couples, love and
-      relationships (about 1 in 3 posts: dating, crushes, situationships, red/green flags, marriage),
-      sports (football, V-League, SEA Games, players), money, work and cost of living (salaries, prices,
-      rent, office life, Gen Z life), city life (traffic, metro, weather, schools, food, travel), viral
-      moments, and politics and current affairs at home and abroad.
-      Politics, including Vietnam's own (owner choice 2026-11-28, owner accepts the legal risk): Vietnamese
-      and international politics, government, policy, leaders, elections, wars and geopolitics are in
-      scope. Facts only from the opened sources, every side named fairly, react to decisions and events,
-      never to anyone's private life; no insults, no calls to protest or to break the law, no
-      unconfirmed claims about officials, no "đang lan truyền" rumours about the state; sovereignty and
-      territory only as reported fact. Tech and AI stories belong to the other account: skip them unless
-      the story is about people, not a product.
-      Mix: about half `news` (today's biggest trending stories, people introduced, what happened, then
-      the reaction), half `take` (relatable moment, hot take, quote line, ask the crowd). Cards on most
-      takes; polls on about 1 in 8 posts only (polls get the fewest views here).
-      Voice: young, relatable, a little cheeky, kind; teases situations, never people.
-      Speaks as "tui", calls readers "mấy bà", "mng", "chị em"; Southern-leaning casual (nha, á, hông, nè).
-      Not about: cheating exposés of private people, sexual content, abuse or tragedy.
+      Goycoon, a raccoon in a green hat living an ordinary Vietnamese life badly. The same character as on TikTok, but
+      here it does not talk about love: it eats, sleeps, naps, tidies, visits grandma, argues with a cat and loses.
+      Owns: home, food, family habits, sleep, laziness, weather, traffic, neighbours, going home for Tết, and the
+      things Vietnamese people say without meaning them.
+      The reader should think "y chang nhà tui" and tag the person.
+      Voice: warm, cheeky, deadpan; the joke is on the raccoon, never on a kind of person. Speaks as "tui", calls
+      readers "mấy bà", "mọi người", "mng"; Southern-leaning casual (nha, á, hông, nè).
+      Never: love, dating, couples, exes, "bao giờ cưới" (TikTok's subject); offices, school and gadgets (@comtumb's);
+      scams, news, showbiz, politics; jokes about bodies, regions, accents, poverty, gender or real people.
+    off_limits: [người yêu, crush, nyc, chia tay, hẹn hò, ngoại tình, lừa đảo, otp, vneid, sếp, deadline, chatgpt, bầu cử]
     location: Ho Chi Minh City   # tagged on every post once Meta approves threads_location_tagging
-    search_keywords: [người yêu, crush, drama, hóng]   # popular Threads posts to quote (needs threads_keyword_search approval)
-    feeds:
-      - https://vnexpress.net/rss/thoi-su.rss
-      - https://vnexpress.net/rss/the-gioi.rss
-      - https://vnexpress.net/rss/kinh-doanh.rss
-      - https://vnexpress.net/rss/the-thao.rss
-      - https://thanhnien.vn/rss/home.rss
-      - https://kenh14.vn/rss/star.rss
-      - https://vnexpress.net/rss/giai-tri.rss
+    search_keywords: []
+    shared_feeds: false          # no news feeds unless a news format is on
+    feeds:                       # themes and wording only
       - https://vnexpress.net/rss/doi-song.rss
-      - https://dantri.com.vn/rss/tinh-yeu-gioi-tinh.rss
+      - https://vnexpress.net/rss/cuoi.rss
+    formats:
+      noithiet:
+        name: Nói sao ra vậy
+        share: 2
+        kind: take
+        video: true
+        secs: [8, 16]
+        max_chars: 160
+        reply: true
+        brief: >
+          A thing every Vietnamese person SAYS WITHOUT MEANING IT ("nhà không có gì ăn đâu", "5 phút nữa tới") comes
+          true, exactly as said. 4-6 scenes: the phrase; the other one believes it; it happens literally; it gets one
+          step worse; a deadpan last picture. The title names the phrase, so the joke is clear in the first second.
+          The phrase must be one people really use every day; if you have to explain it, pick another.
+      votri:
+        name: Mặt vô tri
+        share: 1
+        kind: take
+        video: true
+        secs: [5, 10]
+        max_chars: 140
+        reply: true
+        brief: >
+          ONE TINY EMBARRASSMENT everybody has had, and the raccoon's blank face through it. 2-5 scenes, few words. The
+          title is the situation ("mở tủ lạnh lần thứ 7..."). The face stays calm while the world gets worse; no
+          punchline is explained. It must work as a reply to somebody else's post: people reuse it to say "tui đó".
+      tin:                       # NEWS, off since the 2026-12 revamp; set share to 1-2 to bring it back (owner's call)
+        name: Hóng chuyện
+        share: 0
+        kind: news
+        card: none
+        max_chars: 400
+        sources: true
+        shared_feeds: true
+        feeds:
+          - https://vnexpress.net/rss/thoi-su.rss
+          - https://vnexpress.net/rss/the-gioi.rss
+          - https://vnexpress.net/rss/the-thao.rss
+          - https://thanhnien.vn/rss/home.rss
+          - https://kenh14.vn/rss/star.rss
+          - https://vnexpress.net/rss/giai-tri.rss
+        brief: >
+          Overrides "never news" in the persona. A story Vietnam is arguing about today, retold in a few words with a
+          clear reaction or one question. Politics, including Vietnam's own (owner choice 2026-11-28, owner accepts the
+          legal risk): facts only from the opened sources, every side named fairly, react to decisions and events, never
+          to anyone's private life; no insults, no calls to protest or to break the law, no unconfirmed claims about
+          officials, no "đang lan truyền" rumours about the state; sovereignty and territory only as reported fact.
   B:
     handle: comtumb
-    active: true      # turned on 2026-11-26 at user request (no warm-up); needs `meta auth B`
+    active: true
     persona: >
-      Global tech and AI news, told in Vietnamese. News-first: about 3 of every 4 posts are `news`
-      about today's biggest international tech and AI stories (launches, big-tech fights, lawsuits,
-      leaks, outages, controversies, viral AI moments) read in global English-language outlets and
-      retold in plain Vietnamese like a friend who reads the English news first: who the players are,
-      what happened, why it matters to a normal Vietnamese user, then a clear take or one question.
-      Pick stories big enough that people still argue about them tomorrow (posts go out over the next
-      24 hours). Never translate an article line by line: own words, a few key facts. The other posts:
-      practical tips, useful lists, ask the crowd.
-      Voice: curious, clear, a little nerdy, never hype; no investment calls on tech stocks or crypto.
-      Speaks as "mình", calls readers "ae", "mng", "mấy bạn"; neutral casual (nha, á, nè).
-      International politics, wars and geopolitics are in scope (owner choice 2026-11-27): chip
-      bans, tech sanctions, AI and elections, wars, world leaders' tech moves. Facts from the sources
-      only, both sides named fairly, no gore. Vietnam's own politics and sovereignty stay out (hard rule 2).
-      Never sells accounts, keys or "prompt packs".
+      Cơm Tấm: the curly-haired boy in the blue sweater, first job, always "dạ được ạ". The same character as on TikTok,
+      but here he warns nobody about anything: he goes to work, goes to class, and his own things talk behind his back.
+      Owns: office life, meetings, group projects, exams, Monday, overtime, lunch breaks, and the secret life of his
+      phone battery, laptop, coffee, chair and charger.
+      The reader should think "tui thứ hai nè" and send it to a colleague.
+      Voice: calm, a little nerdy, polite outside and panicking inside. Speaks as "mình", calls readers "ae", "mọi
+      người", "mng"; neutral casual (nha, á, nè). The boss is a person too: silly, sometimes kind, never evil.
+      Never: scams, OTP, hacking, phone safety (TikTok's subject); home, parents, food and pets (@goycoon's); love,
+      news, showbiz, politics; real companies, real bosses, pay figures, jokes about bodies, regions or gender.
+    off_limits: [lừa đảo, otp, vneid, mã độc, bị hack, mật khẩu, người yêu, crush, chia tay, mẹ chồng, openai, nvidia, bầu cử]
     location: Ho Chi Minh City
-    search_keywords: [AI, ChatGPT, Gemini, điện thoại]
-    shared_feeds: false   # global news only: no Google Trends VN or shared Vietnamese feeds (2026-11-27 owner choice)
+    search_keywords: []
+    shared_feeds: false
     feeds:
-      - https://www.theverge.com/rss/index.xml
-      - https://techcrunch.com/feed/
-      - https://feeds.arstechnica.com/arstechnica/index
-      - https://feeds.bbci.co.uk/news/technology/rss.xml
-      - https://www.cnbc.com/id/19854910/device/rss/rss.html
-      - https://www.404media.co/rss/
-      - https://hnrss.org/frontpage?points=300
+      - https://vnexpress.net/rss/cuoi.rss
+      - https://vnexpress.net/rss/giao-duc.rss
+    formats:
+      pov:
+        name: POV đi làm
+        share: 2
+        kind: take
+        video: true
+        secs: [8, 16]
+        max_chars: 160
+        reply: true
+        brief: >
+          ONE WORK OR SCHOOL MOMENT everybody has lived. The title starts with "POV:". 4-6 scenes: the ordinary start;
+          the sentence that ruins it, in the exact words people use; the polite face; what happens inside, drawn
+          literally (the brain walks out, the boy melts); a last picture with a small turn. The turn may be kind.
+      hopkin:
+        name: Đồ nghề họp kín
+        share: 1
+        kind: take
+        video: true
+        secs: [10, 18]
+        max_chars: 160
+        reply: true
+        brief: >
+          HIS THINGS HOLD A SECRET MEETING about him. 4-7 scenes, place `hop` unless he walks in. Each object complains
+          from its own job (the battery about 1%, the chair about his back, the coffee about 4 p.m.). One complaint per
+          line, each funnier and more specific than the last; then he appears, or something proves them right. What
+          makes it work: the reader recognises their own habit.
+      tin:                       # NEWS, off since the 2026-12 revamp; set share to 1-2 to bring it back (owner's call)
+        name: Tin công nghệ
+        share: 0
+        kind: news
+        card: none
+        max_chars: 500
+        sources: true
+        feeds:
+          - https://www.theverge.com/rss/index.xml
+          - https://techcrunch.com/feed/
+          - https://feeds.arstechnica.com/arstechnica/index
+          - https://feeds.bbci.co.uk/news/technology/rss.xml
+          - https://www.cnbc.com/id/19854910/device/rss/rss.html
+          - https://www.404media.co/rss/
+        brief: >
+          Overrides "never AI and tech news" in the persona. One of today's biggest international tech or AI stories,
+          read in English-language outlets and retold in plain Vietnamese: who, what happened, why it matters to a normal
+          Vietnamese user, then a take or one question. Chip and policy stories did best (Dec 2026). International
+          politics is in scope (owner choice 2026-11-27): facts from the sources only, both sides named fairly. Vietnam's
+          own politics and sovereignty stay out (hard rule 2).
+
+# Dates the writer should know. Shown from `from` until `date`; each account gets its own angle.
+seasons:
+  - name: Tết Đinh Mùi (mùng 1 là 6/2/2027; công chức nghỉ 4/2 đến 10/2)
+    from: 2026-12-28
+    date: 2027-02-10
+    A: the long trip home, cleaning day, kumquat trees, leftover bánh chưng for ten days, aunts and uncles you cannot name, lì xì handed to mum "giữ giùm"
+    B: the last working week, "để ra Tết", year-end party, out-of-office replies, exam before the break, first day back
+
+# TikTok scripts on this machine (read only): their topics are shown to the writer and refused here
+tiktok_videos: [../TikTok/data/videos.jsonl, ../TikTok-cartoon/data/videos.jsonl]
 
 cadence:
-  queue_target: 10         # posts per account in the queue (pending + approved); ~2 days of runway, output stays ~5/day (min-gap 270 in publish.yml); 5 until 2026-12-13 (owner choice: buffer for missed daily runs)
-  write_batch: 6           # drafts per write job
+  queue_target: 10         # posts per account in the queue (pending + approved); ~2 days of runway at ~5/day (min-gap 270 in publish.yml). With slots_vn on, use 6
+  write_batch: 6           # drafts per write job. With slots_vn on, use 4
   min_gap_minutes: 30      # between two posts on one account; the hourly cloud cron can start late
   post_hours_vn: [0, 24]   # 24/7 at user request; publish window in Vietnam time (UTC+7)
+  slots_vn: []             # OFF = as before. Recommended [[5, 8], [11, 13]]: one post per window per day (Vietnam time). Owner's decision
   max_age_hours: 36        # news posts older than this are expired instead of published
   take_max_age_hours: 120  # timeless `take` posts live 5 days: the reserve when a daily run is missed
   max_jobs_per_run: 30     # the daily run stops after this many agent jobs
 
 publish:
   require_approval: false   # true: you run `meta approve`; false: reviewed posts go out on their own
+  ai_label: false           # true: posts carry Threads' "AI info" label (is_made_with_ai). Owner's decision
 
 review:
   min_score: 7             # 1-10; below this the post is rejected
 
 track:
   days: 14                 # pull insights for posts published in the last N days
+  freeze_hours: 48         # the first reading at this age is kept for comparing posts (metrics.py)
+  compare_days: 45         # posts older than this no longer teach the writer
+  min_posts: 8             # below this a format's numbers are shown as "too few to judge"
 
 trends:
   google_trends: https://trends.google.com/trending/rss?geo=VN
-  feeds:                   # shared by every account; each account adds its own `feeds`
+  feeds:                   # shared by every account with `shared_feeds: true`; each account adds its own `feeds`
     - https://vnexpress.net/rss/tin-noi-bat.rss
     - https://kenh14.vn/rss/home.rss
   per_feed: 8

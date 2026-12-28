@@ -1,3 +1,4 @@
+import os
 import subprocess
 from contextlib import nullcontext
 from types import SimpleNamespace
@@ -31,3 +32,11 @@ def test_host_retry_pushes_card_already_committed(tmp_path, monkeypatch):
     png.write_bytes(b"png2")  # a normal, changed card still gets committed
     media.host(png)
     assert git("-C", remote, "show", "main:A/x.png") == "png2"
+
+    mp4 = clone / "A" / "v.mp4"  # videos are linked by commit, so the link outlives the clean-up
+    mp4.write_bytes(b"mp4")
+    url = media.host(mp4)
+    sha = url.split("@")[1].split("/")[0]
+    assert git("-C", remote, "show", f"{sha}:A/v.mp4") == "mp4"
+    os.utime(mp4, (0, 0))
+    assert media.prune() == 1 and not mp4.exists() and png.exists()

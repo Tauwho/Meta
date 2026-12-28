@@ -6,10 +6,11 @@ import argparse
 import json
 import sys
 from datetime import date, timedelta
+from pathlib import Path
 
 from dotenv import load_dotenv
 
-from . import agent, card, config, media, posts, threads, trends
+from . import agent, card, config, media, metrics, posts, threads, trends, video
 
 
 def cmd_agent(a):
@@ -24,12 +25,20 @@ def cmd_agent(a):
         print(f"abandoned {a.job_id}")
 
 
+def _media_line(p):
+    if p.get("video"):
+        v = p["video"]
+        return (f"video {video.seconds(v):.0f}s ({'hosted' if p.get('video_url') else 'not hosted yet'}): "
+                + " | ".join(video.words(v).splitlines()))
+    return f"card: {p.get('card') or '-'}"
+
+
 def cmd_queue(a):
     for p in posts.load():
         if p["state"] in ("pending", "approved", "draft"):
             score = p.get("review", {}).get("score", "-")
-            print(f"\n[{p['state']}] {p['id']}  ({p['account']}, score {score}, {p['category']})\n"
-                  f"{p['text']}\n  ↳ reply: {p['reply'] or '-'}\n  sources: {' '.join(p['sources'])}")
+            print(f"\n[{p['state']}] {p['id']}  ({p['account']}, {p.get('format') or 'old style'}, score {score}, "
+                  f"{p['category']})\n{p['text']}\n  {_media_line(p)}\n  ↳ reply: {p['reply'] or '-'}\n  sources: {' '.join(p['sources'])}")
 
 
 def _set_state(ids, frm, to):
@@ -67,20 +76,45 @@ def _location(account):
 def _card_url(account, p):
     """Public URL of the post's text card, rendering and hosting it first if needed (local machine only)."""
     if not p.get("image_url"):
-        handle = config.settings()["accounts"][account].get("handle", "")
-        png = card.render(p["card"], handle, media.repo() / account / f"{p['id']}.png", seed=p["id"])
-        p["image_url"] = media.host(png)
+        p["image_url"] = media.host(_render(account, p, media.repo() / account / f"{p['id']}.png"))
     return p["image_url"]
 
 
+def _render(account, p, out):
+    return card.render(p["card"], config.settings()["accounts"][account].get("handle", ""), out, seed=p["id"])
+
+
+def cmd_preview(a):
+    """Render the videos and cards of drafts and queued posts to a local folder. Nothing is hosted or changed."""
+    out = Path(a.out)
+    for p in posts.load():
+        if p["state"] not in ("draft", "pending", "approved") or (a.ids and p["id"] not in a.ids):
+            continue
+        if p.get("video"):
+            print(video.render(p["video"], p["account"], out / f"{p['id']}.mp4"))
+        elif p.get("card"):
+            print(_render(p["account"], p, out / f"{p['id']}.png"))
+
+
 def cmd_cards(a):
-    """Render and host the card of every queued post now, so the cloud publisher never needs fonts or media/."""
+    """Render and host the card or video of every queued post now: the cloud publisher has no fonts, ffmpeg or media/."""
     all_posts = posts.load()
-    todo = [p for p in all_posts if p["state"] in ("approved", "pending") and p.get("card") and not p.get("image_url")]
-    for p in todo:
-        _card_url(p["account"], p)
+    n = 0
+    if any(p.get("video") and not p.get("video_url") and p["state"] in ("approved", "pending") for p in all_posts):
+        media.prune()
+    for p in all_posts:
+        if p["state"] not in ("approved", "pending"):
+            continue
+        if p.get("video") and not p.get("video_url"):
+            p["video_url"] = media.host(video.render(p["video"], p["account"],
+                                                     media.repo() / p["account"] / f"{p['id']}.mp4"))
+        elif p.get("card") and not p.get("image_url"):
+            _card_url(p["account"], p)
+        else:
+            continue
+        n += 1
         posts.save(all_posts)
-    print(f"{len(todo)} card(s) hosted")
+    print(f"{n} card(s) and video(s) hosted")
 
 
 def _already_live(account, text):
@@ -94,6 +128,7 @@ def cmd_publish(a):
     all_posts = posts.load()
     posts.expire_stale(all_posts)
     at = config.now()
+    ai_label = config.settings()["publish"].get("ai_label", False)
     failed = []
     for account in config.active_accounts():
         p = posts.due(all_posts, account, at, ignore_gap=a.now, gap_minutes=a.min_gap)
@@ -102,6 +137,7 @@ def cmd_publish(a):
             continue
         if a.dry_run:
             print(f"{account}: would publish {p['id']}" + (f" with card: {p['card']!r}" if p.get("card") else "")
+                  + (f" with video: {p['video_url']}" if p.get("video") else "")
                   + f"\n{p['text']}")
             continue
         try:  # one account failing (no token, API error) must not stop the others
@@ -109,14 +145,15 @@ def cmd_publish(a):
             if live:  # published earlier but its record was lost: record it, never post twice
                 p["media_id"] = live
             else:
-                image_url = _card_url(account, p) if p.get("card") else None
+                image_url = _card_url(account, p) if p.get("card") and not p.get("video") else None
                 # news without a card: show the article's preview so scrollers see who/what it is about
                 link = (p["sources"][0] if p.get("kind") == "news" and not image_url and not p.get("poll")
                         and not p.get("quote_post_id") and p.get("sources") else None)
                 p["media_id"] = threads.publish_text(account, p["text"], image_url=image_url, link=link,
                                                      topic_tag=p.get("topic_tag", ""), poll=p.get("poll"),
                                                      quote_post_id=p.get("quote_post_id", ""),
-                                                     location_id=_location(account))
+                                                     location_id=_location(account), ai_label=ai_label,
+                                                     video_url=p.get("video_url"))
         except SystemExit as e:
             print(f"{account}: publish failed: {e}", file=sys.stderr)
             # a post the API keeps refusing must not block the account's queue every hour;
@@ -140,7 +177,8 @@ def cmd_publish(a):
         posts.save(all_posts)
         if p["reply"] and not live:
             try:
-                p["reply_id"] = threads.publish_text(account, p["reply"], reply_to=p["media_id"])
+                p["reply_id"] = threads.publish_text(account, p["reply"], reply_to=p["media_id"],
+                                                     ai_label=ai_label)
                 posts.record(p["id"], reply_id=p["reply_id"])
             except SystemExit as e:
                 print(f"{account}: reply failed: {e}", file=sys.stderr)
@@ -170,7 +208,7 @@ def cmd_delete(a):
         print(f"deleted {pid} {p.get('permalink', '')}")
 
 
-CLEARABLE = ("poll", "card", "topic_tag", "quote_post_id")
+CLEARABLE = ("video_url", "poll", "card", "topic_tag", "quote_post_id")
 
 
 def cmd_clear(a):
@@ -218,16 +256,61 @@ def cmd_keepalive(a):
 
 
 def cmd_track(a):
+    """Read each recent post's numbers and the follower counts. One failing post never loses the rest."""
     all_posts = posts.load()
     cutoff = config.now() - timedelta(days=config.settings()["track"]["days"])
-    n = 0
+    n, errors = 0, []
+    blocked = set()  # accounts with a dead token: do not hammer the API once per post
     for p in all_posts:
-        if p["state"] == "published" and posts._ts(p, "published_at") > cutoff:
-            p["insights"] = threads.insights(p["account"], p["media_id"])
-            p["insights_at"] = posts.iso(config.now())
+        if p["state"] != "published" or p["account"] in blocked or posts._ts(p, "published_at") <= cutoff:
+            continue
+        try:
+            metrics.record(p, threads.insights(p["account"], p["media_id"]))
             n += 1
+        except SystemExit as e:
+            errors.append(f"{p['id']}: {e}")
+            if threads.is_account_level(e):
+                blocked.add(p["account"])
     posts.save(all_posts)
+    for account in config.active_accounts():
+        if account in blocked:
+            continue
+        try:
+            count = threads.followers(account)
+            metrics.record_followers(account, count)
+            print(f"{account}: {count} follower(s)")
+        except (SystemExit, KeyError, IndexError) as e:
+            errors.append(f"{account} followers: {e}")
     print(f"insights updated for {n} post(s)")
+    for e in errors:
+        print(f"warning: {e}", file=sys.stderr)
+    if blocked or (errors and not n):
+        sys.exit("track failed for: " + (", ".join(sorted(blocked)) or "every post"))
+
+
+def cmd_replies(a):
+    """List replies from other people that still wait for an answer. The owner answers by hand in the app;
+    nothing is posted, stored or logged (names and texts are other people's, and this repo is public)."""
+    cutoff = config.now() - timedelta(days=a.days)
+    waiting = 0
+    for p in posts.load():
+        if p["state"] != "published" or posts._ts(p, "published_at") <= cutoff:
+            continue
+        if a.slot and p["account"] != a.slot:
+            continue
+        if p.get("insights") and not metrics.replies_from_others(p, p["insights"]) and not a.all:
+            continue
+        try:
+            found = threads.unanswered(p["account"], p["media_id"])
+        except SystemExit as e:
+            print(f"warning: {p['id']}: {e}", file=sys.stderr)
+            continue
+        if found:
+            print(f"\n[{p['account']}] {' '.join(p['text'].split())[:80]}\n  {p.get('permalink', '')}")
+        for r in found:
+            waiting += 1
+            print(f"  - @{r.get('username', '?')}: {' '.join((r.get('text') or '(no text)').split())[:200]}")
+    print(f"\n{waiting} reply(ies) waiting for you")
 
 
 def cmd_status(a):
@@ -276,9 +359,18 @@ def main(argv=None):
     cl.add_argument("fields", nargs="+", choices=CLEARABLE)
     cl.set_defaults(fn=cmd_clear)
     sub.add_parser("track", help="pull insights for recent posts").set_defaults(fn=cmd_track)
+    rp = sub.add_parser("replies", help="list other people's replies you have not answered yet (read only)")
+    rp.add_argument("slot", type=str.upper, choices=["A", "B"], nargs="?")
+    rp.add_argument("--days", type=int, default=7)
+    rp.add_argument("--all", action="store_true", help="also ask the API about posts whose last count shows no replies")
+    rp.set_defaults(fn=cmd_replies)
+    pv = sub.add_parser("preview", help="render videos and cards of drafts and queued posts to a local folder (nothing is hosted)")
+    pv.add_argument("ids", nargs="*")
+    pv.add_argument("--out", default="preview")
+    pv.set_defaults(fn=cmd_preview)
     sub.add_parser("push-secrets", help="copy Threads tokens from .env to GitHub Actions secrets").set_defaults(fn=cmd_push_secrets)
     sub.add_parser("keepalive", help="refresh tokens older than 6 days, then push-secrets").set_defaults(fn=cmd_keepalive)
-    sub.add_parser("cards", help="render and host cards for every queued post (before the cloud publisher)").set_defaults(fn=cmd_cards)
+    sub.add_parser("cards", help="render and host cards and videos for every queued post (before the cloud publisher)").set_defaults(fn=cmd_cards)
     sub.add_parser("status", help="post counts by state").set_defaults(fn=cmd_status)
     tr = sub.add_parser("trends", help="print today's trend signals for an account")
     tr.add_argument("slot", type=str.upper, choices=["A", "B"], nargs="?", default="A")

@@ -128,30 +128,36 @@ def _user(slot):
 
 
 def publish_text(slot, text, reply_to=None, image_url=None, link=None, topic_tag="", poll=None,
-                 quote_post_id="", location_id=""):
-    """Create + publish one text or image post (or a reply). `link` adds a link-preview card
+                 quote_post_id="", location_id="", ai_label=False, video_url=None):
+    """Create + publish one text, image or video post (or a reply). `link` adds a link-preview card
     (the article's own thumbnail and headline) to a text post; `topic_tag` files the post under a
-    Threads topic feed; `poll` (2-4 options) adds a poll to a text post. Returns the published media id."""
+    Threads topic feed; `poll` (2-4 options) adds a poll to a text post; `ai_label` shows Threads' own
+    "AI info" label. Returns the published media id."""
     tok, uid = _token(slot), _user(slot)
-    data = {"media_type": "IMAGE" if image_url else "TEXT", "text": text, "access_token": tok}
+    data = {"media_type": "VIDEO" if video_url else "IMAGE" if image_url else "TEXT", "text": text, "access_token": tok}
+    if video_url:
+        data["video_url"] = video_url
+        image_url = None
     if image_url:
         data["image_url"] = image_url
-    if link and not image_url:
+    if link and not image_url and not video_url:
         data["link_attachment"] = link
     if topic_tag:
         data["topic_tag"] = topic_tag
-    if poll and not image_url:
+    if poll and not image_url and not video_url:
         data["poll_attachment"] = json.dumps(dict(zip(("option_a", "option_b", "option_c", "option_d"), poll)),
                                              ensure_ascii=False)
     if quote_post_id:
         data["quote_post_id"] = quote_post_id
     if location_id:
         data["location_id"] = location_id
+    if ai_label:
+        data["is_made_with_ai"] = "true"
     if reply_to:
         data["reply_to_id"] = reply_to
     container = _call(f"{GRAPH}/v1.0/{uid}/threads", data)
     # Publishing before the container is FINISHED fails with "requested resource does not exist".
-    for _ in range(12):
+    for _ in range(60 if video_url else 12):  # Meta downloads and converts a video first
         status = _call(f"{GRAPH}/v1.0/{container['id']}?" + urllib.parse.urlencode(
             {"fields": "status,error_message", "access_token": tok}))
         if status.get("status") == "FINISHED":
@@ -160,7 +166,7 @@ def publish_text(slot, text, reply_to=None, image_url=None, link=None, topic_tag
             sys.exit(f"Threads container {status.get('status')}: {status.get('error_message', '')}")
         time.sleep(5)
     else:
-        sys.exit("Threads container not ready after 60s")
+        sys.exit(f"Threads container not ready after {300 if video_url else 60}s")
     # Meta sometimes 404s a FINISHED container for a few seconds ("requested resource does not exist");
     # that error means nothing was published, so retrying cannot double-post.
     for attempt in range(4):
@@ -233,3 +239,18 @@ def insights(slot, media_id):
             v = m["values"][0].get("value")
         out[m["name"]] = v or 0
     return out
+
+
+def followers(slot) -> int:
+    r = _call(f"{GRAPH}/v1.0/{_user(slot)}/threads_insights?" + urllib.parse.urlencode(
+        {"metric": "followers_count", "access_token": _token(slot)}))
+    return int(r["data"][0]["total_value"]["value"])
+
+
+def unanswered(slot, media_id) -> list[dict]:
+    """Replies by other people under one of our posts that the account has not answered. Read only."""
+    items = _call(f"{GRAPH}/v1.0/{media_id}/conversation?" + urllib.parse.urlencode({
+        "fields": "id,text,username,timestamp,permalink,replied_to,is_reply_owned_by_me", "limit": 100,
+        "access_token": _token(slot)})).get("data", [])
+    answered = {(x.get("replied_to") or {}).get("id") for x in items if x.get("is_reply_owned_by_me")}
+    return [x for x in items if not x.get("is_reply_owned_by_me") and x["id"] not in answered]

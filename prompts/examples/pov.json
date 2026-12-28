@@ -1,0 +1,125 @@
+{
+ "format": "pov",
+ "topic": "Sếp nói xíu thôi",
+ "category": "boss",
+ "why_now": "send it to a colleague at 5 p.m.",
+ "video": {
+  "title": "POV: sếp nói “xíu thôi”",
+  "scenes": [
+   {
+    "place": "vanphong",
+    "secs": 2.2,
+    "actors": [
+     {
+      "who": "tam",
+      "at": "left",
+      "mood": "calm",
+      "pose": "down",
+      "move": "idle"
+     },
+     {
+      "who": "sep",
+      "at": "right",
+      "mood": "happy",
+      "pose": "wave",
+      "move": "enter"
+     }
+    ],
+    "say": {
+     "who": "sep",
+     "text": "em rảnh không, xíu thôi"
+    }
+   },
+   {
+    "place": "vanphong",
+    "secs": 1.6,
+    "actors": [
+     {
+      "who": "tam",
+      "at": "center",
+      "mood": "happy",
+      "pose": "down",
+      "move": "idle"
+     }
+    ],
+    "say": {
+     "who": "tam",
+     "text": "dạ rảnh"
+    }
+   },
+   {
+    "place": "vanphong",
+    "secs": 2.0,
+    "actors": [
+     {
+      "who": "tam",
+      "at": "left",
+      "mood": "shock",
+      "pose": "down",
+      "move": "idle"
+     }
+    ],
+    "props": [
+     {
+      "icon": "📚",
+      "at": "right",
+      "level": "floor",
+      "move": "grow"
+     }
+    ],
+    "note": "xíu"
+   },
+   {
+    "place": "hop",
+    "secs": 2.0,
+    "actors": [
+     {
+      "who": "tam",
+      "at": "left",
+      "mood": "tired",
+      "pose": "down",
+      "move": "idle"
+     }
+    ],
+    "props": [
+     {
+      "icon": "📚",
+      "at": "right",
+      "level": "floor",
+      "move": "idle"
+     }
+    ],
+    "note": "21:47"
+   },
+   {
+    "place": "vanphong",
+    "secs": 2.2,
+    "actors": [
+     {
+      "who": "sep",
+      "at": "right",
+      "mood": "happy",
+      "pose": "point",
+      "move": "idle"
+     },
+     {
+      "who": "tam",
+      "at": "left",
+      "mood": "calm",
+      "pose": "down",
+      "move": "sink"
+     }
+    ],
+    "say": {
+     "who": "sep",
+     "text": "còn một xíu nữa nè"
+    }
+   }
+  ]
+ },
+ "text": "đơn vị đo lường khó hiểu nhất chỗ làm",
+ "card": "",
+ "topic_tag": "Đi làm",
+ "reply": "quy đổi giùm mình: 1 xíu = 4 tiếng, 2 xíu = cuối tuần",
+ "sources": []
+}

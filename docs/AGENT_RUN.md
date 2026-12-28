@@ -18,11 +18,12 @@ On Linux: work in the folder this repo is cloned in, CLI `.venv/bin/meta`, and r
    3. Research with WebSearch/WebFetch. Open the sources you cite; never cite a page you did not read.
    4. Write **only** the JSON object to `output_file` with the Write tool. No preamble, no code fence.
    5. `meta agent submit <job_id>`. If it fails, read the error, fix `output_file`, submit again (max 2 retries). Still failing: `meta agent abandon <job_id>`, note it, continue.
-4. `meta cards` (renders and hosts every queued card now, so the cloud publisher never needs fonts).
+4. `meta cards` (renders and hosts every queued card and cartoon now; about 10 seconds per video, needs `ffmpeg`). The cloud publisher skips a video that has no `video_url`, so never leave this step out. Then look at one new video per account: `meta preview <post id> --out preview`, extract a few frames with ffmpeg and check that nothing overlaps or is cut off. A bad one: `meta reject <id>`.
 5. `meta keepalive` (every run: refreshes any token last refreshed 6+ days ago, then pushes the secrets, so the 60-day tokens never expire in the cloud even if the laptop slept through several days).
 6. `meta status`.
-7. Commit and push: `git add data/posts.jsonl data/events.jsonl`, `git commit -m "agent run <date>: <what happened>"`, `git pull --rebase --autostash`, `git push`. No AI co-author trailer. Push before you finish: the cloud publisher only sees what is pushed.
-8. Final message: jobs done, posts queued per account, cloud publisher health (last runs ok/failed, posts published since yesterday), anything abandoned or failing, and every self-healing fix you made (what failed, what you did, whether it worked).
+7. Commit and push: `git add data/posts.jsonl data/events.jsonl data/followers.jsonl`, `git commit -m "agent run <date>: <what happened>"`, `git pull --rebase --autostash`, `git push`. No AI co-author trailer. Push before you finish: the cloud publisher only sees what is pushed.
+8. `meta replies` lists replies from real people that nobody has answered. Print them in the final message for the owner to answer by hand; never answer them yourself.
+9. Final message: jobs done, posts queued per account, cloud publisher health (last runs ok/failed, posts published since yesterday), anything abandoned or failing, and every self-healing fix you made (what failed, what you did, whether it worked).
 
 Do not run `meta publish` yourself except to fix a stuck post under Self-healing; the cloud publisher owns publishing.
 
@@ -40,6 +41,8 @@ Fix what you can inside this run, then report it. Work down this table; at most 
 | Token error (`Error validating access token`, `Session has expired`, `OAuthException` code 190), here or in the cloud logs | `meta refresh <slot>`, `meta push-secrets`, then retry the failed step once (cloud: `gh workflow run publish`). If refresh fails too, report "user must run `meta auth <slot>`" and continue with the other account. |
 | Permission error (`does not have permission`, code 10/200) on an optional feature | `meta clear` that feature from the post and publish; report which permission is missing. |
 | Card hosting fails (git error in `media/`, image URL never serves) | `git -C media pull --rebase --autostash` and retry once; still failing: `meta clear <post id> card` and publish as text. |
+| Video hosting or rendering fails | Same `git -C media pull` retry once. Still failing: leave the post queued (the publisher skips it), report it. Never publish a video post as plain text. |
+| `Threads container ERROR` or `not ready` on a post with a video | Open its `video_url` with `curl -sI`: it must answer 200 and `video/mp4`. If not, delete nothing; run `meta clear <id> video_url`, then `meta cards`, then `meta publish --now` once. |
 | `git push` rejected | `git pull --rebase --autostash`, then push again (`data/events.jsonl` merges by union, never edit it by hand). Merge conflict in `data/posts.jsonl`: keep both sides' records (union by `id`; for the same id keep the one with the later state, published > approved), never drop a published record. |
 | `meta agent submit` keeps failing validation | Covered in step 2.5. |
 | Python traceback from the `meta` CLI itself (a code bug, not an API error) | You may fix the bug: smallest change in `src/meta_engine/` only, add or update a test in `tests/`, `.venv\Scripts\python -m pytest -q` must pass, then commit it **separately** (`fix: <what>`, no AI trailer) and rerun the failed step. If you cannot make tests pass, `git checkout -- src tests` and report. |

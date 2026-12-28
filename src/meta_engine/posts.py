@@ -10,7 +10,7 @@ import json
 import re
 from datetime import datetime, timedelta
 
-from . import config
+from . import config, video
 
 MAX_CHARS = 500  # Threads hard limit per post
 CARD_CHARS = 160  # beyond this the card text gets too small to read in the feed
@@ -107,6 +107,62 @@ def check_poll(poll, field: str = "poll") -> list[str]:
     return opts
 
 
+def formats(account: str) -> dict[str, dict]:
+    """The account's switched-on formats (share > 0); empty for an account that has none configured."""
+    all_formats = config.settings()["accounts"][account].get("formats") or {}
+    return {k: f for k, f in all_formats.items() if f.get("share", 0) > 0}
+
+
+# a study, a survey, a police warning or a percentage is a factual claim: it needs a source in any format
+CLAIM = re.compile(r"nghiên cứu|khảo sát|thí nghiệm|công an \w+ (?:vừa |đã )?(?:cảnh báo|cho biết)"
+                   r"|\d\s?%\s+(?:người|số|các|dân)", re.IGNORECASE)
+
+
+
+def check_format(account: str, p: dict, where: str) -> None:
+    """The rules config/meta.yaml sets for the post's format. Raises ValueError, so the writer fixes and resubmits."""
+    name = p.get("format", "")
+    if not name:  # posts written before formats existed
+        return
+    f = (config.settings()["accounts"][account].get("formats") or {}).get(name)
+    if f is None:
+        raise ValueError(f"{where}.format {name!r} is not one of account {account}'s formats")
+    text = p["text"]
+    if len(text) > f.get("max_chars", MAX_CHARS):
+        raise ValueError(f"{where}.text is {len(text)} chars; {name} allows {f['max_chars']}")
+    if bool(f.get("video")) != bool(p.get("video")):
+        raise ValueError(f"{where} " + ("needs a video storyboard" if f.get("video") else "must not have a video") + f" ({name})")
+    if p.get("video"):
+        video.check(p["video"], account, where, *f.get("secs", (5, 20)))
+    if f.get("card") == "required" and not p.get("card"):
+        raise ValueError(f"{where} needs a card ({name})")
+    if f.get("card") == "none" and p.get("card"):
+        raise ValueError(f"{where} must not have a card ({name})")
+    if p.get("poll") and not f.get("poll"):
+        raise ValueError(f"{where} has a poll; {name} does not use polls")
+    if f.get("reply") and not p.get("reply"):
+        raise ValueError(f"{where}.reply is required ({name})")
+    words = " \n ".join([p.get("topic", ""), text, p.get("card", ""), p.get("reply", ""),
+                         video.words(p.get("video") or {})])
+    if not p.get("sources") and (f.get("sources") or CLAIM.search(words)):
+        raise ValueError(f"{where} makes a factual claim or its format needs one; sources needs at least one opened URL")
+    if f.get("kind") != "news":
+        for w in config.settings()["accounts"][account].get("off_limits", []):
+            if re.search(rf"(?<!\w){re.escape(w)}(?!\w)", words, re.IGNORECASE):
+                raise ValueError(f"{where} uses {w!r}, which belongs to the other account, to TikTok or to neither; "
+                                 "pick another angle or topic")
+
+
+def tiktok_topics() -> list[str]:
+    """Recent topics of the TikTok engine (read only, when it is on this machine): Threads never repeats them."""
+    for rel in config.settings().get("tiktok_videos") or []:
+        path = config.root() / rel
+        if path.exists():
+            rows = [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x.strip()]
+            return [r.get("topic") or r.get("title") or "" for r in rows][-40:]
+    return []
+
+
 def _norm(topic: str) -> str:
     return re.sub(r"\s+", " ", topic.casefold()).strip()
 
@@ -124,6 +180,9 @@ def add_drafts(account: str, data: dict) -> list[str]:
         raise ValueError('expected {"posts": [...]} with at least one post')
     posts = load()
     seen = recent_topics(posts, account)
+    others = set().union(*(recent_topics(posts, a) for a in config.settings()["accounts"] if a != account))
+    others |= {_norm(t) for t in tiktok_topics() if t}
+    allowed = formats(account)
     stamp = config.now()
     added = []
     for i, it in enumerate(items):
@@ -144,19 +203,27 @@ def add_drafts(account: str, data: dict) -> list[str]:
         quote_id = str(it.get("quote_post_id") or "").strip()
         if quote_id and not quote_id.isdigit():
             raise ValueError(f"posts[{i}].quote_post_id must be a Threads post id from the signals")
-        kind = it.get("kind", "news")
+        fmt = str(it.get("format") or "").strip()
+        if allowed and fmt not in allowed:
+            raise ValueError(f"posts[{i}].format must be one of {', '.join(allowed)}")
+        kind = allowed[fmt].get("kind", "take") if allowed else it.get("kind", "news")
         if kind not in ("take", "news"):
             raise ValueError(f"posts[{i}].kind must be take|news")
         sources = [s for s in it.get("sources", []) if isinstance(s, str) and s.startswith("http")]
         if kind == "news" and not sources:
             raise ValueError(f"posts[{i}] is news; sources needs at least one URL")
+        if allowed and _norm(topic) in others:
+            raise ValueError(f"posts[{i}].topic {topic!r} was just covered by the other account or on TikTok; topics are never shared")
+        check_format(account, {"format": fmt, "topic": topic, "text": text, "card": card_text, "reply": reply,
+                               "poll": poll, "sources": sources, "video": it.get("video")}, f"posts[{i}]")
         if _norm(topic) in seen:
             continue  # already covered this topic recently; drop silently
         seen.add(_norm(topic))
         pid = f"{stamp.strftime('%Y%m%dT%H%M%S')}-{account}{i}"
         posts.append({
             "id": pid, "account": account, "state": "draft", "created": iso(stamp),
-            "topic": topic, "kind": kind, "category": str(it.get("category", "")), "why_now": str(it.get("why_now", "")),
+            "topic": topic, "format": fmt, "kind": kind, "category": str(it.get("category", "")),
+            "why_now": str(it.get("why_now", "")), **({"video": it["video"]} if it.get("video") else {}),
             "text": text, "card": card_text, "reply": reply, "sources": sources,
             "topic_tag": topic_tag, "poll": poll, "quote_post_id": quote_id,
         })
@@ -188,6 +255,8 @@ def apply_reviews(data: dict) -> dict:
                 raise ValueError(f"reviews[{i}].text has a link")
             if r.get("reply"):
                 p["reply"] = check_text(r["reply"], f"reviews[{i}].reply")
+            if r.get("sources"):
+                p["sources"] = [s for s in r["sources"] if isinstance(s, str) and s.startswith("http")]
             if "card" in r:
                 p["card"] = str(r.get("card") or "").strip()[:CARD_CHARS]
             if "topic_tag" in r:
@@ -196,6 +265,10 @@ def apply_reviews(data: dict) -> dict:
                 p["poll"] = check_poll(r["poll"], f"reviews[{i}].poll")
             if p.get("poll") and p.get("card"):
                 p["poll"] = []  # polls are text-only; the card wins
+            if r.get("video"):
+                p["video"] = r["video"]
+        if verdict != "reject":  # a fix must still meet the format's rules, and "pass" cannot wave a breach through
+            check_format(p["account"], p, f"reviews[{i}]")
         p["review"] = {"verdict": verdict, "score": score, "reason": str(r.get("reason", ""))}
         p["state"] = "rejected" if verdict == "reject" or score < min_score else ok_state
         counts[p["state"]] = counts.get(p["state"], 0) + 1
@@ -230,9 +303,19 @@ def due(posts: list[dict], account: str, at: datetime, ignore_gap: bool = False,
     if not start <= at.astimezone(config.VN).hour < end:
         return None
     published = [p for p in posts if p["account"] == account and p["state"] == "published"]
+    slots = cad.get("slots_vn") or []
+    if slots and not ignore_gap:  # one post per window per day
+        local = at.astimezone(config.VN)
+        slot = next(((a, b) for a, b in slots if a <= local.hour < b), None)
+        if slot is None:
+            return None
+        opened = local.replace(hour=slot[0], minute=0, second=0, microsecond=0)
+        if any(_ts(p, "published_at") >= opened for p in published):
+            return None
     if published and not ignore_gap:
         last = max(_ts(p, "published_at") for p in published)
         if at - last < timedelta(minutes=gap_minutes or cad["min_gap_minutes"]):
             return None
-    ready = [p for p in posts if p["account"] == account and p["state"] == "approved"]
+    ready = [p for p in posts if p["account"] == account and p["state"] == "approved"
+             and (not p.get("video") or p.get("video_url"))]  # a video waits until `meta cards` has hosted it
     return min(ready, key=lambda p: (_expires(p), p["created"])) if ready else None

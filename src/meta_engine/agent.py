@@ -12,10 +12,10 @@ Jobs: review (drafts waiting) first, then write (an active account's queue is be
 from __future__ import annotations
 
 import json
-from datetime import timedelta
+from datetime import date, timedelta
 from pathlib import Path
 
-from . import config, posts, trends
+from . import config, metrics, posts, trends, video
 
 
 def jobs_dir() -> Path:
@@ -31,18 +31,82 @@ def _recent(all_posts: list[dict], account: str) -> str:
     return "\n".join(f"- [{p['state']}] {p['topic']}" for p in rows[-40:]) or "(none yet)"
 
 
-def _performance(all_posts: list[dict], account: str) -> str:
-    done = [p for p in all_posts if p["account"] == account and p.get("insights")]
-    if not done:
-        return "(no published posts with insights yet)"
-    done.sort(key=lambda p: p["insights"].get("views", 0), reverse=True)
+def _others(all_posts: list[dict], account: str) -> str:
+    """The other accounts' recent topics: neither the writer nor the reviewer may cross into them."""
+    rows = [f"@{acc.get('handle', other)}:\n{_recent(all_posts, other)}"
+            for other, acc in config.settings()["accounts"].items() if other != account]
+    tiktok = [t for t in posts.tiktok_topics() if t]
+    if tiktok:
+        rows.append("On our TikTok:\n" + "\n".join(f"- {t[:90]}" for t in tiktok))
+    return "\n".join(rows) or "(no other account)"
 
-    def row(p):
-        i = p["insights"]
-        return (f"- {i.get('views', 0)} views, {i.get('likes', 0)} likes, {i.get('replies', 0)} replies "
-                f"| {p['category']} | {p['text'][:90]!r}")
-    top, bottom = done[:5], done[-5:] if len(done) > 5 else []
-    return "Best:\n" + "\n".join(map(row, top)) + ("\nWorst:\n" + "\n".join(map(row, bottom)) if bottom else "")
+
+def _assign(all_posts: list[dict], account: str, n: int) -> list[str]:
+    """Which format each of the n new posts uses, so the last 14 days follow the configured shares."""
+    shares = {k: f["share"] for k, f in posts.formats(account).items()}
+    if not shares:
+        return []
+    cutoff = config.now() - timedelta(days=14)
+    have = dict.fromkeys(shares, 0)
+    for p in all_posts:
+        if p["account"] == account and p.get("format") in have and p["state"] not in ("rejected", "expired") \
+                and posts._ts(p, "created") > cutoff:
+            have[p["format"]] += 1
+    out = []
+    for _ in range(n):
+        k = min(shares, key=lambda f: ((have[f] + 1) / shares[f], list(shares).index(f)))
+        have[k] += 1
+        out.append(k)
+    return out
+
+
+def _rules(f: dict) -> str:
+    """The format's machine-checked rules in words, so the writer meets them the first time."""
+    r = [f"text max {f.get('max_chars', posts.MAX_CHARS)} characters"]
+    if f.get("video"):
+        lo, hi = f.get("secs", (5, 20))
+        r.append(f"video storyboard required, {lo}-{hi} seconds in total, no card")
+    else:
+        r.append({"required": "card required", "none": "no card"}.get(f.get("card"), "card optional"))
+    r += [text for key, text in (("reply", "reply required"), ("sources", "sources required")) if f.get(key)]
+    return "; ".join(r)
+
+
+def _format_guide(account: str, names: list[str], examples: bool) -> str:
+    fs = config.settings()["accounts"][account].get("formats") or {}
+    out = []
+    for name in dict.fromkeys(names):
+        f = fs.get(name)
+        if not f:
+            continue
+        out.append(f"### `{name}` ({f.get('name', name)})\n\n{f['brief'].strip()}\n\nChecked by code: {_rules(f)}.")
+        ex = config.root() / "prompts" / "examples" / f"{name}.json"
+        if examples and ex.exists():
+            out.append("Example (learn the shape, never reuse its topic or wording):\n\n```json\n"
+                       + ex.read_text(encoding="utf-8").strip() + "\n```")
+    return "\n\n".join(out) or "(no formats configured: use the kinds in your instructions)"
+
+
+def _kit(account: str) -> str:
+    """What the video renderer can draw, straight from the renderer, so prompt and code never disagree."""
+    def names(d):
+        return "; ".join(f"`{k}` {v}" for k, v in d.items())
+    return "\n".join([
+        f"- place: {names(video.PLACES)}", f"- who (only these): {names(video.CAST[account])}",
+        f"- at: {', '.join(video.AT)}; props also have level: {', '.join(video.LEVELS)}",
+        f"- mood: {', '.join(video.MOODS)}", f"- pose: {', '.join(video.POSES)}",
+        f"- move (actors and props): {', '.join(video.MOVES)}", "- props.icon: any one single emoji, drawn as a sticker; `\"big\": true` doubles it"])
+
+
+def _season(account: str) -> str:
+    today = config.now().astimezone(config.VN).date()
+    rows = []
+    for s in config.settings().get("seasons") or []:
+        start, end = (d if isinstance(d, date) else date.fromisoformat(str(d)) for d in (s["from"], s["date"]))
+        if start <= today <= end:
+            rows.append(f"- {s['name']}, {(end - today).days} days until this season ends. "
+                        f"Your angle: {s.get(account, '(none)')}")
+    return "\n".join(rows) or "(nothing special)"
 
 
 def plan() -> dict | None:
@@ -55,11 +119,13 @@ def plan() -> dict | None:
         account = drafts[0]["account"]
         batch = [p for p in drafts if p["account"] == account]
         acc = config.settings()["accounts"][account]
-        view = [{k: p.get(k, "") for k in ("id", "topic", "kind", "category", "why_now", "text", "card", "reply", "topic_tag", "poll", "quote_post_id", "sources")}
+        view = [{k: p.get(k, "") for k in ("id", "format", "topic", "kind", "category", "video", "why_now", "text", "card", "reply", "topic_tag", "poll", "quote_post_id", "sources")}
                 for p in batch]
         return {"stage": "review", "account": account, "web": True, "prompt": config.prompt(
             "review", account=account, persona=acc["persona"], min_score=config.settings()["review"]["min_score"],
-            drafts=json.dumps(view, ensure_ascii=False, indent=2), recent=_recent(all_posts, account))}
+            drafts=json.dumps(view, ensure_ascii=False, indent=2), recent=_recent(all_posts, account),
+            others=_others(all_posts, account), kit=_kit(account),
+            formats=_format_guide(account, [p.get("format", "") for p in batch], examples=False))}
     cad = config.settings()["cadence"]
     def ready_count(account):
         return sum(1 for p in all_posts if p["account"] == account and p["state"] in ("pending", "approved"))
@@ -70,11 +136,15 @@ def plan() -> dict | None:
         if ready >= cad["queue_target"]:
             continue
         n = min(cad["write_batch"], cad["queue_target"] - ready)
+        assigned = _assign(all_posts, account, n)
+        counts = ", ".join(f"{assigned.count(k)} `{k}`" for k in dict.fromkeys(assigned))
         return {"stage": "write", "account": account, "web": True, "prompt": config.prompt(
             "write", account=account, handle=acc.get("handle", ""), persona=acc["persona"], n=n,
             now_vn=config.now().astimezone(config.VN).strftime("%A %d %B %Y, %H:%M"),
             signals=trends.render(trends.collect(account)), recent=_recent(all_posts, account),
-            performance=_performance(all_posts, account))}
+            others=_others(all_posts, account), season=_season(account), kit=_kit(account),
+            assignment=counts or "your choice", formats=_format_guide(account, assigned, examples=True),
+            performance=metrics.summary(all_posts, account))}
     return None
 
 

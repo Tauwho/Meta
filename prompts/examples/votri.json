@@ -1,0 +1,99 @@
+{
+ "format": "votri",
+ "topic": "Nói no rồi mà còn đói",
+ "category": "food",
+ "why_now": "send it to whoever is too polite to eat",
+ "video": {
+  "title": "lỡ nói “dạ con no rồi” mà còn đói",
+  "scenes": [
+   {
+    "place": "bep",
+    "secs": 2.0,
+    "actors": [
+     {
+      "who": "me",
+      "at": "left",
+      "mood": "happy",
+      "pose": "point",
+      "move": "idle"
+     },
+     {
+      "who": "goy",
+      "at": "right",
+      "mood": "calm",
+      "pose": "down",
+      "move": "idle"
+     }
+    ],
+    "props": [
+     {
+      "icon": "🍗",
+      "at": "center",
+      "level": "floor",
+      "move": "idle"
+     }
+    ],
+    "say": {
+     "who": "me",
+     "text": "ăn thêm không con?"
+    }
+   },
+   {
+    "place": "bep",
+    "secs": 1.8,
+    "actors": [
+     {
+      "who": "goy",
+      "at": "center",
+      "mood": "happy",
+      "pose": "shrug",
+      "move": "idle"
+     }
+    ],
+    "say": {
+     "who": "goy",
+     "text": "dạ con no rồi"
+    }
+   },
+   {
+    "place": "bep",
+    "secs": 1.8,
+    "actors": [
+     {
+      "who": "goy",
+      "at": "left",
+      "mood": "calm",
+      "pose": "down",
+      "move": "idle"
+     }
+    ],
+    "props": [
+     {
+      "icon": "🍗",
+      "at": "right",
+      "level": "floor",
+      "move": "leave"
+     }
+    ]
+   },
+   {
+    "place": "trong",
+    "secs": 1.8,
+    "actors": [
+     {
+      "who": "goy",
+      "at": "center",
+      "mood": "calm",
+      "pose": "down",
+      "move": "grow"
+     }
+    ]
+   }
+  ]
+ },
+ "text": "miếng đùi gà cuối cùng đi ngang đời tui",
+ "card": "",
+ "topic_tag": "Đồ ăn",
+ "reply": "lịch sự một giây, đói tới sáng nha",
+ "sources": []
+}

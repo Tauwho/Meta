@@ -23,3 +23,10 @@
 ## Trend sources that work from this machine
 
 Google Trends daily RSS for VN, VnExpress (tin nổi bật, giải trí), Kenh14, Thanh Niên, Tuổi Trẻ, GenK. Reddit RSS is blocked.
+
+## Video on Threads (added 2026-12-28)
+
+- `media_type=VIDEO` + public `video_url`: MP4/MOV, H.264, AAC up to 48 kHz, 23-60 fps, `moov` first, no edit list, up to 5 minutes and 1 GB; 9:16 recommended. Polls and link previews do not work with video.
+- `is_made_with_ai` works on video. From 2027-03-22 only public, 18+ profiles can use the API.
+- Hosting: jsDelivr serves the media repo's MP4s as `video/mp4`, linked by commit (`media.py` says why).
+- Market findings, plan and test targets: `../THREADS_REVAMP_PLAN.md` on the owner's laptop.

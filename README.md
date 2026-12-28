@@ -1,16 +1,17 @@
 # Meta engine
 
-Trend-driven Threads content for Vietnamese audiences. A scheduled Claude Code task (on a Claude subscription, no API key) reads what Vietnam is searching and reading today, researches it, writes short Vietnamese posts, reviews them, and publishes through the official Threads API.
+Short cartoons (5-18 seconds) for two Vietnamese Threads accounts, drawn by our own code: @goycoon (home, food, family, sleep, a cat) and @comtumb (work, class, talking gadgets). A scheduled Claude Code task (on a Claude subscription, no API key) writes storyboards, reviews them, renders them and publishes through the official Threads API.
 
 ```
-trends (Google Trends VN + VN news RSS)
-  -> write   (agent job: research + draft N posts, sources required)
-  -> review  (agent job: fact-check + hard rules + score; pass / fix / reject)
+themes (VN news RSS) + season + past numbers + topics already used here, on the other account and on TikTok
+  -> write   (agent job: N storyboards in the formats of config/meta.yaml; every claim needs a source)
+  -> review  (agent job: whose topic, hard rules, facts, does the joke land; pass / fix / reject)
+  -> `meta cards` (renders each storyboard to MP4 and hosts it; the cloud has no ffmpeg or fonts)
   -> pending -> `meta approve` (only while publish.require_approval is true)
-  -> approved -> `meta publish` (posting window, gap, expiry) -> text post, or image post with a text card
-     (card PNG pushed to the public Tauwho/meta-media repo, cloned at ./media) -> optional reply
-     every post carries a Threads `topic_tag` (topic feed reach); ~1 in 4 text posts carries a `poll`
-  -> `meta track` (views, likes, replies, reposts, quotes, shares) -> fed back into the next write job
+  -> approved -> `meta publish` (posting window, gap, expiry) -> video post (or text / card)
+     (media pushed to the public Tauwho/meta-media repo, cloned at ./media) -> first reply
+     every post carries a Threads `topic_tag` (topic feed reach)
+  -> `meta track` (numbers frozen at 48 h, followers per day) -> compared by format -> fed back into the next write job
 ```
 
 ## Setup
@@ -31,7 +32,10 @@ git clone https://github.com/Tauwho/meta-media.git media   # public image hostin
 | `meta queue` | drafts, pending and approved posts with their text and sources |
 | `meta approve <id...>\|all`, `meta reject <id...>` | your gate |
 | `meta publish [--dry-run]` | at most one due post per active account |
-| `meta track` | pull insights for posts from the last 14 days |
+| `meta cards` | render and host the videos and cards of queued posts |
+| `meta preview [id...] --out DIR` | render them locally only, to look at |
+| `meta track` | pull insights for posts from the last 14 days, and follower counts |
+| `meta replies [A\|B]` | real replies nobody has answered yet (prints only; you answer by hand) |
 | `meta status` | counts by state |
 | `meta auth / whoami / refresh / recent A\|B` | Threads tokens (refresh before 60 days); `recent` lists the latest live posts |
 | `meta clear <id> poll\|card\|topic_tag\|quote_post_id` | drop a feature the API rejects from a queued post |
@@ -42,6 +46,9 @@ git clone https://github.com/Tauwho/meta-media.git media   # public image hostin
 |---|---|
 | `config/meta.yaml` | accounts + personas, cadence, approval switch, review threshold, trend feeds |
 | `prompts/` | `system.md` (voice + hard rules), `write.md`, `review.md` |
+| `prompts/examples/`, `samples/` | one teaching example per format; three finished samples per format |
+| `src/meta_engine/video.py` | the cartoon renderer: characters, places, moods, moves, sound, storyboard checks |
+| `src/meta_engine/metrics.py` | fair numbers: same age for every post, our own reply removed |
 | `src/meta_engine/card.py`, `media.py` | text-card renderer (4:5, Segoe UI) and public hosting via `media/` |
 | `data/posts.jsonl` | every post with state, sources, review, Threads ids and insights |
 | `docs/POLICY.md` | what the engine must never post, and why |

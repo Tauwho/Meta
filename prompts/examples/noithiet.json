@@ -1,0 +1,127 @@
+{
+ "format": "noithiet",
+ "topic": "Để mai tính",
+ "category": "procrastination",
+ "why_now": "send it to the friend who says it daily",
+ "video": {
+  "title": "lỡ nói “để mai tính” mà mai tính thiệt",
+  "scenes": [
+   {
+    "place": "phongngu",
+    "secs": 2.2,
+    "actors": [
+     {
+      "who": "goy",
+      "at": "left",
+      "mood": "happy",
+      "pose": "shrug",
+      "move": "idle"
+     },
+     {
+      "who": "vit",
+      "at": "right",
+      "mood": "calm",
+      "pose": "down",
+      "move": "idle"
+     }
+    ],
+    "say": {
+     "who": "goy",
+     "text": "thôi, để mai tính"
+    }
+   },
+   {
+    "place": "phongngu",
+    "secs": 1.6,
+    "actors": [
+     {
+      "who": "goy",
+      "at": "center",
+      "mood": "sleep",
+      "pose": "down",
+      "move": "lie"
+     }
+    ],
+    "note": "sáng hôm sau"
+   },
+   {
+    "place": "nha",
+    "secs": 2.2,
+    "actors": [
+     {
+      "who": "vit",
+      "at": "left",
+      "mood": "happy",
+      "pose": "point",
+      "move": "enter"
+     },
+     {
+      "who": "goy",
+      "at": "right",
+      "mood": "tired",
+      "pose": "down",
+      "move": "idle"
+     }
+    ],
+    "props": [
+     {
+      "icon": "🧮",
+      "at": "center",
+      "level": "floor",
+      "move": "hop"
+     }
+    ],
+    "say": {
+     "who": "vit",
+     "text": "mai rồi nè, tính đi"
+    }
+   },
+   {
+    "place": "nha",
+    "secs": 1.8,
+    "actors": [
+     {
+      "who": "goy",
+      "at": "center",
+      "mood": "shock",
+      "pose": "up",
+      "move": "shake"
+     }
+    ],
+    "props": [
+     {
+      "icon": "🧮",
+      "at": "left",
+      "level": "air",
+      "move": "fall"
+     },
+     {
+      "icon": "🧮",
+      "at": "right",
+      "level": "air",
+      "move": "fall"
+     }
+    ]
+   },
+   {
+    "place": "trong",
+    "secs": 2.2,
+    "actors": [
+     {
+      "who": "goy",
+      "at": "center",
+      "mood": "calm",
+      "pose": "down",
+      "move": "sink"
+     }
+    ],
+    "note": "để mốt tính"
+   }
+  ]
+ },
+ "text": "tui nói cho có thôi mà",
+ "card": "",
+ "topic_tag": "Hài hước",
+ "reply": "đời tui có 3 mốc thời gian: để đó, để mai, để mốt",
+ "sources": []
+}

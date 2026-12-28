@@ -6,7 +6,7 @@ import sys
 import urllib.request
 import xml.etree.ElementTree as ET
 
-from . import config, threads
+from . import config, posts, threads
 
 UA = {"User-Agent": "Mozilla/5.0 (meta-engine trend reader)"}
 
@@ -48,8 +48,9 @@ def _fetch(url: str) -> bytes:
 def collect(account: str) -> list[dict]:
     """Shared signals plus the account's niche feeds; a dead feed is skipped with a warning, never fatal."""
     cfg, acc = config.settings()["trends"], config.settings()["accounts"][account]
-    shared = acc.get("shared_feeds", True)  # false: only the account's own feeds (e.g. global news, no VN trends)
-    feeds = (cfg["feeds"] if shared else []) + acc.get("feeds", [])
+    on = posts.formats(account).values()  # a news format brings its own feeds, only while it is switched on
+    shared = acc.get("shared_feeds", True) or any(f.get("shared_feeds") for f in on)  # false: own feeds only
+    feeds = (cfg["feeds"] if shared else []) + acc.get("feeds", []) + [u for f in on for u in f.get("feeds", [])]
     sources = [("google_trends_vn", cfg["google_trends"], 20)] if shared else []
     sources += [(u.split("//")[1].split(".rss")[0], u, cfg.get("per_feed", 8)) for u in feeds]
     signals = []

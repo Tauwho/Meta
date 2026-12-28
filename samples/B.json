@@ -1,0 +1,759 @@
+{
+ "posts": [
+  {
+   "format": "pov",
+   "topic": "Thứ hai mà não còn chủ nhật",
+   "category": "monday",
+   "why_now": "send it to a colleague on Monday",
+   "video": {
+    "title": "POV: thứ hai mà não còn ở chủ nhật",
+    "scenes": [
+     {
+      "place": "vanphong",
+      "secs": 2.0,
+      "actors": [
+       {
+        "who": "tam",
+        "at": "center",
+        "mood": "tired",
+        "pose": "down",
+        "move": "idle"
+       }
+      ],
+      "note": "8:00 thứ hai"
+     },
+     {
+      "place": "vanphong",
+      "secs": 2.0,
+      "actors": [
+       {
+        "who": "tam",
+        "at": "left",
+        "mood": "calm",
+        "pose": "down",
+        "move": "idle"
+       }
+      ],
+      "props": [
+       {
+        "icon": "🧠",
+        "at": "right",
+        "level": "hand",
+        "move": "leave"
+       }
+      ],
+      "note": "não: đi trước nha"
+     },
+     {
+      "place": "vanphong",
+      "secs": 2.2,
+      "actors": [
+       {
+        "who": "tam",
+        "at": "left",
+        "mood": "calm",
+        "pose": "down",
+        "move": "idle"
+       },
+       {
+        "who": "ban",
+        "at": "right",
+        "mood": "happy",
+        "pose": "wave",
+        "move": "enter"
+       }
+      ],
+      "say": {
+       "who": "ban",
+       "text": "cuối tuần vui không?"
+      }
+     },
+     {
+      "place": "vanphong",
+      "secs": 2.0,
+      "actors": [
+       {
+        "who": "tam",
+        "at": "left",
+        "mood": "calm",
+        "pose": "down",
+        "move": "idle"
+       },
+       {
+        "who": "ban",
+        "at": "right",
+        "mood": "happy",
+        "pose": "down",
+        "move": "idle"
+       }
+      ],
+      "say": {
+       "who": "tam",
+       "text": "dạ em gửi file rồi"
+      }
+     },
+     {
+      "place": "trong",
+      "secs": 2.2,
+      "actors": [
+       {
+        "who": "tam",
+        "at": "center",
+        "mood": "calm",
+        "pose": "down",
+        "move": "float"
+       }
+      ]
+     }
+    ]
+   },
+   "text": "người thì ngồi đây mà hồn thì chưa check-in",
+   "card": "",
+   "topic_tag": "Đi làm",
+   "reply": "não mình thường vô làm lúc 10 rưỡi, trễ nhất là thứ ba",
+   "sources": []
+  },
+  {
+   "format": "pov",
+   "topic": "Quên tắt mic lúc họp",
+   "category": "meeting",
+   "why_now": "send it to the person who did this",
+   "video": {
+    "title": "POV: họp online mà quên tắt mic",
+    "scenes": [
+     {
+      "place": "nha",
+      "secs": 2.4,
+      "actors": [
+       {
+        "who": "tam",
+        "at": "left",
+        "mood": "tired",
+        "pose": "down",
+        "move": "idle"
+       },
+       {
+        "who": "lap",
+        "at": "right",
+        "mood": "calm",
+        "pose": "down",
+        "move": "idle"
+       }
+      ],
+      "note": "phút thứ 48 của buổi họp"
+     },
+     {
+      "place": "nha",
+      "secs": 2.2,
+      "actors": [
+       {
+        "who": "tam",
+        "at": "left",
+        "mood": "happy",
+        "pose": "up",
+        "move": "idle"
+       },
+       {
+        "who": "lap",
+        "at": "right",
+        "mood": "shock",
+        "pose": "down",
+        "move": "idle"
+       }
+      ],
+      "say": {
+       "who": "tam",
+       "text": "trời ơi khi nào mới xong"
+      }
+     },
+     {
+      "place": "vanphong",
+      "secs": 2.0,
+      "actors": [
+       {
+        "who": "sep",
+        "at": "center",
+        "mood": "calm",
+        "pose": "down",
+        "move": "idle"
+       }
+      ],
+      "say": {
+       "who": "sep",
+       "text": "em ơi, mic"
+      }
+     },
+     {
+      "place": "nha",
+      "secs": 1.6,
+      "actors": [
+       {
+        "who": "tam",
+        "at": "left",
+        "mood": "shock",
+        "pose": "up",
+        "move": "shake"
+       },
+       {
+        "who": "lap",
+        "at": "right",
+        "mood": "smug",
+        "pose": "down",
+        "move": "idle"
+       }
+      ]
+     },
+     {
+      "place": "trong",
+      "secs": 2.2,
+      "actors": [
+       {
+        "who": "tam",
+        "at": "center",
+        "mood": "calm",
+        "pose": "down",
+        "move": "sink"
+       }
+      ],
+      "note": "đã rời khỏi cuộc họp"
+     }
+    ]
+   },
+   "text": "ít ra cả phòng cũng nghĩ giống mình",
+   "card": "",
+   "topic_tag": "Dân văn phòng",
+   "reply": "từ đó mình dán giấy lên màn hình: MIC. MIC. MIC.",
+   "sources": []
+  },
+  {
+   "format": "pov",
+   "topic": "Tan làm đúng 17:30",
+   "category": "leaving-on-time",
+   "why_now": "send it at 17:29",
+   "video": {
+    "title": "POV: định về đúng 17:30",
+    "scenes": [
+     {
+      "place": "vanphong",
+      "secs": 1.8,
+      "actors": [
+       {
+        "who": "tam",
+        "at": "center",
+        "mood": "happy",
+        "pose": "up",
+        "move": "hop"
+       }
+      ],
+      "note": "17:29"
+     },
+     {
+      "place": "vanphong",
+      "secs": 2.0,
+      "actors": [
+       {
+        "who": "tam",
+        "at": "left",
+        "mood": "shock",
+        "pose": "down",
+        "move": "idle"
+       },
+       {
+        "who": "sep",
+        "at": "right",
+        "mood": "calm",
+        "pose": "point",
+        "move": "enter"
+       }
+      ],
+      "say": {
+       "who": "sep",
+       "text": "em ơi"
+      }
+     },
+     {
+      "place": "trong",
+      "secs": 1.6,
+      "actors": [
+       {
+        "who": "tam",
+        "at": "center",
+        "mood": "shock",
+        "pose": "down",
+        "move": "shake"
+       }
+      ],
+      "note": "thôi xong"
+     },
+     {
+      "place": "vanphong",
+      "secs": 2.2,
+      "actors": [
+       {
+        "who": "tam",
+        "at": "left",
+        "mood": "calm",
+        "pose": "down",
+        "move": "idle"
+       },
+       {
+        "who": "sep",
+        "at": "right",
+        "mood": "happy",
+        "pose": "wave",
+        "move": "idle"
+       }
+      ],
+      "say": {
+       "who": "sep",
+       "text": "mưa đó, cầm cây dù nè"
+      }
+     },
+     {
+      "place": "duong",
+      "secs": 2.4,
+      "actors": [
+       {
+        "who": "tam",
+        "at": "center",
+        "mood": "cry",
+        "pose": "wave",
+        "move": "idle"
+       }
+      ],
+      "props": [
+       {
+        "icon": "☂️",
+        "at": "right",
+        "level": "hand",
+        "move": "idle"
+       }
+      ],
+      "note": "mình đã nghĩ xấu về anh"
+     }
+    ]
+   },
+   "text": "3 giây dài nhất trong ngày",
+   "card": "",
+   "topic_tag": "Đi làm",
+   "reply": "hai chữ “em ơi” sau 17:25 nên bị cấm nha ae",
+   "sources": []
+  },
+  {
+   "format": "hopkin",
+   "topic": "Cắm sạc mà quên bật ổ điện",
+   "category": "charger",
+   "why_now": "everyone has done it",
+   "video": {
+    "title": "cuộc họp khẩn của cục sạc với cục pin",
+    "scenes": [
+     {
+      "place": "hop",
+      "secs": 2.2,
+      "actors": [
+       {
+        "who": "pin",
+        "at": "left",
+        "mood": "tired",
+        "pose": "down",
+        "move": "idle"
+       },
+       {
+        "who": "sac",
+        "at": "right",
+        "mood": "calm",
+        "pose": "down",
+        "move": "idle"
+       }
+      ],
+      "say": {
+       "who": "pin",
+       "text": "cắm cả đêm mà còn 2%"
+      }
+     },
+     {
+      "place": "hop",
+      "secs": 2.4,
+      "actors": [
+       {
+        "who": "pin",
+        "at": "left",
+        "mood": "angry",
+        "pose": "hip",
+        "move": "idle"
+       },
+       {
+        "who": "sac",
+        "at": "right",
+        "mood": "sad",
+        "pose": "shrug",
+        "move": "idle"
+       }
+      ],
+      "say": {
+       "who": "sac",
+       "text": "ổ điện có công tắc mà anh"
+      }
+     },
+     {
+      "place": "hop",
+      "secs": 1.8,
+      "actors": [
+       {
+        "who": "pin",
+        "at": "left",
+        "mood": "shock",
+        "pose": "down",
+        "move": "idle"
+       },
+       {
+        "who": "sac",
+        "at": "right",
+        "mood": "calm",
+        "pose": "down",
+        "move": "idle"
+       }
+      ]
+     },
+     {
+      "place": "phongngu",
+      "secs": 2.4,
+      "actors": [
+       {
+        "who": "tam",
+        "at": "center",
+        "mood": "shock",
+        "pose": "shrug",
+        "move": "enter"
+       }
+      ],
+      "say": {
+       "who": "tam",
+       "text": "ủa sao sạc hoài không lên?"
+      }
+     },
+     {
+      "place": "hop",
+      "secs": 2.2,
+      "actors": [
+       {
+        "who": "pin",
+        "at": "left",
+        "mood": "calm",
+        "pose": "down",
+        "move": "idle"
+       },
+       {
+        "who": "sac",
+        "at": "right",
+        "mood": "calm",
+        "pose": "down",
+        "move": "idle"
+       }
+      ],
+      "note": "không ai nói gì"
+     }
+    ]
+   },
+   "text": "cắm rồi đi ngủ rất tự tin",
+   "card": "",
+   "topic_tag": "Hài hước",
+   "reply": "sáng ra cầm máy 2% đi làm, tối về lại quên bật tiếp",
+   "sources": []
+  },
+  {
+   "format": "hopkin",
+   "topic": "Họp phụ huynh về giờ ngủ",
+   "category": "sleep-late",
+   "why_now": "send it to a night owl",
+   "video": {
+    "title": "đồ nghề họp phụ huynh về giờ ngủ của chủ",
+    "scenes": [
+     {
+      "place": "hop",
+      "secs": 2.4,
+      "actors": [
+       {
+        "who": "phe",
+        "at": "left",
+        "mood": "smug",
+        "pose": "hip",
+        "move": "idle"
+       },
+       {
+        "who": "ghe",
+        "at": "center",
+        "mood": "calm",
+        "pose": "down",
+        "move": "idle"
+       },
+       {
+        "who": "lap",
+        "at": "right",
+        "mood": "tired",
+        "pose": "down",
+        "move": "idle"
+       }
+      ],
+      "say": {
+       "who": "phe",
+       "text": "4 giờ chiều ảnh còn uống tui"
+      }
+     },
+     {
+      "place": "hop",
+      "secs": 2.4,
+      "actors": [
+       {
+        "who": "phe",
+        "at": "left",
+        "mood": "calm",
+        "pose": "down",
+        "move": "idle"
+       },
+       {
+        "who": "ghe",
+        "at": "center",
+        "mood": "calm",
+        "pose": "down",
+        "move": "idle"
+       },
+       {
+        "who": "lap",
+        "at": "right",
+        "mood": "angry",
+        "pose": "up",
+        "move": "idle"
+       }
+      ],
+      "say": {
+       "who": "lap",
+       "text": "2 giờ sáng còn bắt tui coi phim"
+      }
+     },
+     {
+      "place": "hop",
+      "secs": 2.4,
+      "actors": [
+       {
+        "who": "phe",
+        "at": "left",
+        "mood": "calm",
+        "pose": "down",
+        "move": "idle"
+       },
+       {
+        "who": "ghe",
+        "at": "center",
+        "mood": "cry",
+        "pose": "shrug",
+        "move": "idle"
+       },
+       {
+        "who": "lap",
+        "at": "right",
+        "mood": "calm",
+        "pose": "down",
+        "move": "idle"
+       }
+      ],
+      "say": {
+       "who": "ghe",
+       "text": "có ai nghĩ tới cái lưng không"
+      }
+     },
+     {
+      "place": "phongngu",
+      "secs": 2.2,
+      "actors": [
+       {
+        "who": "tam",
+        "at": "center",
+        "mood": "happy",
+        "pose": "hip",
+        "move": "idle"
+       }
+      ],
+      "say": {
+       "who": "tam",
+       "text": "mai ngủ sớm nè"
+      }
+     },
+     {
+      "place": "hop",
+      "secs": 2.4,
+      "actors": [
+       {
+        "who": "phe",
+        "at": "left",
+        "mood": "calm",
+        "pose": "down",
+        "move": "idle"
+       },
+       {
+        "who": "ghe",
+        "at": "center",
+        "mood": "calm",
+        "pose": "down",
+        "move": "idle"
+       },
+       {
+        "who": "lap",
+        "at": "right",
+        "mood": "calm",
+        "pose": "down",
+        "move": "idle"
+       }
+      ],
+      "note": "câu này nghe 214 lần rồi"
+     }
+    ]
+   },
+   "text": "mình bị kết án mà không được mời dự họp",
+   "card": "",
+   "topic_tag": "Dân văn phòng",
+   "reply": "“mai ngủ sớm” là câu mình nói dối đều nhất",
+   "sources": []
+  },
+  {
+   "format": "hopkin",
+   "topic": "47 tab để đọc sau",
+   "category": "tabs",
+   "why_now": "send it to a tab hoarder",
+   "video": {
+    "title": "cái laptop kể về 47 cái tab",
+    "scenes": [
+     {
+      "place": "hop",
+      "secs": 2.4,
+      "actors": [
+       {
+        "who": "lap",
+        "at": "left",
+        "mood": "tired",
+        "pose": "down",
+        "move": "idle"
+       },
+       {
+        "who": "phe",
+        "at": "right",
+        "mood": "calm",
+        "pose": "down",
+        "move": "idle"
+       }
+      ],
+      "say": {
+       "who": "lap",
+       "text": "ảnh mở 47 cái tab"
+      }
+     },
+     {
+      "place": "hop",
+      "secs": 1.8,
+      "actors": [
+       {
+        "who": "lap",
+        "at": "left",
+        "mood": "calm",
+        "pose": "down",
+        "move": "idle"
+       },
+       {
+        "who": "phe",
+        "at": "right",
+        "mood": "calm",
+        "pose": "shrug",
+        "move": "idle"
+       }
+      ],
+      "say": {
+       "who": "phe",
+       "text": "để chi vậy?"
+      }
+     },
+     {
+      "place": "hop",
+      "secs": 2.2,
+      "actors": [
+       {
+        "who": "lap",
+        "at": "left",
+        "mood": "sad",
+        "pose": "shrug",
+        "move": "idle"
+       },
+       {
+        "who": "phe",
+        "at": "right",
+        "mood": "calm",
+        "pose": "down",
+        "move": "idle"
+       }
+      ],
+      "say": {
+       "who": "lap",
+       "text": "ảnh nói để đọc sau"
+      }
+     },
+     {
+      "place": "hop",
+      "secs": 2.2,
+      "actors": [
+       {
+        "who": "lap",
+        "at": "left",
+        "mood": "cry",
+        "pose": "down",
+        "move": "shake"
+       },
+       {
+        "who": "phe",
+        "at": "right",
+        "mood": "shock",
+        "pose": "down",
+        "move": "idle"
+       }
+      ],
+      "note": "mở từ tháng 3"
+     },
+     {
+      "place": "vanphong",
+      "secs": 2.2,
+      "actors": [
+       {
+        "who": "tam",
+        "at": "center",
+        "mood": "happy",
+        "pose": "point",
+        "move": "idle"
+       }
+      ],
+      "say": {
+       "who": "tam",
+       "text": "cái này hay, để đọc sau"
+      }
+     },
+     {
+      "place": "hop",
+      "secs": 2.0,
+      "actors": [
+       {
+        "who": "lap",
+        "at": "center",
+        "mood": "calm",
+        "pose": "down",
+        "move": "fall"
+       }
+      ],
+      "note": "tab thứ 48"
+     }
+    ]
+   },
+   "text": "không phải bừa, là thư viện cá nhân",
+   "card": "",
+   "topic_tag": "Dân văn phòng",
+   "reply": "cái tab đầu tiên giờ mình cũng không dám bấm vô",
+   "sources": []
+  }
+ ]
+}
