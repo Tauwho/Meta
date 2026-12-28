@@ -1,24 +1,24 @@
 {
  "format": "hopkin",
- "topic": "Pin 1% mà vẫn lướt",
- "category": "battery",
- "why_now": "everyone does this in bed",
+ "topic": "Cà phê khoe công",
+ "category": "đồ vật",
+ "why_now": "gửi cho người uống 3 ly vẫn ngủ",
  "video": {
-  "title": "điện thoại họp kín về chủ của nó",
+  "title": "ly cà phê khoe: có tui là ổng thức",
   "scenes": [
    {
     "place": "hop",
-    "secs": 2.6,
+    "secs": 2.4,
     "actors": [
      {
-      "who": "pin",
+      "who": "phe",
       "at": "left",
-      "mood": "tired",
-      "pose": "down",
+      "mood": "smug",
+      "pose": "hip",
       "move": "idle"
      },
      {
-      "who": "lap",
+      "who": "ghe",
       "at": "right",
       "mood": "calm",
       "pose": "down",
@@ -26,94 +26,113 @@
      }
     ],
     "say": {
-     "who": "pin",
-     "text": "tui còn 1% mà ảnh vẫn lướt"
+     "who": "phe",
+     "text": "có tui là ổng thức tới sáng"
     }
    },
    {
     "place": "hop",
-    "secs": 2.4,
+    "secs": 2.2,
     "actors": [
      {
-      "who": "pin",
+      "who": "phe",
       "at": "left",
-      "mood": "sad",
-      "pose": "down",
+      "mood": "smug",
+      "pose": "up",
       "move": "idle"
      },
      {
       "who": "lap",
       "at": "right",
-      "mood": "angry",
-      "pose": "hip",
+      "mood": "tired",
+      "pose": "down",
       "move": "idle"
      }
     ],
     "say": {
      "who": "lap",
-     "text": "tui thì 3 tháng chưa được tắt"
+     "text": "hôm qua cũng nói vậy"
     }
    },
    {
-    "place": "hop",
-    "secs": 2.4,
+    "place": "vanphong",
+    "secs": 1.8,
     "actors": [
      {
-      "who": "pin",
-      "at": "left",
-      "mood": "calm",
+      "who": "tam",
+      "at": "right",
+      "mood": "happy",
       "pose": "down",
       "move": "idle"
      },
      {
-      "who": "sac",
-      "at": "right",
-      "mood": "cry",
-      "pose": "up",
-      "move": "shake"
+      "who": "phe",
+      "at": "left",
+      "mood": "smug",
+      "pose": "down",
+      "move": "idle"
      }
     ],
-    "say": {
-     "who": "sac",
-     "text": "tui bị gập cổ mỗi tối nè"
-    }
+    "note": "14:00, ly thứ ba"
    },
    {
-    "place": "phongngu",
-    "secs": 2.2,
-    "actors": [
-     {
-      "who": "tam",
-      "at": "center",
-      "mood": "happy",
-      "pose": "wave",
-      "move": "enter"
-     }
-    ],
-    "say": {
-     "who": "tam",
-     "text": "coi nốt video này rồi ngủ"
-    }
-   },
-   {
-    "place": "phongngu",
+    "place": "vanphong",
     "secs": 2.0,
     "actors": [
      {
-      "who": "pin",
-      "at": "center",
+      "who": "tam",
+      "at": "right",
       "mood": "sleep",
       "pose": "down",
-      "move": "fall"
+      "move": "idle"
+     },
+     {
+      "who": "phe",
+      "at": "left",
+      "mood": "shock",
+      "pose": "down",
+      "move": "idle"
      }
     ],
-    "note": "0%"
+    "props": [
+     {
+      "icon": "💤",
+      "at": "center",
+      "level": "air",
+      "move": "idle"
+     }
+    ],
+    "note": "14:05"
+   },
+   {
+    "place": "hop",
+    "secs": 2.6,
+    "actors": [
+     {
+      "who": "phe",
+      "at": "left",
+      "mood": "sad",
+      "pose": "down",
+      "move": "shrink"
+     },
+     {
+      "who": "ghe",
+      "at": "right",
+      "mood": "smug",
+      "pose": "down",
+      "move": "idle"
+     }
+    ],
+    "say": {
+     "who": "ghe",
+     "text": "ổng ngủ trên người tui nè"
+    }
    }
   ]
  },
- "text": "đồ của mình mà biết nói chắc mình bị kiện tập thể",
+ "text": "cà phê làm hết sức rồi, tại mình thôi",
  "card": "",
- "topic_tag": "Hài hước",
- "reply": "cục sạc phát biểu nhẹ nhàng nhất mà đau nhất",
+ "topic_tag": "Dân văn phòng",
+ "reply": "ae uống mấy ly thì mới bắt đầu buồn ngủ",
  "sources": []
 }

@@ -109,6 +109,12 @@ def _season(account: str) -> str:
     return "\n".join(rows) or "(nothing special)"
 
 
+def _ideas(account: str) -> str:
+    """The researched idea bank, prompts/ideas/<account>.md."""
+    f = config.root() / "prompts" / "ideas" / f"{account}.md"
+    return f.read_text(encoding="utf-8").strip() if f.exists() else "(none)"
+
+
 def plan() -> dict | None:
     """The next job as {stage, account, prompt, web}, or None."""
     all_posts = posts.load()
@@ -142,7 +148,7 @@ def plan() -> dict | None:
             "write", account=account, handle=acc.get("handle", ""), persona=acc["persona"], n=n,
             now_vn=config.now().astimezone(config.VN).strftime("%A %d %B %Y, %H:%M"),
             signals=trends.render(trends.collect(account)), recent=_recent(all_posts, account),
-            others=_others(all_posts, account), season=_season(account), kit=_kit(account),
+            others=_others(all_posts, account), season=_season(account), kit=_kit(account), ideas=_ideas(account),
             assignment=counts or "your choice", formats=_format_guide(account, assigned, examples=True),
             performance=metrics.summary(all_posts, account))}
     return None

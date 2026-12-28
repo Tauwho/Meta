@@ -46,7 +46,7 @@ def is_account_level(err) -> bool:
     return any(t in str(err).lower() for t in ACCOUNT_LEVEL)
 
 
-def _call(url, data=None):
+def _call(url, data=None, api="Threads"):
     body = urllib.parse.urlencode(data).encode() if data else None
     # reads (no body) retry network/5xx errors; writes never retry here, a lost response may have posted
     for attempt in range(1 if body else 3):
@@ -59,11 +59,11 @@ def _call(url, data=None):
                 msg = json.loads(e.read() or b"{}").get("error", {}).get("message", str(e))
             except ValueError:
                 msg = str(e)
-            err = f"Threads API error: {msg}" + (f" (HTTP {e.code})" if e.code >= 500 else "")
+            err = f"{api} API error: {msg}" + (f" (HTTP {e.code})" if e.code >= 500 else "")
             if e.code < 500:
                 sys.exit(err)
         except (urllib.error.URLError, TimeoutError, OSError) as e:
-            err = f"Threads API network error: {getattr(e, 'reason', e)}"
+            err = f"{api} API network error: {getattr(e, 'reason', e)}"
         if attempt < (0 if body else 2):
             time.sleep(5 * (attempt + 1))
     sys.exit(err)

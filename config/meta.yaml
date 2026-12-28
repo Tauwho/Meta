@@ -109,7 +109,8 @@ accounts:
         max_chars: 160
         reply: true
         brief: >
-          ONE WORK OR SCHOOL MOMENT everybody has lived. The title starts with "POV:". 4-6 scenes: the ordinary start;
+          ONE SCHOOL OR WORK MOMENT everybody has lived; at least every second one is from class (school jokes travel
+          further than office ones). The title starts with "POV:". 4-6 scenes: the ordinary start;
           the sentence that ruins it, in the exact words people use; the polite face; what happens inside, drawn
           literally (the brain walks out, the boy melts); a last picture with a small turn. The turn may be kind.
       hopkin:
@@ -121,9 +122,9 @@ accounts:
         max_chars: 160
         reply: true
         brief: >
-          HIS THINGS HOLD A SECRET MEETING about him. 4-7 scenes, place `hop` unless he walks in. Each object complains
-          from its own job (the battery about 1%, the chair about his back, the coffee about 4 p.m.). One complaint per
-          line, each funnier and more specific than the last; then he appears, or something proves them right. What
+          HIS THINGS TALK BEHIND HIS BACK. 4-6 scenes, place `hop` unless he walks in. ONE object brags about its job
+          ("có tui là ổng thức tới sáng"), another doubts it, then he appears and the picture proves the bragging wrong
+          at once. Two or three speakers at most, one short line each. The title names the object and its claim. What
           makes it work: the reader recognises their own habit.
       tin:                       # NEWS, off since the 2026-12 revamp; set share to 1-2 to bring it back (owner's call)
         name: Tin công nghệ
@@ -170,6 +171,13 @@ cadence:
 publish:
   require_approval: false   # true: you run `meta approve`; false: reviewed posts go out on their own
   ai_label: false           # true: posts carry Threads' "AI info" label (is_made_with_ai). Owner's decision
+
+# The same videos as Instagram Reels, right after Threads. Does nothing until an account has an Instagram token
+# (docs/INSTAGRAM.md); `enabled: false` stops it even with one. The AI label follows publish.ai_label.
+instagram:
+  enabled: true
+  max_age_hours: 12        # an older Threads video is skipped, so setting this up never dumps a backlog
+  hashtags: {A: [hoat hinh, goycoon], B: [hoat hinh, comtumb]}   # after the topic; 5 at most
 
 review:
   min_score: 7             # 1-10; below this the post is rejected

@@ -24,6 +24,10 @@ $season
 
 $signals
 
+## Idea bank (wording and starting points; bring your own too, at most half of a batch from here)
+
+$ideas
+
 ## Topics this account already covered (do not repeat; a new angle needs a clearly different topic name)
 
 $recent

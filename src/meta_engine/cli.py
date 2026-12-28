@@ -10,7 +10,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from . import agent, card, config, media, metrics, posts, threads, trends, video
+from . import agent, card, config, instagram, media, metrics, posts, threads, trends, video
 
 
 def cmd_agent(a):
@@ -188,6 +188,10 @@ def cmd_publish(a):
         except SystemExit:
             p["permalink"] = ""
         print(f"{account}: published {p['id']} {p['permalink']}" + (" (was already live)" if live else ""))
+    # after Threads, and never able to hold it up: does nothing until an account has an Instagram token
+    for account in config.active_accounts():
+        if not instagram.crosspost(all_posts, account, dry_run=a.dry_run):
+            failed.append(f"{account} (Instagram)")
     posts.save(all_posts)
     if failed:  # non-zero exit makes the cloud run fail, so GitHub emails the owner
         sys.exit(f"publish failed for: {', '.join(failed)}")
@@ -232,6 +236,7 @@ def cmd_push_secrets(a):
     import subprocess
     env = dotenv_values(config.root() / ".env")
     names = [f"THREADS_{s}_{k}" for s in ("A", "B") for k in ("TOKEN", "USER_ID")]
+    names += [f"IG_{s}_{k}" for s in ("A", "B") if instagram.account(s) for k in ("TOKEN", "USER_ID")]
     for n in names:
         if not env.get(n):
             sys.exit(f"{n} missing in .env")
@@ -249,6 +254,11 @@ def cmd_keepalive(a):
              or (today - date.fromisoformat(env[f"THREADS_{s}_REFRESHED"])).days >= 6]
     for s in stale:
         threads.refresh(s)
+    for s in config.active_accounts():  # same rule for Instagram, once an account has a token
+        last = env.get(f"IG_{s}_REFRESHED")
+        if instagram.account(s) and (not last or (today - date.fromisoformat(last)).days >= 6):
+            instagram.refresh(s)
+            stale.append(s)
     if stale:
         cmd_push_secrets(a)
     else:
@@ -331,8 +341,8 @@ def main(argv=None):
     p = argparse.ArgumentParser(prog="meta", description="Threads content engine")
     sub = p.add_subparsers(dest="cmd", required=True)
     for name, fn in (("auth", threads.auth), ("whoami", threads.whoami), ("refresh", threads.refresh),
-                     ("recent", threads.recent)):
-        s = sub.add_parser(name, help=f"Threads token: {name}")
+                     ("recent", threads.recent), ("ig-auth", instagram.auth), ("ig-refresh", instagram.refresh)):
+        s = sub.add_parser(name, help=f"account connection: {name}")
         s.add_argument("slot", type=str.upper, choices=["A", "B"])
         s.set_defaults(fn=lambda a, fn=fn: fn(a.slot))
     ag = sub.add_parser("agent", help="job protocol for a Claude Code session acting as the model")

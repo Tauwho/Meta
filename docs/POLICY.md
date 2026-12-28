@@ -14,7 +14,7 @@ The engine posts short original cartoons to a Vietnamese audience (since 28 Dece
 | No targeting private people, minors, victims; no appearance mockery | Meta Community Standards (bullying and harassment) and basic decency; the fastest way to get reported. |
 | No medical, legal, investment, gambling, crypto or loan content | Meta regulated-goods and fraud policies; "money tips" accounts get flagged. |
 | Own words, own characters, own music only; credit a source in the reply when a fact is stated | Copyright, and Threads ranks original commentary above reposted headlines. |
-| Official Threads API only; no automated likes, follows or replies to others; the two accounts never interact | Meta's inauthentic-behaviour policy. Automating engagement or running accounts that boost each other is what gets accounts banned. |
+| Official Threads and Instagram APIs only (the same cartoon goes to both, each on its own account); no automated likes, follows or replies to others; the two accounts never interact | Meta's inauthentic-behaviour policy. Automating engagement or running accounts that boost each other is what gets accounts banned. |
 | Human approval on by default (`publish.require_approval: true`) | Lets you see the quality and the risk level of AI-written Vietnamese before the account posts on its own. Turn it off only after a week or two of clean approvals. |
 | One post per run, 150-minute gap, 07:00-23:00 Vietnam time | Looks human, stays far below the API's 250-posts-per-day limit. |
 

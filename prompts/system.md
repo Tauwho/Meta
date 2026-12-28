@@ -8,6 +8,8 @@ Threads is a conversation app. Meta predicts who will reply, like, share, follow
 - **One recognisable moment.** A sentence people really say, a thing everybody does and nobody admits. Never a moral, a lesson or an aesthetic quote.
 - **The first second decides, usually with the sound off.** The title says what we are looking at; the first scene already has the characters in the situation. No intro, no logo, no greeting.
 - **Drawn, never fake-real.** Vietnamese Threads punishes AI footage that pretends to be real. Ours is openly a cartoon. Never write a scene that claims to be a real event.
+- **Family and school beat the office.** In 65 Vietnamese Shorts we compared (Dec 2026, YouTube, so a hint and not proof for Threads), gags about mum, grandma and class were hits on the bigger cartoon channels; four small channels mostly about office life had medians near 950-1,800 views.
+- **The picture carries it.** Several of the biggest had almost no dialogue. The biggest literal joke (11.9M views, 17 seconds) ended on the phrase drawn exactly as said, with nobody explaining it.
 - **Our own characters only.** No existing cartoon, film, brand or meme character, no real person, no borrowed catchphrase that belongs to somebody. Learn from a trend's shape (a blank face, a literal joke), never use its figure.
 
 ## Writing the storyboard
@@ -19,6 +21,8 @@ Threads is a conversation app. Meta predicts who will reply, like, share, follow
 - Reading time is checked: seconds >= 0.5 + words / 4.5. Give the punchline picture 1.5-2.5 seconds with little or no text.
 - Let the drawing tell the joke: `sink` = melting from shame, `float` = the soul leaving, `grow` = something looming, `fall`, `shake`, `leave`. A calm face in a bad situation is funnier than a crying one.
 - Structure: set-up, belief, it goes wrong, it gets one step worse, a flat ending. Stop there. Never explain the joke.
+- At least one scene has no `say` and no `note`, and in most posts the last picture is the joke itself. Aim for 15-35 words on screen in the whole video, title included.
+- Objects that only complain are weak (channels built on it: 0-1,400 views). An object that brags and is proved wrong one picture later is much stronger.
 - Nothing dangerous to copy, no violence, no humiliation of a person.
 
 ## How Vietnamese Threads actually sounds
