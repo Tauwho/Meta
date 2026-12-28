@@ -8,7 +8,7 @@ About 30 minutes for both accounts. Only you can do steps 1 to 3: they need your
 
 **1. Make both Instagram accounts professional and public.** In the Instagram app, on each account: Settings, "Account type and tools", "Switch to professional account", pick Creator (free, reversible). Then Settings, "Account privacy", Private off.
 
-**2. Create a separate Meta app for Instagram, owned by a business portfolio.** Leave "Content Engine" alone: it runs the live Threads posting and has no portfolio, which is why it shows no Instagram setup tab.
+**2. Create a separate Meta app for Instagram, owned by a business portfolio.** Leave "Content Engine" alone: it runs the live Threads posting, and its Instagram setup tab only asks for a portfolio until one is connected. A separate app keeps any mistake away from Threads.
    - At <https://business.facebook.com> create a business portfolio if you have none (free).
    - At <https://developers.facebook.com/apps> press "Create app". Use case: "Manage messaging & content on Instagram". When it asks for a business portfolio, choose yours. No App Review and no publishing needed.
 
