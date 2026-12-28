@@ -1,4 +1,8 @@
-"""The same cartoons on Instagram, as Reels, through the official Instagram API (Instagram Login, graph.instagram.com).
+"""The same cartoons on Instagram, as Reels, through the official Instagram API.
+
+Two kinds of token work. Unified Login (graph.facebook.com, tokens that can last forever) is the only setup Meta offers
+new apps since late 2026; its account id is stored as "fb:<id>". Instagram Login (graph.instagram.com, 60-day tokens
+starting with "IG") still works for older apps.
 
 Dormant until an account has a token: `meta ig-auth A` stores IG_A_TOKEN and IG_A_USER_ID in .env (docs/INSTAGRAM.md).
 Nothing here prints a token. After a video goes out on Threads, `crosspost` sends the same file to Instagram.
@@ -21,6 +25,7 @@ from dotenv import set_key
 from . import config, posts, threads
 
 GRAPH = "https://graph.instagram.com"
+FB_GRAPH = "https://graph.facebook.com/v27.0"
 API = "Instagram"
 WAIT_SECONDS, POLL = 300, 10  # Meta converts a Reel in a few seconds to a few minutes
 
@@ -29,8 +34,8 @@ def _call(url, data=None):
     return threads._call(url, data, api=API)
 
 
-def _get(path, **params):
-    return _call(f"{GRAPH}/{path}?" + urllib.parse.urlencode(params))
+def _get(path, base=GRAPH, **params):
+    return _call(f"{base}/{path}?" + urllib.parse.urlencode(params))
 
 
 def account(slot) -> tuple[str, str] | None:
@@ -44,31 +49,53 @@ def enabled(slot) -> bool:
     return bool((config.settings().get("instagram") or {}).get("enabled", False) and account(slot))
 
 
+def _api(slot) -> tuple[str, str, str]:
+    """(API address, account id, token) for a connected account."""
+    uid, tok = account(slot)
+    return (FB_GRAPH, uid.removeprefix("fb:"), tok) if uid.startswith("fb:") else (GRAPH, uid, tok)
+
+
+def renewable(slot) -> bool:
+    """Only Instagram Login tokens have to be renewed here."""
+    acc = account(slot)
+    return bool(acc) and not acc[0].startswith("fb:")
+
+
 def auth(slot):
     """Store the token the owner generated in the Meta App Dashboard, after checking whose it is."""
     tok = getpass(f"Paste the Instagram token for account {slot} (it stays invisible), then press Enter: ").strip()
     if not tok:
         sys.exit("Nothing pasted.")
-    me = _get("me", fields="user_id,username,account_type", access_token=tok)
-    me = me["data"][0] if isinstance(me.get("data"), list) else me
-    accounts = config.settings()["accounts"]
-    for other, acc in accounts.items():
-        if other != slot and me["username"].lower() == acc.get("handle", "").lower():
-            sys.exit(f"That token belongs to @{me['username']}, which is account {other}. Nothing saved.")
-    set_key(threads._env_path(), f"IG_{slot}_USER_ID", str(me["user_id"]))
+    if tok.startswith("IG"):
+        me = _get("me", fields="user_id,username", access_token=tok)
+        me = me["data"][0] if isinstance(me.get("data"), list) else me
+        found = {me["username"].lower(): str(me["user_id"])}
+    else:
+        shared = _get("me/assigned_instagram_accounts", base=FB_GRAPH, fields="id,username", access_token=tok)
+        found = {x["username"].lower(): f"fb:{x['id']}" for x in shared.get("data", [])}
+    if not found:
+        sys.exit("That token shares no Instagram account. Generate it again and tick the account. Nothing saved.")
+    handles = {k: acc.get("handle", "").lower() for k, acc in config.settings()["accounts"].items()}
+    want = handles[slot]
+    # one token may cover both accounts: take ours, and never the other one by mistake
+    names = [want] if want in found else [n for n in found if n not in handles.values()]
+    if len(names) != 1:
+        sys.exit(f"Account {slot} is @{want}, but that token is for {', '.join('@' + n for n in found)}. Nothing saved.")
+    set_key(threads._env_path(), f"IG_{slot}_USER_ID", found[names[0]])
     set_key(threads._env_path(), f"IG_{slot}_TOKEN", tok)
     set_key(threads._env_path(), f"IG_{slot}_REFRESHED", time.strftime("%Y-%m-%d"))
-    print(f"Saved. Account {slot} posts to Instagram as @{me['username']} ({me.get('account_type', 'type unknown')}).")
-    want = accounts[slot].get("handle", "")
-    if me["username"].lower() != want.lower():
-        print(f"Note: the Threads handle is @{want}. If @{me['username']} is the wrong account, run this again.")
+    print(f"Saved. Account {slot} posts to Instagram as @{names[0]}.")
+    if names[0] != want:
+        print(f"Note: the Threads handle is @{want}. If @{names[0]} is the wrong account, run this again.")
 
 
 def refresh(slot):
-    uid_tok = account(slot)
-    if not uid_tok:
+    if not account(slot):
         sys.exit(f"No IG_{slot}_TOKEN in .env. Run: meta ig-auth {slot}")
-    r = _get("refresh_access_token", grant_type="ig_refresh_token", access_token=uid_tok[1])
+    if not renewable(slot):
+        print(f"IG_{slot}_TOKEN is a business token: nothing to renew here. If it stopped working, run: meta ig-auth {slot}")
+        return
+    r = _get("refresh_access_token", grant_type="ig_refresh_token", access_token=account(slot)[1])
     set_key(threads._env_path(), f"IG_{slot}_TOKEN", r["access_token"])
     set_key(threads._env_path(), f"IG_{slot}_REFRESHED", time.strftime("%Y-%m-%d"))
     print(f"Refreshed IG_{slot}_TOKEN (valid ~{r.get('expires_in', 0) // 86400} days).")
@@ -89,26 +116,27 @@ def caption(p: dict) -> str:
 
 
 def create(slot, video_url, text, ai_label=False) -> str:
-    uid, tok = account(slot)
+    base, uid, tok = _api(slot)
     data = {"media_type": "REELS", "video_url": video_url, "caption": text, "share_to_feed": "true", "access_token": tok}
     if ai_label:
         data["is_ai_generated"] = "true"
-    return _call(f"{GRAPH}/{uid}/media", data)["id"]
+    return _call(f"{base}/{uid}/media", data)["id"]
 
 
 def status(slot, container) -> str:
-    return _get(container, fields="status_code", access_token=account(slot)[1]).get("status_code", "")
+    base, _, tok = _api(slot)
+    return _get(container, base=base, fields="status_code", access_token=tok).get("status_code", "")
 
 
 def publish(slot, container) -> str:
     """Wait for the container, publish it, return the media id ("" when an earlier try had already published it)."""
-    uid, tok = account(slot)
+    base, uid, tok = _api(slot)
     for _ in range(WAIT_SECONDS // POLL):
         state = status(slot, container)
         if state == "PUBLISHED":
             return ""
         if state == "FINISHED":
-            return _call(f"{GRAPH}/{uid}/media_publish", {"creation_id": container, "access_token": tok})["id"]
+            return _call(f"{base}/{uid}/media_publish", {"creation_id": container, "access_token": tok})["id"]
         if state in ("ERROR", "EXPIRED"):
             sys.exit(f"Instagram container {state}")
         time.sleep(POLL)

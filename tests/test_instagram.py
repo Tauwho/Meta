@@ -97,14 +97,46 @@ def test_only_fresh_published_videos_wait(ig):
 
 
 def test_auth_refuses_the_other_accounts_token(repo, monkeypatch):  # noqa: F811
-    monkeypatch.setattr(instagram, "getpass", lambda prompt: "tok")
+    monkeypatch.setattr(instagram, "getpass", lambda prompt: "IGtok")
     monkeypatch.setattr(threads, "_call", lambda *a, **k: {"data": [{"user_id": "9", "username": "comtumb"}]})
     with pytest.raises(SystemExit) as e:
         instagram.auth("A")
-    assert "account B" in str(e.value) and not (Path(repo) / ".env").exists()
+    assert "@comtumb" in str(e.value) and "Nothing saved" in str(e.value) and not (Path(repo) / ".env").exists()
 
 
 def test_idea_bank_reaches_the_writer(repo):  # noqa: F811
     from meta_engine import agent
     assert "giữ" in agent._ideas("A") or "Tết" in agent._ideas("A")
     assert agent.plan()["prompt"].count("$ideas") == 0
+
+
+def fb_token(monkeypatch, names):
+    calls = []
+
+    def call(url, data=None, api=""):
+        calls.append(url.split("?")[0])
+        if "assigned_instagram_accounts" in url:
+            return {"data": [{"id": f"17{i}", "username": n} for i, n in enumerate(names)]}
+        return {"id": "c1", "status_code": "FINISHED"}
+    monkeypatch.setattr(instagram, "getpass", lambda prompt: "EAAtok")
+    monkeypatch.setattr(threads, "_call", call)
+    return calls
+
+
+def test_business_token_for_both_accounts_picks_the_right_one(repo, monkeypatch):  # noqa: F811
+    calls = fb_token(monkeypatch, ["goycoon", "comtumb"])
+    instagram.auth("A")
+    instagram.auth("B")
+    assert instagram.account("A") == ("fb:170", "EAAtok") and instagram.account("B")[0] == "fb:171"
+    assert not instagram.renewable("A")
+    instagram.publish("B", instagram.create("B", "https://cdn/x.mp4", "hi"))
+    assert calls[-1] == "https://graph.facebook.com/v27.0/171/media_publish"
+    assert all(c.startswith(instagram.FB_GRAPH) for c in calls)
+
+
+def test_business_token_without_our_account_saves_nothing(repo, monkeypatch):  # noqa: F811
+    for names in ([], ["comtumb"], ["x", "y"]):
+        fb_token(monkeypatch, names)
+        with pytest.raises(SystemExit):
+            instagram.auth("A")
+    assert not (Path(repo) / ".env").exists()

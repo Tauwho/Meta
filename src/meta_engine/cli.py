@@ -256,7 +256,7 @@ def cmd_keepalive(a):
         threads.refresh(s)
     for s in config.active_accounts():  # same rule for Instagram, once an account has a token
         last = env.get(f"IG_{s}_REFRESHED")
-        if instagram.account(s) and (not last or (today - date.fromisoformat(last)).days >= 6):
+        if instagram.renewable(s) and (not last or (today - date.fromisoformat(last)).days >= 6):
             instagram.refresh(s)
             stale.append(s)
     if stale:

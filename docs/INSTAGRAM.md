@@ -2,16 +2,21 @@
 
 The code is ready and switched off by the absence of tokens. Once an account has one, every cartoon that goes out on Threads is sent to that account's Instagram as a Reel in the same publisher run. Threads always goes first, and an Instagram problem never holds it up.
 
-About 20 minutes for both accounts. Only you can do steps 1 to 4: they need your logins, and tokens must never be pasted into a chat.
+About 30 minutes for both accounts. Only you can do steps 1 to 3: they need your logins, and tokens must never be pasted into a chat.
 
 ## Setup
 
-**1. Make both Instagram accounts professional and public.** In the Instagram app, on each account: Settings, "Account type and tools", "Switch to professional account", pick Creator (free, reversible). Then Settings, "Account privacy", Private off. The API refuses personal accounts, and the setup page needs a public one.
+**1. Make both Instagram accounts professional and public.** In the Instagram app, on each account: Settings, "Account type and tools", "Switch to professional account", pick Creator (free, reversible). Then Settings, "Account privacy", Private off.
 
-**2. Add Instagram to the Meta app you already have.** Open <https://developers.facebook.com/apps>, choose "Content Engine", and add the Instagram product (in newer dashboards: "Use cases", "Add use cases", the one about managing content on Instagram). Open "API setup with Instagram login". Make sure the permissions `instagram_business_basic` and `instagram_business_content_publish` are listed.
-   If Instagram cannot be added there, the app is the wrong type: create a second app of type Business, add Instagram to it, and use that one. Nothing else changes, because the engine only needs the tokens.
+**2. Create a separate Meta app for Instagram, owned by a business portfolio.** Leave "Content Engine" alone: it runs the live Threads posting and has no portfolio, which is why it shows no Instagram setup tab.
+   - At <https://business.facebook.com> create a business portfolio if you have none (free).
+   - At <https://developers.facebook.com/apps> press "Create app". Use case: "Manage messaging & content on Instagram". When it asks for a business portfolio, choose yours. No App Review and no publishing needed.
 
-**3. Connect the accounts and create the tokens.** On that same page, under "Generate access tokens", add @goycoon's Instagram account and log in, then do the same for @comtumb. If the page asks for a tester role first: App roles, Roles, add the account as Instagram Tester, then accept the invitation in that account's Instagram settings under "Website permissions", "Apps and websites", "Tester invites". Press "Generate token" next to one account and copy it.
+**3. Create the tokens.** In the new app: "Use cases", "Customise", then **"API setup with Unified login"** in the left menu.
+   - "Configure your app": "Create new configuration". Token expiration: **Never**, if it offers the choice. Permissions needed: `instagram_basic` and `instagram_content_publish` (Meta also forces `instagram_manage_messages`; the engine does not use it). Remove the ads permissions with "Edit permissions". Press "Use this configuration". If a redirect URL is required, enter `https://localhost/`.
+   - "Generate access tokens": "Add account" for @goycoon and for @comtumb. Accept each invitation on instagram.com, logged in as that account: Settings, "Website permissions", "Apps and websites", "Tester invites".
+   - Press "Generate token" next to @goycoon, log in, pick a portfolio and the Instagram account, and copy the token: it is shown only once. If you share both accounts in that login, the one token works for both.
+   - Skip webhooks and App Review.
 
 **4. Give each token to the engine**, in a terminal in the `Meta` folder:
 
@@ -41,7 +46,7 @@ If Threads is set to share posts to Instagram automatically, switch that off, or
 - Caption: the Threads caption plus up to three hashtags (the topic, `#hoathinh`, the character's name). The first reply is not copied: commenting needs a further permission.
 - It never posts twice. The upload's id is saved before publishing, and after a lost answer the engine asks Instagram what happened instead of sending again.
 - Three refusals and that video is left alone. Threads is unaffected.
-- The daily run renews the tokens (they last 60 days) together with the Threads ones.
+- A token set to never expire needs no care. If the configuration only allows 60 days, make a new token and run step 4 again before it ends; the engine does not renew this kind.
 - The AI label follows `publish.ai_label`: off for both.
 - To stop: `instagram: enabled: false` in `config/meta.yaml`.
 - `meta delete` removes a post from Threads only. Delete the Reel in the Instagram app.
@@ -49,8 +54,9 @@ If Threads is set to share posts to Instagram automatically, switch that off, or
 
 ## What Meta's documentation says (read 28 December 2026)
 
-- Publishing works for professional accounts through `graph.instagram.com`; Standard Access is enough for accounts you own and have added to the app, so no App Review. [Business login](https://developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login/business-login)
-- A token created in the dashboard lasts 60 days and can be renewed once it is 24 hours old. [Get started](https://developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login/get-started)
+- New apps can only use the Instagram API with Unified Login; the older "Instagram login" setup is closed to them. [Migration guide](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-instagram-login/migration-guide)
+- The setup tab appears only for an app owned by a business portfolio that uses Facebook Login for Business, which new apps with this use case do automatically. Standard Access covers accounts with a role on the app. [Get started](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-unified-login/get-started)
+- Token expiry is chosen in the configuration. [Authentication](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-unified-login/authentication)
 - At most 100 API posts per account in 24 hours (the same page also says 50 for carousels); we send about 5. [Content publishing](https://developers.facebook.com/docs/instagram-platform/content-publishing)
 - Reels: MP4, H.264, AAC up to 48 kHz, 23 to 60 frames a second, 3 seconds to 15 minutes, up to 300 MB. Ours are 24 frames a second and 5 to 18 seconds. [Media reference](https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-user/media)
 
