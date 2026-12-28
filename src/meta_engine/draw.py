@@ -433,13 +433,13 @@ def _animal(p: Pen, who, st):
 def _object(p: Pen, who, st):
     c, dark, t = ROLE_COLOURS[who], (76, 80, 96), st["t"]
     _legs(p, dark, st, dark)
-    p.lid = {"pin": (232, 232, 232), "lap": (176, 208, 224), "phe": (176, 126, 86), "ghe": (76, 88, 122), "sac": (228, 228, 230),
+    p.lid = {"pin": (238, 202, 104), "lap": (176, 208, 224), "phe": (176, 126, 86), "ghe": (76, 88, 122), "sac": (228, 228, 230),
              "nao": (232, 140, 158)}[who]
     f = (st["mood"], st["mouth"], st["look"], st["blink"])
     p.push(st["hx"], 0, 1 + st["hs"], 1 - st["hs"], st["tilt"] * 0.6)
     if who == "pin":
         p.box(-44, -492, 44, -440, (200, 206, 216))
-        p.box(-122, -450, 122, -54, (250, 250, 250), r=40)
+        p.box(-122, -450, 122, -54, (255, 226, 136), r=40)
         low = st["mood"] not in ("happy", "smug")  # his battery is only ever full when he smiles
         p.box(-102, -128 if low else -330, 102, -74, (236, 92, 84) if low else c, 0, 24)
         if low:

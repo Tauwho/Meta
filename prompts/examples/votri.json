@@ -13,10 +13,10 @@
   "shots": [
    {"place": "trongtu", "music": "happy", "cam": "mid:goy", "cam_move": "push", "actors": [{"who": "goy", "at": "center", "mood": "happy", "pose": "down", "look": "cam"}], "props": [{"what": "toi", "at": "right", "level": "front"}], "say": {"who": "goy", "text": "lần này chắc có gì mới", "think": true}},
    {"cam": "prop:toi", "cam_move": "still", "music": "stop", "sfx": ["crickets"], "hold": 1.0},
-   {"cam": "close:goy", "cam_move": "still", "actors": [{"who": "goy", "mood": "calm", "look": "cam"}], "fx": ["close"], "note": "3 phút sau", "hold": 1.3},
-   {"cam": "prop:toi", "cam_move": "still", "props": [{"what": "toi", "at": "right", "level": "front", "face": "tired"}], "fx": ["open"], "pause": 0.35, "say": {"who": "toi", "text": "có gì mới đâu mà mở hoài"}},
-   {"cam": "close:goy", "cam_move": "still", "actors": [{"who": "goy", "mood": "calm", "look": "right"}], "fx": ["close"], "note": "lần thứ 9", "hold": 1.2},
-   {"cam": "prop:giay", "cam_move": "push", "props": [{"what": "giay", "at": "right", "level": "front", "text": "tui đi luôn nha. — tỏi"}], "fx": ["open"], "sfx": [{"name": "sad", "at": 0.4}], "hold": 1.7},
+   {"cam": "close:goy", "cam_move": "still", "actors": [{"who": "goy", "mood": "calm", "look": "cam"}], "fx": ["close"], "music": "sneaky", "note": "3 phút sau", "hold": 1.3},
+   {"cam": "prop:toi", "cam_move": "still", "props": [{"what": "toi", "at": "right", "level": "front", "face": "tired"}], "fx": ["open"], "music": "stop", "pause": 0.35, "say": {"who": "toi", "text": "có gì mới đâu mà mở hoài"}},
+   {"cam": "close:goy", "cam_move": "still", "actors": [{"who": "goy", "mood": "calm", "look": "right"}], "fx": ["close"], "music": "tense", "note": "lần thứ 9", "hold": 1.2},
+   {"cam": "prop:giay", "cam_move": "push", "props": [{"what": "giay", "at": "right", "level": "front", "text": "tui đi luôn nha. — tỏi"}], "fx": ["open"], "music": "stop", "sfx": [{"name": "sad", "at": 0.4}], "hold": 1.7},
    {"cam": "close:goy", "cam_move": "still", "props": [], "actors": [{"who": "goy", "mood": "calm", "look": "cam"}], "say": {"who": "goy", "text": "ờ, có cái mới thiệt", "think": true}, "pause": 0.35, "hold": 1.0}
   ]
  }

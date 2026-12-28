@@ -22,9 +22,9 @@ from pathlib import Path
 from . import config
 
 RATE = 48000
-TAKES = 6         # most takes of one line
-CLEAR = 0.05      # letter error rate at which a take is good enough to stop
-SLOWEST = 0.86    # stretching a take further than this blurs the words
+TAKES = 8         # most takes of one line
+CLEAR = 0.09      # letter error rate at which a take is good enough to stop: one letter in a short line
+SLOWEST = 0.80    # stretching a take further than this blurs the words
 MAX_CER = 0.30    # above this the best take is still garbled: refuse the line
 FPS = 24          # mouth shapes per second
 
@@ -32,24 +32,24 @@ FPS = 24          # mouth shapes per second
 # The hosts keep their TikTok voices, unshifted. Changing a line here changes that character in every new video.
 VOICES = {
     "A": {
-        "goy": ("Kim Thanh", 0, 3.9, "", "the host's TikTok voice: warm, cheeky, a bit put out"),
-        "meo": ("Adam", -1, 3.3, "", "very low, slow and flat: a cat who has seen everything"),
-        "vit": ("Minh Triết", 5, 4.3, "", "high, quick and trusting"),
-        "me": ("Thục Đoan", 0, 4.3, "", "bright and brisk: mum with ten things to do"),
-        "ngoai": ("Mỹ Duyên", -3, 3.1, "old", "low, slow, slightly shaky: grandma"),
-        "vat": ("Thùy Dung", 5, 4.2, "", "any thing that talks: small and thin"),
+        "goy": ("Kim Thanh", 0, 3.6, "", "the host's TikTok voice: warm, cheeky, a bit put out"),
+        "meo": ("Adam", -1, 3.4, "", "very low, creaky and flat: a cat who has seen everything"),
+        "vit": ("Đức Trí", 6, 4.0, "", "a small, nasal, trusting duck"),
+        "me": ("Thùy Dung", 0, 4.6, "", "quick and brisk: mum with ten things to do"),
+        "ngoai": ("Mỹ Duyên", -3, 2.8, "old", "low, slow, slightly shaky: grandma"),
+        "vat": ("Mỹ Duyên", 5, 3.8, "", "any thing that talks: small and thin"),
     },
     "B": {
-        "tam": ("Đức Trí", 0, 4.0, "", "the host's TikTok voice: calm, polite, dying inside"),
-        "sep": ("Adam", -3, 3.3, "", "the deepest and slowest voice: the boss"),
-        "ban": ("Thục Đoan", 0, 4.4, "", "bright and quick: a colleague or classmate"),
-        "pin": ("Thùy Dung", 5, 4.0, "", "tiny, thin and tired: a battery at 2%"),
-        "sac": ("Thái Sơn", 2, 4.2, "", "a salesman: clear, proud, a little too loud"),
-        "lap": ("Thùy Dung", -2, 4.0, "speaker", "through a laptop speaker"),
-        "phe": ("Mỹ Duyên", 2, 4.4, "", "sweet and over-confident"),
-        "ghe": ("Thái Sơn", -5, 3.0, "", "heavy, creaky, slow"),
-        "nao": ("Đức Trí", 6, 4.4, "", "the boy's own voice, small"),
-        "vat": ("Minh Triết", 7, 4.4, "", "any other thing that talks: small and nasal"),
+        "tam": ("Đức Trí", 0, 3.6, "", "the host's TikTok voice: calm, polite, dying inside"),
+        "sep": ("Adam", -2, 3.2, "", "the deepest voice, creaky and in no hurry: the boss"),
+        "ban": ("Thục Đoan", 0, 3.9, "", "bright and quick: a colleague or classmate"),
+        "pin": ("Kim Thanh", 5, 3.3, "", "tiny, thin and tired: a battery at 2%"),
+        "sac": ("Thái Sơn", 1, 3.8, "", "a salesman: clear, proud, a little too loud"),
+        "lap": ("Mỹ Duyên", -2, 3.6, "speaker", "through a laptop speaker"),
+        "phe": ("Thùy Dung", 0, 4.6, "", "the fastest talker: a coffee that believes in itself"),
+        "ghe": ("Thái Sơn", -4, 3.2, "", "heavy, creaky, slow"),
+        "nao": ("Đức Trí", 6, 4.0, "", "the boy's own voice, small"),
+        "vat": ("Mỹ Duyên", -4, 2.9, "old", "any other thing that talks: an old, tired household object"),
     },
 }
 HOW = {  # per line: pace, level (dB), colour
@@ -114,6 +114,7 @@ SAME = {"tui": "tôi", "ổng": "ông", "bả": "bà", "thiệt": "thật", "hô
 
 def _letters(text: str, fold: bool) -> str:
     text = unicodedata.normalize("NFC", text.lower().replace("%", " phần trăm "))
+    text = re.sub(r"phần ch[âấ]m", "phần trăm", text)  # Southern "trăm", as the recogniser often spells it
     text = re.sub(r"\w+", lambda m: SAME.get(m[0], m[0]), text)
     text = " ".join(w for w in re.findall(r"\w+", text) if not w.isdigit() and w not in NUMBERS - {"không"})
     return (_fold(text) if fold else text).replace(" ", "")
@@ -271,7 +272,7 @@ def _take(say: dict, account: str) -> dict:
     pace, gain, tint = HOW.get(say.get("how"), (1.0, 0.0, ""))
     text = spoken(say)
     chain = [c for c in (colour, tint, "think" if say.get("think") else "") if c]
-    key = hashlib.sha1(json.dumps([4, text, say["text"], preset, semis, rate, pace, gain, chain], ensure_ascii=False).encode()).hexdigest()[:20]
+    key = hashlib.sha1(json.dumps([5, text, say["text"], preset, semis, rate, pace, gain, chain], ensure_ascii=False).encode()).hexdigest()[:20]
     folder = config.root() / "model-cache/lines"
     folder.mkdir(parents=True, exist_ok=True)
     wav, meta = folder / f"{key}.wav", folder / f"{key}.json"

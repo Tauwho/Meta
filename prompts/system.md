@@ -18,7 +18,7 @@ The characters speak. Every line in a bubble is also said aloud by that characte
 
 **A video is one joke in 6-10 shots.** Each shot is one framing of one thing that happens.
 
-1. *Stop them (shot 1, the first second).* The first picture is the still people see in the feed. Put a big face with a strong feeling, or something wrong, in it: a cat begging with huge eyes, a raccoon staring out of the inside of a fridge. Somebody speaks or moves at once. Never open on a person standing calmly in a room.
+1. *Stop them (shot 1, the first second).* The first picture is the still people see in the feed. Put a big face with a strong feeling, or something wrong, in it: a cat begging with huge eyes, a raccoon staring out of the inside of a fridge. Somebody speaks or moves at once. Never open on a person standing calmly in a room; `wide` and `two` are refused for shot 1.
 2. *Give them a question (by second 3).* After the title and the first line the viewer knows what is supposed to happen and wants to see whether it does.
 3. *Turn it.* Around the middle something breaks the expectation, and the picture shows it, not a sentence.
 4. *Hold the face.* After the turn, one silent shot of the face that has to live with it. This is where people laugh.

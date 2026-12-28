@@ -678,9 +678,18 @@ def _effects(p: Pen, plan, i, shot, t, n):
             d.polygon([(u * SS, v * SS) for u, v in pts], fill=c)
     if "rain" in fx:
         r2 = random.Random(5)
+        m, z = camera(plan, i, t)
+        dry = []  # nobody gets wet under an open umbrella
+        for a in shot["actors"]:
+            if a.get("holds") == "du" and a.get("holds_state") == "mo":
+                ax, ay, ak = spot(shot, a["who"])
+                cx, cy = on_screen(m, ax + 34 * ak, ay - (112 + 1.4 * 330) * ak)
+                dry.append((cx - 300 * ak * z, cx + 300 * ak * z, cy))
         for k in range(90):
             x, u = r2.uniform(-60, 1200), (r2.random() + t * r2.uniform(1.7, 2.3)) % 1
             y = -160 + 2200 * u
+            if any(x0 < x - 40 * u < x1 and y + 90 > top for x0, x1, top in dry):
+                continue
             d.line([(x - 40 * u) * SS, y * SS, (x - 40 * u - 12) * SS, (y + 90) * SS], fill=(222, 238, 252) if k % 2 else (120, 160, 205), width=6 * SS)
     if "crumbs" in fx and t > 0.54:
         r2, u = random.Random(9), t - 0.54

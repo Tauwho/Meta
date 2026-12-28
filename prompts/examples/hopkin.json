@@ -11,13 +11,13 @@
  "video": {
   "title": "cục sạc hứa “sáng mai đầy pin”",
   "shots": [
-   {"place": "hop", "music": "boast", "cam": "mid:sac", "cam_move": "push", "actors": [{"who": "sac", "at": "left", "mood": "smug", "pose": "hip", "look": "cam"}, {"who": "pin", "at": "right", "mood": "tired", "pose": "down", "look": "sac"}], "say": {"who": "sac", "text": "cứ ngủ đi, có tui lo"}},
+   {"place": "hop", "music": "boast", "cam": "mid:sac", "cam_move": "push", "actors": [{"who": "sac", "at": "left", "mood": "smug", "pose": "hip", "look": "cam"}, {"who": "pin", "at": "right", "mood": "tired", "pose": "down", "look": "sac"}], "say": {"who": "sac", "text": "ngủ đi, sáng mai đầy pin"}},
    {"cam": "two", "cam_move": "still", "actors": [{"who": "sac", "mood": "smug", "pose": "hip"}, {"who": "pin", "mood": "suspicious", "pose": "down", "look": "sac"}], "say": {"who": "pin", "text": "tui còn có hai phần trăm à"}},
    {"cam": "close:sac", "cam_move": "punch", "actors": [{"who": "sac", "mood": "smug", "pose": "flex", "look": "cam"}, {"who": "pin"}], "fx": ["sparkle"], "say": {"who": "sac", "text": "sạc pin là nghề của tui"}, "hold": 0.4},
    {"place": "nha", "cam": "mid:tam", "cam_move": "still", "music": "happy", "note": "6 giờ sáng", "actors": [{"who": "tam", "at": "center", "mood": "shock", "pose": "hold", "move": "jump", "holds": "dienthoai", "holds_text": "2%", "look": "cam"}], "say": {"who": "tam", "text": "ủa, sao còn có hai phần trăm"}},
    {"cam": "prop:odien", "cam_move": "punch", "music": "stop", "note": "", "actors": [], "props": [{"what": "odien", "at": "center", "level": "floor", "state": "tat"}], "hold": 1.3},
    {"place": "hop", "cam": "two", "cam_move": "still", "actors": [{"who": "sac", "at": "left", "mood": "panic", "pose": "hide", "look": "cam"}, {"who": "pin", "at": "right", "mood": "angry", "pose": "hip", "look": "sac"}], "props": [], "say": {"who": "pin", "text": "nghề của anh đó hả"}, "hold": 0.6},
-   {"place": "hop", "cam": "prop:odien", "cam_move": "still", "music": "night", "note": "tối hôm đó", "actors": [], "props": [{"what": "odien", "at": "center", "level": "table", "state": "tat", "face": "tired"}], "say": {"who": "odien", "text": "ổng lại quên bật tui rồi"}, "pause": 0.6, "hold": 1.1}
+   {"place": "hop", "cam": "prop:odien", "cam_move": "still", "music": "night", "note": "tối hôm đó", "actors": [], "props": [{"what": "odien", "at": "center", "level": "table", "state": "tat", "face": "tired"}], "say": {"who": "odien", "text": "ổng lại quên bật tui rồi"}, "pause": 0.35, "hold": 1.0}
   ]
  }
 }

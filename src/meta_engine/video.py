@@ -282,6 +282,8 @@ def _check_story(v, shots, bad):
         bad(".shots[0]: somebody must already be there; the first frame is the still people see before it plays")
     if not first["say"] and not first["sfx"] and all(a["move"] == "idle" for a in first["actors"]):
         bad(".shots[0]: nothing moves, speaks or sounds in the first second")
+    if first["cam"].split(":")[0] in ("wide", "two"):
+        bad(".shots[0].cam must be mid, close, eyes or prop: small figures in a room stop nobody")
     if first["fx"] and "dark" in first["fx"]:
         bad(".shots[0]: do not open in the dark")
     if not lines(v):

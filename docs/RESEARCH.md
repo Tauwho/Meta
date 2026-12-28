@@ -30,3 +30,18 @@ Google Trends daily RSS for VN, VnExpress (tin nổi bật, giải trí), Kenh14
 - `is_made_with_ai` works on video. From 2027-03-22 only public, 18+ profiles can use the API.
 - Hosting: jsDelivr serves the media repo's MP4s as `video/mp4`, linked by commit (`media.py` says why).
 - Market findings, plan and test targets: `../THREADS_REVAMP_PLAN.md` on the owner's laptop.
+
+## Voices, sound and measuring (added 2026-12-29)
+
+What was wrong with the first cartoons: `VIDEO_AUDIT.md`.
+
+| Part | What we use | Licence |
+|---|---|---|
+| Voices | VieNeu-TTS v3 Turbo with its preset voices, on our CPU | Apache-2.0, presets included, commercial use allowed: [model card](https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo), read 2026-12-28 |
+| Audio codec of that model | MOSS-Audio-Tokenizer-Nano (ONNX) | Apache-2.0: [model card](https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX) |
+| Hearing the lines back | Whisper small through faster-whisper | MIT: [model card](https://huggingface.co/Systran/faster-whisper-small) |
+| Music and effects | computed by `sound.py` | ours |
+
+- **Loudness** -14 LUFS and at most -1.5 dBTP is common practice, the same as our TikTok engine. Neither Threads nor Instagram publishes a number.
+- **Safe zone:** neither publishes one for organic posts that we could find. We keep words inside 14 % from the top, 35 % from the bottom and 6 % from the sides, the strictest set of figures in circulation ([one](https://www.socialync.io/tools/safe-zones/instagram-reels), [two](https://www.lilachbullock.com/instagram-reels-safe-zone/)).
+- **Watch time and skip rate** exist only on Instagram ([reference](https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media/insights)); Threads has no watch-time metric.

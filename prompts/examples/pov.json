@@ -11,7 +11,7 @@
  "video": {
   "title": "POV: định về đúng 17:30",
   "shots": [
-   {"place": "vanphong", "music": "tense", "cam": "two", "cam_move": "push", "actors": [{"who": "tam", "at": "left", "mood": "suspicious", "pose": "down", "move": "tremble", "look": "dongho", "bag": true}], "props": [{"what": "dongho", "at": "right", "level": "air", "text": "17:29"}], "say": {"who": "tam", "text": "còn một phút nữa thôi", "think": true}},
+   {"place": "vanphong", "music": "tense", "cam": "close:tam", "cam_move": "push", "actors": [{"who": "tam", "at": "left", "mood": "suspicious", "pose": "down", "move": "tremble", "look": "dongho", "bag": true}], "props": [{"what": "dongho", "at": "right", "level": "air", "text": "17:29"}], "say": {"who": "tam", "text": "còn một phút nữa thôi", "think": true}},
    {"cam": "prop:dongho", "cam_move": "still", "props": [{"what": "dongho", "at": "right", "level": "air", "text": "17:30", "move": "shake"}], "sfx": ["ting"], "hold": 0.7},
    {"cam": "wide", "music": "sneaky", "actors": [{"who": "tam", "at": "center", "mood": "smug", "pose": "down", "move": "sneak", "look": "cam"}], "hold": 1.1},
    {"cam": "eyes:tam", "cam_move": "punch", "music": "stop", "actors": [{"who": "tam", "mood": "shock", "look": "cam"}], "say": {"who": "sep", "text": "em ơi, khoan đã", "off": true}, "hold": 0.5},

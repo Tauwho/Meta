@@ -61,6 +61,7 @@ def shot(n, **kw):
     (shot(0, actors=[{"who": "tam"}]), "who"),  # the other account's host
     (shot(0, actors=[{"who": "goy", "move": "enter"}], cam="wide", say={}), "already be there"),
     (shot(0, actors=[]), "first picture"),
+    (shot(0, cam="two"), "small figures"),
     (shot(3, cam="two"), "same picture"),
     (shot(1, cam="close:vit"), "no face"),
     (shot(1, props=[{"icon": "🍰"}]), "emoji"),
