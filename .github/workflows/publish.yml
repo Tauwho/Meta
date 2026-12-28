@@ -49,10 +49,17 @@ jobs:
           A_USER: ${{ secrets.THREADS_A_USER_ID }}
           B_TOKEN: ${{ secrets.THREADS_B_TOKEN }}
           B_USER: ${{ secrets.THREADS_B_USER_ID }}
+          # Instagram (docs/INSTAGRAM.md): empty until `meta push-secrets` has sent them, and then nothing is posted there
+          IG_A_TOKEN: ${{ secrets.IG_A_TOKEN }}
+          IG_A_USER: ${{ secrets.IG_A_USER_ID }}
+          IG_B_TOKEN: ${{ secrets.IG_B_TOKEN }}
+          IG_B_USER: ${{ secrets.IG_B_USER_ID }}
         run: |
           umask 077
           printf 'THREADS_A_TOKEN=%s\nTHREADS_A_USER_ID=%s\nTHREADS_B_TOKEN=%s\nTHREADS_B_USER_ID=%s\n' \
             "$A_TOKEN" "$A_USER" "$B_TOKEN" "$B_USER" > .env
+          printf 'IG_A_TOKEN=%s\nIG_A_USER_ID=%s\nIG_B_TOKEN=%s\nIG_B_USER_ID=%s\n' \
+            "$IG_A_TOKEN" "$IG_A_USER" "$IG_B_TOKEN" "$IG_B_USER" >> .env
       # 50-min gap per account: an early or extra run (manual, cron) never posts twice in an hour
       - run: meta publish --min-gap 270
       - name: Commit publish events

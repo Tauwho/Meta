@@ -31,25 +31,7 @@ Paste @goycoon's token (it stays invisible) and press Enter. It prints which Ins
 .venv/bin/meta push-secrets
 ```
 
-**6. Let the cloud publisher read them.** In `.github/workflows/publish.yml`, step "Write .env from secrets", add four lines under `env:`
-
-```yaml
-          IG_A_TOKEN: ${{ secrets.IG_A_TOKEN }}
-          IG_A_USER: ${{ secrets.IG_A_USER_ID }}
-          IG_B_TOKEN: ${{ secrets.IG_B_TOKEN }}
-          IG_B_USER: ${{ secrets.IG_B_USER_ID }}
-```
-
-and a second `printf` at the end of its `run:` block:
-
-```yaml
-          printf 'IG_A_TOKEN=%s\nIG_A_USER_ID=%s\nIG_B_TOKEN=%s\nIG_B_USER_ID=%s\n' \
-            "$IG_A_TOKEN" "$IG_A_USER" "$IG_B_TOKEN" "$IG_B_USER" >> .env
-```
-
-With empty secrets these lines do nothing, so they can go in before the tokens exist.
-
-**7. Check.** After the next cartoon, the publisher log says `A: Instagram has <post id>`. Look at the Reel in the app: sound, cover, caption.
+**6. Check.** After the next cartoon, the publisher log says `A: Instagram has <post id>`. Look at the Reel in the app: sound, cover, caption.
 
 If Threads is set to share posts to Instagram automatically, switch that off, or every cartoon appears twice.
 
