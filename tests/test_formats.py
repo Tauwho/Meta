@@ -147,6 +147,10 @@ def test_video_waits_until_hosted_then_publishes_as_video(repo, monkeypatch):
     monkeypatch.setattr(media, "host", lambda path: "https://cdn/" + path.name)
     cli.cmd_cards(None)
     assert posts.due(posts.load(), "A", AT)["id"] == pid
+    cli.cmd_clear(argparse.Namespace(id=pid, fields=["video_url"]))
+    assert posts.due(posts.load(), "A", AT) is None
+    cli.cmd_cards(None)  # a cleared link is replaced, and the new one counts
+    assert posts.due(posts.load(), "A", AT)["id"] == pid
     unchecked = [{**p, "quality": {}} for p in posts.load()]
     assert posts.due(unchecked, "A", AT) is None  # hosted, but nobody checked it
     sent = {}

@@ -245,7 +245,8 @@ def cmd_clear(a):
         p[f] = [] if f == "poll" else ""
     p.pop("publish_errors", None)
     p.pop("last_error", None)
-    posts.record(a.id, **{f: p[f] for f in a.fields}, publish_errors=0, last_error="")
+    # events win over posts.jsonl for good, so a cleared file link stays out of them: `meta cards` writes a new one
+    posts.record(a.id, **{f: p[f] for f in a.fields if f not in ("video_url", "image_url")}, publish_errors=0, last_error="")
     posts.save(all_posts)
     print(f"{a.id}: cleared {', '.join(a.fields)}")
 
