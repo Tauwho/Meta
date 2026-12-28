@@ -309,6 +309,7 @@ def layout(plan) -> list[list[dict]]:
 def _bubble(plan, i, say, others, top):
     shot = plan["shots"][i]
     x0, y0, x1, y1 = SAFE
+    top += 26 if say["think"] else 0  # the puffs of a thought cloud stick out of its box
     for size in (68, 62, 56):
         f = font(size)
         lines = balanced(f, say["text"], 740)
