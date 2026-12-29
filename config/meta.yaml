@@ -168,7 +168,7 @@ seasons:
 tiktok_videos: [../TikTok/data/videos.jsonl, ../TikTok-cartoon/data/videos.jsonl]
 
 cadence:
-  # 2 posts a day per account on Threads, Instagram and (once it is set up) Facebook: owner, 2026-12-29
+  # 2 posts a day per account on Threads and Instagram; Facebook gets 1 a day once it is set up: owner, 2026-12-29
   queue_target: 6          # posts per account in the queue (pending + approved): 3 days of runway at 2 a day
   write_batch: 4           # drafts per write job
   min_gap_minutes: 120     # between two posts on one account; the hourly cloud cron can start late
