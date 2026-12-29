@@ -16,7 +16,7 @@ themes (VN news RSS) + season + past numbers + topics already used here, on the 
 
 ## Setup
 
-On Linux one script installs everything, the voices included (about 2.5 GB, no sudo): `bash scripts/setup-linux.sh`. By hand:
+On Linux one script installs everything, the voices included (about 11 GB, no sudo; needs 11 GB of memory once and 7 GB in a run): `bash scripts/setup-linux.sh`. By hand:
 
 ```powershell
 python -m venv .venv; .venv\Scripts\python -m pip install -e ".[dev]"
@@ -41,6 +41,7 @@ git clone https://github.com/Tauwho/meta-media.git media   # public image hostin
 | `meta replies [A\|B]` | real replies nobody has answered yet (prints only; you answer by hand) |
 | `meta status` | counts by state |
 | `meta ig-auth / ig-refresh A\|B` | Instagram tokens; the same cartoons then go out as Reels too. Setup: [docs/INSTAGRAM.md](docs/INSTAGRAM.md) |
+| `meta fb-auth A\|B`, `meta fb-check` | connect an account to its Facebook Page, and check it; nothing posts there. Setup: [docs/FACEBOOK.md](docs/FACEBOOK.md) |
 | `meta auth / whoami / refresh / recent A\|B` | Threads tokens (refresh before 60 days); `recent` lists the latest live posts |
 | `meta clear <id> poll\|card\|topic_tag\|quote_post_id` | drop a feature the API rejects from a queued post |
 

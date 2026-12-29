@@ -339,7 +339,12 @@ def due(posts: list[dict], account: str, at: datetime, ignore_gap: bool = False,
     if not start <= at.astimezone(config.VN).hour < end:
         return None
     published = [p for p in posts if p["account"] == account and p["state"] == "published"]
-    slots = cad.get("slots_vn") or []
+    ready = [p for p in posts if p["account"] == account and p["state"] == "approved" and can_go_out(p)]
+    slots, gap = cad.get("slots_vn") or [], gap_minutes or cad["min_gap_minutes"]
+    first = cad.get("finish_first")
+    old = [p for p in ready if first and _ts(p, "created") < datetime.fromisoformat(first["created_before"])]
+    if old:  # an earlier queue goes out at its own pace before the present one starts
+        ready, slots, gap = old, [], gap_minutes or first["gap_minutes"]
     if slots and not ignore_gap:  # one post per window per day
         local = at.astimezone(config.VN)
         slot = next(((a, b) for a, b in slots if a <= local.hour < b), None)
@@ -350,7 +355,6 @@ def due(posts: list[dict], account: str, at: datetime, ignore_gap: bool = False,
             return None
     if published and not ignore_gap:
         last = max(_ts(p, "published_at") for p in published)
-        if at - last < timedelta(minutes=gap_minutes or cad["min_gap_minutes"]):
+        if at - last < timedelta(minutes=gap):
             return None
-    ready = [p for p in posts if p["account"] == account and p["state"] == "approved" and can_go_out(p)]
     return min(ready, key=lambda p: (_expires(p), p["created"])) if ready else None

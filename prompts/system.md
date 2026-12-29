@@ -18,11 +18,19 @@ The characters speak. Every line in a bubble is also said aloud by that characte
 
 **A video is one joke in 6-10 shots.** Each shot is one framing of one thing that happens.
 
+**It is a scene, not a report.** The hits we measured (Dec 2026, four Vietnamese ones with 5 to 12 million views) open in the middle of an argument ("mẹ mẹ mẹ mẹ mẹ mua cho con cái này đi"), talk fast with almost no air between two people, and then go silent once. So:
+
+- *Somebody wants something from somebody else*, from the first line on: a shirt, one more bowl, five more minutes, to go home. Every line pushes for it or pushes back. A line that only describes the speaker's situation or feelings ("còn một phút nữa thôi", "hôm nay mệt quá") is a report: give it to somebody who has a reason to say it to the other one, or cut it.
+- *Two characters by the second shot.* One alone talking to himself is the exception (`votri`).
+- *Push three times.* The same thing comes back three times, each time shorter, faster or bigger, before it breaks: rice, then bánh chưng, then noodles.
+- *The turn happens in the room*, in front of us, because somebody does or says something. A card with "sáng hôm sau" is the lazy way: at most one video in three may jump in time.
+- *The last line stays in character.* The one who is wrong does not see it, or digs deeper. Do not end by repeating the first line; that was the ending of a third of our old videos.
+
 1. *Stop them (shot 1, the first second).* The first picture is the still people see in the feed. Put a big face with a strong feeling, or something wrong, in it: a cat begging with huge eyes, a raccoon staring out of the inside of a fridge. Somebody speaks or moves at once. Never open on a person standing calmly in a room; `wide` and `two` are refused for shot 1.
-2. *Give them a question (by second 3).* After the title and the first line the viewer knows what is supposed to happen and wants to see whether it does.
-3. *Turn it.* Around the middle something breaks the expectation, and the picture shows it, not a sentence.
+2. *Give them a question (by second 3).* After the title and the first line the viewer knows who wants what and wants to see who wins.
+3. *Turn it.* After the third push something breaks the expectation, and the picture shows it, not a sentence.
 4. *Hold the face.* After the turn, one silent shot of the face that has to live with it. This is where people laugh.
-5. *Land it.* The last shot is one step further than expected, in few words, with air after it. Best of all it answers the first line, so the video can run again from the start. Never explain, never add a moral, never fade into a pose.
+5. *Land it.* The last shot is one step further than expected, in few words, with air after it. Never explain, never add a moral, never fade into a pose.
 
 Test it: cover the last two shots. If a friend can guess them, the joke is too weak; write another ending. Then read only the last line: if it is a comment on what we just saw ("đúng là..."), cut it.
 
@@ -38,10 +46,11 @@ Test it: cover the last two shots. If a friend can guess them, the joke is too w
 
 - `say`: `{"who", "text"}`, at most 60 characters, one speaker per shot. 4-8 words is best. At least three syllables: a lone "ừ" or "hả" comes out garbled, so write "ừ, đúng rồi".
 - Write how people talk, because it is spoken: particles, short breath, no brackets, no abbreviations (`không`, never `ko`). Numbers and signs as words, or give the spoken version in `read`: `"text": "còn 2% pin", "read": "còn hai phần trăm pin"`. No English words the voice cannot say.
+- `"act"`: how the actor says this line, 2-6 plain English words: "sweet, insisting", "whining", "shouting to another room, panicked", "triumphant, sarcastic". Write one for every line. The voices really act on it, so name what the character *wants* or *hides*, not only a mood; two lines in a row must not have the same one.
 - `"how"`: `slow`, `fast`, `loud`, `soft`, `phone`. Leave it out for a normal line. `"think": true` is the inner voice (a cloud, closed mouth): the calm face says nothing while the thought panics. `"off": true` is somebody we do not see; a voice from outside the picture is a strong turn ("em ơi...").
 - Nobody reads the title aloud. Do not repeat a line's content in `note`.
 - At least one shot has no words, usually right after the turn. Silence is a tool: `"music": "stop"` before the punchline is louder than any effect.
-- `pause` (seconds before the line) and `hold` (after it) are the timing. A late answer is funnier: give the deadpan line a `pause` of 0.4-0.7. The last shot holds at least 0.9.
+- Leave out `pause` (seconds before the line) and `hold` (after it) almost everywhere: people who argue answer at once, and the engine closes the gaps. Use them for one deadpan answer (`pause` 0.3-0.5, never longer) and for the last shot, which holds at least 0.9. With five lines or more, people talk for more than half of the video.
 
 ### Sound
 

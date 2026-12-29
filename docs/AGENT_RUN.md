@@ -4,7 +4,7 @@ No API key. The scheduled session *is* the model; the `meta` CLI decides what to
 
 ## Procedure
 
-Runs **once a day at 03:00** (local time). It tops each account's queue up to 10 posts (about 2 days: `take` posts live 5 days and news 36h, and the publisher sends whichever expires soonest first, so a missed daily run does not leave the feed empty); the GitHub Actions workflow `.github/workflows/publish.yml` runs as a self-chaining loop (each run queues the next, publishes, waits ~55 min) and publishes one due post per account about every 5 hours (`meta publish --min-gap 270`, about 5 a day, no model); the repo is public so this costs no Actions minutes and commits only `data/events.jsonl`.
+Runs **once a day at about 06:30** (local time). It tops each account's queue up to 6 posts (3 days: `take` posts live 5 days and news 36h, and the publisher sends whichever expires soonest first, so a missed daily run does not leave the feed empty); the GitHub Actions workflow `.github/workflows/publish.yml` runs as a self-chaining loop (each run queues the next, publishes, waits ~55 min) and publishes 2 posts a day per account, one in each window of `cadence.slots_vn` (`meta publish`, no model). Cartoons made before `cadence.finish_first` go out first, about every 5 hours, whatever the windows say; the repo is public so this costs no Actions minutes and commits only `data/events.jsonl`.
 
 Work in `C:\Data\Singapore\SMU\Meta`. CLI: `.venv\Scripts\meta.exe` (if missing: `python -m venv .venv` then `.venv\Scripts\python -m pip install -e .`).
 
@@ -12,13 +12,13 @@ On Linux: work in the folder this repo is cloned in, CLI `.venv/bin/meta`, and r
 
 1. `git pull --rebase --autostash`, then `meta track` (if it fails with a token error, see Self-healing and continue).
 2. Check the cloud publisher: `gh run list --workflow publish -L 6`. If recent runs failed, `gh run view <id> --log-failed`, and look in `data/events.jsonl` for `last_error` entries; fix with **Self-healing** below. If no run is in progress or queued and none started in the last 2 hours, the chain broke: restart it with `gh workflow run publish.yml` (the gap check makes an extra run safe).
-3. Loop until `meta agent next` says done, at most **30 jobs** (usually 1-2 write + 1-2 review jobs per account top the queue up to 10):
+3. Loop until `meta agent next` says done, at most **30 jobs** (usually 1 write + 1 review job per account):
    1. `meta agent next` -> JSON ticket. If `"done": true`, stop the loop.
    2. Read `system_file` and adopt it as your instructions for this job. Read `prompt_file`: that is the task.
    3. Research with WebSearch/WebFetch. Open the sources you cite; never cite a page you did not read.
    4. Write **only** the JSON object to `output_file` with the Write tool. No preamble, no code fence.
    5. `meta agent submit <job_id>`. If it fails, read the error, fix `output_file`, submit again (max 2 retries). Still failing: `meta agent abandon <job_id>`, note it, continue.
-4. `meta cards` records the voices, renders, checks and hosts every queued cartoon: 1 to 2 minutes each, so give the command 30 minutes (run it in the background and wait for it). It needs what `scripts/setup-linux.sh` installs. The cloud publisher only sends a video with a passed check, so never leave this step out.
+4. `meta cards` records the voices, renders, checks and hosts every queued cartoon: 4 to 6 minutes each (most of it the voices), so the usual four take about 20 minutes and a full refill of twelve about an hour: run it in the background and wait up to 100 minutes. It needs about 7 GB of free memory. It needs what `scripts/setup-linux.sh` installs. The cloud publisher only sends a video with a passed check, so never leave this step out.
    - `refused:` in the output (exit code 1) names each video that failed and why. A refused post is a draft again: go back to step 3, whose review job shows the reason, fix the storyboard there, then run `meta cards` once more. A second refusal drops the post for good; the next write job replaces it.
    - Then watch one new video per account: `ffmpeg -i media/<A|B>/<post id>.mp4 -vf "fps=3,scale=216:-1,tile=10x6" -frames:v 1 preview/<post id>.png` and read the picture. Something overlaps, is cut off or makes no sense: `meta reject <id>`, and say so in the report.
 5. `meta keepalive` (every run: refreshes any token last refreshed 6+ days ago, then pushes the secrets, so the 60-day tokens never expire in the cloud even if the laptop slept through several days).
@@ -45,7 +45,7 @@ Fix what you can inside this run, then report it. Work down this table; at most 
 | `Instagram failed for ...` in the cloud log | Threads is unaffected; never resend by hand. Token error: report "user must run `meta ig-auth <slot>`". Anything else: report it, the engine retries three times on its own. |
 | Card hosting fails (git error in `media/`, image URL never serves) | `git -C media pull --rebase --autostash` and retry once; still failing: `meta clear <post id> card` and publish as text. |
 | Video hosting fails | Same `git -C media pull` retry once. Still failing: leave the post queued (the publisher skips it), report it. Never publish a video post as plain text. |
-| `the voices are not installed`, `the voice worker stopped`, `voice failed` | `bash scripts/setup-linux.sh`, then `meta cards` once more; `model-cache/voice.log` has the reason. Still failing: report it. The queue waits; never work around it with a silent video. |
+| `the voices are not installed`, `the voice worker stopped`, `voice failed` | `free -m` first: with under 7 GB available the TikTok run next door is probably still rendering; wait until it is done. Then `bash scripts/setup-linux.sh` and `meta cards` once more; `model-cache/voice.log` has the reason. Never delete `model-cache/voices/`. Still failing: report it. The queue waits; never work around it with a silent video. |
 | `refused:` from `meta cards` | Not a bug: step 4. Never edit `quality.py` or its limits to let a video through. |
 | `note: no Instagram watch time or skip rate` from `meta track` | Nothing to fix here. Mention once in the report that the owner has to add the permission `instagram_manage_insights` (`docs/INSTAGRAM.md`). |
 | `Threads container ERROR` or `not ready` on a post with a video | Open its `video_url` with `curl -sI`: it must answer 200 and `video/mp4`. If not, delete nothing; run `meta clear <id> video_url`, then `meta cards`, then `meta publish --now` once. |

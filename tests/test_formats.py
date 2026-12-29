@@ -68,8 +68,10 @@ def shot(n, **kw):
     (shot(1, say={"who": "vit", "text": "ủa gì vậy ta"}), "not in the shot"),
     (shot(1, say={"who": "goy", "text": "nè " * 30}), "characters"),
     (shot(1, music="techno"), "music"),
+    (shot(1, say={"who": "goy", "text": "ủa gì vậy ta", "act": "giận dữ"}), "plain English"),
+    (shot(4, actors=[{"who": "goy", "move": "enter"}, {"who": "vit"}], cam="close:goy"), "walking in"),
     (shot(1, sfx=["bang"]), "sfx"),
-    (shot(3, hold=2.6, say={"who": "goy", "text": "trời ơi cái bánh kem của tui đâu mất tiêu rồi"}), "split it"),
+    (shot(3, hold=2.6, say={"who": "goy", "text": "trời ơi cái bánh kem của tui đi đâu mất tiêu hết rồi vậy ta", "how": "slow"}), "split it"),
     (shot(-1, hold=0.3), "last picture"),
     (shot(-1, pause=0, hold=0.9, say={"who": "vit", "text": "tui nói năm phút nữa là năm phút nữa thôi", "how": "fast"}), "9 words"),
     (lambda v: [x.pop("music", None) for x in v["shots"][1:]], "music never changes"),
@@ -181,6 +183,21 @@ def test_slots_allow_one_post_per_window(repo):
     ps.append({"id": "0", "account": "A", "state": "published", "created": posts.iso(AT),
                "published_at": posts.iso(AT - timedelta(minutes=45))})
     assert posts.due(ps, "A", AT) is None  # this window already had its post
+
+
+def test_an_earlier_queue_goes_out_at_its_own_pace_first(repo):
+    cad = config.settings()["cadence"]
+    cad.update(slots_vn=[[5, 8], [11, 13]], min_gap_minutes=120, post_hours_vn=[0, 24],
+               finish_first={"created_before": posts.iso(AT - timedelta(hours=1)), "gap_minutes": 270})
+    old = {"id": "old", "account": "A", "state": "approved", "created": posts.iso(AT - timedelta(hours=2))}
+    new = {"id": "new", "account": "A", "state": "approved", "created": posts.iso(AT)}
+    last = {"id": "0", "account": "A", "state": "published", "created": posts.iso(AT), "published_at": posts.iso(AT)}
+    ps = [new, old, last]
+    assert posts.due(ps, "A", AT + timedelta(hours=4)) is None  # 4.5 hours between the old ones
+    assert posts.due(ps, "A", AT + timedelta(hours=5))["id"] == "old"  # 17:00: no window needed
+    old.update(state="published", published_at=posts.iso(AT + timedelta(hours=5)))
+    assert posts.due(ps, "A", AT + timedelta(hours=10)) is None  # 22:00: the new pace has windows
+    assert posts.due(ps, "A", AT + timedelta(hours=18))["id"] == "new"  # 06:00 the next morning
 
 
 def test_numbers_are_frozen_at_48h_without_our_own_reply(repo, monkeypatch):

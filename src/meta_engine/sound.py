@@ -442,7 +442,7 @@ def music_parts(plan: dict) -> list[tuple]:
     return [p for p in parts if p[2] != "stop"]
 
 
-def mix(plan: dict, takes: list[dict], out: Path) -> dict:
+def mix(plan: dict, takes: list[dict], out: Path, ceiling: float = 0.0) -> dict:
     """Write the finished soundtrack to `out` and say how it measures."""
     np = np_()
     from . import voice
@@ -485,7 +485,7 @@ def mix(plan: dict, takes: list[dict], out: Path) -> dict:
     full = speech + bed
     raw = Path(out).with_suffix(".raw.wav")
     voice.store(raw, full * (0.7 / max(0.7, np.max(np.abs(full)))))
-    _master(raw, out)
+    _master(raw, out, ceiling)
     raw.unlink()
     return {"speech_over_bed_db": over(), "events": [(round(a, 2), b) for a, b, _ in events(plan)], "music": [(round(a, 2), round(b, 2), m) for a, b, m in music_parts(plan)],
             **loudness(out)}
@@ -514,12 +514,12 @@ def loudness(path) -> dict:
         return {"lufs": -99.0, "peak_db": -99.0}  # no sound at all
 
 
-def _master(src, out):
+def _master(src, out, ceiling=0.0):
     """One gain for the whole video, then a limiter for the few peaks. Dynamics stay: a silence stays silent."""
     gain = LOUDNESS - loudness(src)["lufs"]
     for _ in range(4):
         af = (f"volume={gain:.2f}dB,acompressor=threshold=-14dB:ratio=2:attack=8:release=120:makeup=1,aresample=192000,"
-              f"alimiter=limit={10 ** ((PEAK - 1.6) / 20):.4f}:attack=2:release=60:level=false,aresample={RATE}")
+              f"alimiter=limit={10 ** ((PEAK - 1.6 - ceiling) / 20):.4f}:attack=2:release=60:level=false,aresample={RATE}")
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-af", af, "-ac", "2", "-c:a", "pcm_s16le", str(out)], check=True)
         off = LOUDNESS - loudness(out)["lufs"]
         if abs(off) < 0.25:

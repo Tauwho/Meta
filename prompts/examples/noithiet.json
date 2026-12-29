@@ -1,24 +1,24 @@
 {
  "format": "noithiet",
- "topic": "Cho xin một miếng thôi",
- "category": "food",
- "why_now": "send it to the friend who never orders",
- "text": "về mặt kỹ thuật thì nó không có nói dối",
+ "topic": "Ngoại không tin mình no",
+ "category": "grandma",
+ "why_now": "send it to a cousin from the same grandma",
+ "text": "ở nhà ngoại không có chữ no, chỉ có chữ ốm",
  "card": "",
- "topic_tag": "Mèo",
- "reply": "từ đó tui ăn bánh trong phòng tắm",
+ "topic_tag": "Gia đình",
+ "reply": "tui về ký thêm ba ký mà ngoại vẫn nói ốm",
  "sources": [],
  "video": {
-  "title": "nó nói “một miếng thôi”",
+  "title": "nói với ngoại “con no rồi”",
   "shots": [
-   {"place": "nha", "music": "sneaky", "cam": "close:meo", "cam_move": "push", "actors": [{"who": "meo", "at": "right", "mood": "plead", "pose": "pray", "look": "cam"}, {"who": "goy", "at": "left", "mood": "suspicious", "pose": "hold", "holds": "banh", "look": "meo"}], "say": {"who": "meo", "text": "cho xin miếng bánh đi"}},
-   {"cam": "two", "actors": [{"who": "goy", "mood": "suspicious"}, {"who": "meo", "mood": "plead", "look": "goy"}], "say": {"who": "goy", "text": "một miếng thôi đó nha"}},
-   {"cam": "mid:meo", "cam_move": "still", "actors": [{"who": "goy"}, {"who": "meo", "mood": "calm", "pose": "down", "look": "cam"}], "say": {"who": "meo", "text": "ừ. đúng một miếng."}, "hold": 0.35},
-   {"cam": "two", "cam_move": "still", "music": "stop", "actors": [{"who": "goy", "mood": "happy", "look": "meo"}, {"who": "meo", "mood": "happy", "move": "chomp"}], "fx": ["crumbs"], "hold": 1.5},
-   {"cam": "close:goy", "cam_move": "push", "actors": [{"who": "goy", "mood": "calm", "look": "cam"}, {"who": "meo", "mood": "calm", "move": "full"}], "sfx": ["crickets"], "hold": 1.2},
-   {"cam": "mid:meo", "cam_move": "still", "music": "sneaky", "actors": [{"who": "goy"}, {"who": "meo", "mood": "smug", "pose": "shrug", "look": "goy"}], "say": {"who": "meo", "text": "thì đúng một miếng mà"}, "hold": 0.5},
-   {"place": "phongngu", "cam": "mid:goy", "cam_move": "drift", "music": "night", "note": "3 giờ sáng", "actors": [{"who": "goy", "at": "left", "mood": "suspicious", "pose": "hold", "holds": "banh", "holds_state": "mieng", "look": "right"}], "fx": ["dark"], "hold": 1.3},
-   {"cam": "two", "cam_move": "push", "music": "stop", "note": "", "actors": [{"who": "goy", "mood": "shock", "look": "meo"}, {"who": "meo", "at": "right", "mood": "calm", "pose": "down", "move": "lurk"}], "fx": ["dark"], "say": {"who": "meo", "text": "cho xin miếng đi", "how": "slow"}, "pause": 0.6, "hold": 1.0}
+   {"place": "bep", "cam": "close:ngoai", "music": "warm", "actors": [{"who": "ngoai", "at": "left", "mood": "happy", "pose": "hold", "holds": "chen"}, {"who": "goy", "at": "right", "mood": "tired"}], "say": {"who": "ngoai", "text": "ăn thêm chén nữa nha con", "act": "sweet, coaxing"}},
+   {"cam": "mid:goy", "actors": [{"who": "ngoai", "mood": "happy"}, {"who": "goy", "mood": "tired", "pose": "pray"}], "say": {"who": "goy", "text": "dạ con no lắm rồi ngoại", "act": "polite, stuffed, groaning"}},
+   {"cam": "two", "actors": [{"who": "ngoai", "mood": "happy", "pose": "hold", "holds": "banhchung"}, {"who": "goy", "mood": "shock"}], "say": {"who": "ngoai", "text": "vậy ăn miếng bánh chưng nha", "act": "sweet, insisting"}},
+   {"cam": "close:goy", "actors": [{"who": "ngoai", "mood": "happy"}, {"who": "goy", "mood": "plead"}], "say": {"who": "goy", "text": "dạ no thiệt mà ngoại", "act": "begging"}},
+   {"cam": "mid:ngoai", "cam_move": "push", "music": "chaos", "actors": [{"who": "ngoai", "mood": "happy", "pose": "hold", "holds": "mi"}, {"who": "goy", "mood": "panic"}], "say": {"who": "ngoai", "text": "thôi thì húp miếng mì cho nhẹ bụng", "act": "cheerful, not listening"}},
+   {"cam": "eyes:goy", "cam_move": "still", "music": "stop", "actors": [{"who": "ngoai", "mood": "calm"}, {"who": "goy", "mood": "calm", "move": "full", "look": "cam"}], "hold": 1.1, "sfx": ["gulp"]},
+   {"cam": "close:ngoai", "cam_move": "punch", "actors": [{"who": "ngoai", "mood": "cry", "pose": "hold", "holds": "dienthoai"}, {"who": "goy", "mood": "calm"}], "say": {"who": "ngoai", "text": "con ơi, nó bỏ ăn rồi", "how": "loud", "act": "crying, desperate, wailing"}, "pause": 0.3, "hold": 0.35},
+   {"cam": "two", "music": "chaos", "actors": [{"who": "me", "at": "left", "mood": "panic", "move": "jump", "pose": "hold", "holds": "noicom"}, {"who": "goy", "at": "right", "mood": "shock"}], "say": {"who": "me", "text": "ai bỏ ăn, ai bỏ ăn", "how": "fast", "act": "alarmed, shouting, very fast"}, "pause": 0.3, "hold": 1.1}
   ]
  }
 }

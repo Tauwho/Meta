@@ -38,14 +38,16 @@ accounts:
         share: 2
         kind: take
         video: true
-        secs: [8, 17]
+        secs: [8, 18]
         max_chars: 160
         reply: true
         brief: >
           A thing every Vietnamese person SAYS WITHOUT MEANING IT ("nhà không có gì ăn đâu", "5 phút nữa tới") comes
-          true, exactly as said. 6-9 shots: somebody says the phrase, close up; the other one believes it; it happens
-          literally, in one big picture; the silent face; the culprit defends the phrase word for word; one step worse.
-          The title names the phrase, so the joke is clear in the first second. Everybody in the picture speaks with
+          true, exactly as said, or is tested until it breaks ("con no rồi", "mẹ mà kiếm thấy là biết nha"). 6-10 shots,
+          two or three people who want something from each other: the first line is already in the argument; the phrase
+          is said and the other one takes it at its word; it comes back three times, bigger each time; the silent face;
+          the last line digs one step deeper. Mum and grandma are the strongest here. No time card unless the phrase
+          is about time. The title names the situation or the phrase, so the joke is clear in the first second. Everybody in the picture speaks with
           their own voice; nobody narrates. The phrase must be one people really use every day; if you have to explain
           it, pick another.
       votri:
@@ -59,7 +61,7 @@ accounts:
         brief: >
           ONE TINY EMBARRASSMENT everybody has had, and the raccoon's blank face through it. 5-8 shots, at most three
           lines. The title is the situation ("mở tủ lạnh lần thứ 7"). The raccoon's mouth stays shut: we hear only its
-          inner voice (`think`), and perhaps one thing or person who says what everybody would. The face stays calm
+          inner voice (`think`), and one thing or person who wants something from it at the worst moment. The face stays calm
           while the world gets worse; silence is the joke. The last thought answers the first one. It must work as a
           reply to somebody else's post: people reuse it to say "tui đó".
       tin:                       # NEWS, off since the 2026-12 revamp; set share to 1-2 to bring it back (owner's call)
@@ -109,15 +111,15 @@ accounts:
         share: 2
         kind: take
         video: true
-        secs: [8, 17]
+        secs: [8, 18]
         max_chars: 160
         reply: true
         brief: >
           ONE SCHOOL OR WORK MOMENT everybody has lived; at least every second one is from class (school jokes travel
-          further than office ones). The title starts with "POV:". 7-9 shots: the hope, already
-          moving; the sentence that ruins it, in the exact words people use, best from outside the picture (`off`); the
-          eyes; the polite face with the panic in his inner voice (`think`), or drawn literally (the brain walks out,
-          the boy melts); a small turn, which may be kind; one last cost, and his face. He speaks aloud only to be polite.
+          further than office ones). The title starts with "POV:". 7-10 shots, at least two people who speak: he is seconds
+          away from what he wants; the others say exactly the ordinary sentences that bring it closer, one by one; then
+          somebody says the one that ruins it, in the exact words people use; the eyes; the price goes up; a last line
+          from the culprit, who means well. His inner voice (`think`) at most once. The turn may also be kind.
       hopkin:
         name: Đồ nghề họp kín
         share: 1
@@ -127,11 +129,12 @@ accounts:
         max_chars: 160
         reply: true
         brief: >
-          HIS THINGS TALK BEHIND HIS BACK. 6-9 shots, place `hop` unless he walks in. ONE object brags about its job
-          ("có tui là ổng thức tới sáng"), to boastful music; another doubts it; cut to him, and the picture proves the
-          bragging wrong at once, with the music gone; the other one throws the boast back; a last word from somebody
-          who knew all along. Two or three voices, short lines. The title names the object and its claim. What makes it
-          work: the reader recognises their own habit.
+          HIS THINGS (AND HIS BRAIN) TALK TO HIM OR BEHIND HIS BACK. 6-10 shots, two or three voices, short lines that
+          interrupt each other. The thing is sure it is helping, and every answer makes it worse. Change the shape every
+          time: he begs his brain for one word in the exam and it remembers everything except that; the battery bargains
+          for one more percent; charger and laptop fight over the only socket while he waits; the chair gives orders.
+          "One brags, one doubts, next morning it is proved wrong" has been used up: not more than once in ten.
+          The title names the thing and the moment. What makes it work: the reader recognises their own habit.
       tin:                       # NEWS, off since the 2026-12 revamp; set share to 1-2 to bring it back (owner's call)
         name: Tin công nghệ
         share: 0
@@ -165,11 +168,15 @@ seasons:
 tiktok_videos: [../TikTok/data/videos.jsonl, ../TikTok-cartoon/data/videos.jsonl]
 
 cadence:
-  queue_target: 10         # posts per account in the queue (pending + approved); ~2 days of runway at ~5/day (min-gap 270 in publish.yml). With slots_vn on, use 6
-  write_batch: 6           # drafts per write job. With slots_vn on, use 4
-  min_gap_minutes: 30      # between two posts on one account; the hourly cloud cron can start late
+  # 2 posts a day per account on Threads and Instagram; Facebook gets 1 a day once it is set up: owner, 2026-12-29
+  queue_target: 6          # posts per account in the queue (pending + approved): 3 days of runway at 2 a day
+  write_batch: 4           # drafts per write job
+  min_gap_minutes: 120     # between two posts on one account; the hourly cloud cron can start late
   post_hours_vn: [0, 24]   # 24/7 at user request; publish window in Vietnam time (UTC+7)
-  slots_vn: []             # OFF = as before. Recommended [[5, 8], [11, 13]]: one post per window per day (Vietnam time). Owner's decision
+  slots_vn: [[5, 8], [12, 14]]   # one post per window per day (Vietnam time); [] = only the gap counts
+  # Cartoons made before this moment go out first, at the pace they were made for (about 5 a day). Each account
+  # moves to slots_vn by itself when its last one is out. Owner, 2026-12-29; may be deleted after that.
+  finish_first: {created_before: "2026-12-29T11:00:00+00:00", gap_minutes: 270}
   max_age_hours: 36        # news posts older than this are expired instead of published
   take_max_age_hours: 120  # timeless `take` posts live 5 days: the reserve when a daily run is missed
   max_jobs_per_run: 30     # the daily run stops after this many agent jobs
@@ -184,6 +191,13 @@ instagram:
   enabled: true
   max_age_hours: 12        # an older Threads video is skipped, so setting this up never dumps a backlog
   hashtags: {A: [hoat hinh, goycoon], B: [hoat hinh, comtumb]}   # after the topic; 5 at most
+
+# One Reel a day on each account's Facebook Page, sent by the same hourly publisher (docs/FACEBOOK.md).
+# Off while `videos` is empty: the kind of videos is the owner's choice, still open on 2026-12-29.
+facebook:
+  videos: ""               # "" = nothing goes out | threads = the newest cartoon already live on Threads
+  window_vn: [12, 14]      # Vietnam time
+  max_age_hours: 24
 
 review:
   min_score: 7             # 1-10; below this the post is rejected

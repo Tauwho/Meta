@@ -3,10 +3,11 @@
 - Threads content pipeline for Vietnamese audiences; see README.md. Scheduled runs follow `docs/AGENT_RUN.md`.
 - Read `docs/POLICY.md` before changing anything that decides what gets published. Do not remove the review stage, the source requirement, or the hard rules in `prompts/system.md`; do not flip `publish.require_approval` unless the user asks.
 - Only the official Threads and Instagram APIs publish (Instagram: `instagram.py`, `docs/INSTAGRAM.md`, dormant without tokens). No browser automation of Threads/Instagram, no likes/follows/engagement automation, and the two accounts never interact with each other.
+- Facebook: each account has its own Page, connected with `meta fb-auth` (`facebook.py`, `docs/FACEBOOK.md`). Official Pages API only, no browser automation of posting or engagement. Nothing posts there until the owner has chosen the kind of videos.
 - Tokens and the app secret live only in `.env`; never print, log or commit them.
 - Posts are cartoons: formats and account split in `config/meta.yaml`, rules and timing in `video.py`, pictures in `stage.py`/`draw.py`/`props.py`, voices in `voice.py` (cast table `VOICES`), music, effects and mix in `sound.py`. No topic is shared between the accounts or with `../TikTok`.
 - Every video passes `quality.py` or it does not go out: `posts.can_go_out` needs its stamp. Never weaken a check to let a video through, and never fall back to a voiceless one.
-- Voices are local presets of VieNeu-TTS (Apache-2.0). No cloned voices, no Edge voices, nothing paid without asking. Models and recordings stay in `model-cache/` (gitignored).
+- Voices are invented from written descriptions by VoxCPM2 (Apache-2.0), on this machine; the cast table in `voice.py` holds each description and seed. No cloned voices (also no copies of the old VieNeu presets), no Edge voices, nothing paid without asking. Models, reference clips and recordings stay in `model-cache/` (gitignored). `model-cache/voices/` is the cast itself: never delete it, a remade clip may be another voice.
 - `video.py`, `voice.py`, `sound.py` and `quality.py` are imported by the cloud publisher, which has no numpy: import it inside functions.
 - Post state lives in `data/posts.jsonl` (`posts.py`); agent jobs are `write` and `review` (`agent.py`).
 - Run `pytest` after changes. Tests never call the network.

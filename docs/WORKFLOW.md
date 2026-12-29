@@ -12,7 +12,7 @@ People choose the ideas and score a small weekly sample. The AI drafts and check
 
 ## Stop a post
 
-`meta reject <id>`, then commit and push: the publisher only sees what is pushed. If it is already public, `meta delete <id>` removes it for good, and the Instagram copy has to be deleted in the app. Do it for any of these:
+`meta reject <id>`, then commit and push: the publisher only sees what is pushed. If it is already public, `meta delete <id>` removes it for good, and the Instagram and Facebook copies have to be deleted by hand on the account and on the Page (the command names them). Do it for any of these:
 
 1. A wrong, invented or unsourced claim
 2. Advice that could cost someone money, health or safety
@@ -23,6 +23,15 @@ People choose the ideas and score a small weekly sample. The AI drafts and check
 7. Music, pictures or characters we don't have the right to use
 
 A low score alone never takes a post down.
+
+## The Facebook Pages
+
+@goycoon and @comtumb each have a Page. They follow this same workflow, with no second way in:
+
+- **Same ideas and owner.** A Page belongs to the content owner of the Threads account it mirrors. There is no separate Facebook board.
+- **Same pipeline.** Only a post that was reviewed, passed `quality.py` and is live on Threads can go to a Page, at most one a day. A post that is rejected, or deleted before it is sent, never gets there.
+- **Same sample.** The score a cartoon gets counts for both; nobody scores it twice.
+- **Off until it is chosen.** `facebook.videos` in `config/meta.yaml` stays empty until the content owners have agreed to this workflow and the kind of video is chosen. A different kind, such as longer stories, first gets its own rows on the board and its own review here.
 
 ## What the AI's scorecard does
 

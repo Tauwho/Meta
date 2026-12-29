@@ -107,20 +107,23 @@ def text_problems(plan: dict) -> list[str]:
 
 
 def make(video_json: dict, account: str, out: Path) -> tuple[list[str], dict]:
-    """Render and check. A line that is not clear is recorded once more; any other fault is the storyboard's."""
+    """Render and check. A line that is not clear is recorded once more, and a peak that the audio encoder added gets a
+    lower ceiling; any other fault is the storyboard's."""
     from . import video
-    bad, report = [], {}
-    for _ in range(2):
+    bad, report, ceiling = [], {}, 0.0
+    for _ in range(3):
         try:
-            made = video.render(video_json, account, out)
+            made = video.render(video_json, account, out, ceiling=ceiling)
         except voice.Garbled as e:
             return [str(e)], {}
         bad, report = check(out, made)
         unclear = [k for k, h in zip(made["takes"], report["heard"]) if h["error"] > HEARD or k["rate"] > RATE]
-        if not bad or not unclear:
+        peak = any(b.startswith("true peak") for b in bad)
+        if not unclear and not peak:
             break
         for k in unclear:
             voice.forget(k)
+        ceiling += 1.5 if peak else 0.0
     return bad, report
 
 

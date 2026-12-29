@@ -1,6 +1,25 @@
-# The cartoon voices (src/meta_engine/voice_worker.py), in their own environment .venv-voice: no torch, no network at run time.
-# VieNeu-TTS v3 Turbo speaks (Apache-2.0, preset voices included); faster-whisper listens to every line.
-vieneu==3.9.2
+# The cartoon voices (src/meta_engine/voice_worker.py), in their own environment .venv-voice; no network at run time.
+# VoxCPM2 speaks (Apache-2.0, code and weights), on the CPU build of PyTorch; faster-whisper listens to every line.
+# The voxcpm package itself is installed by scripts/setup-linux.sh without its dependencies: it asks for a web demo,
+# a training kit and a denoiser that we do not use. What it needs to speak is listed here.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.11.0+cpu
+torchaudio==2.11.1+cpu
+transformers==5.27.1
+safetensors==0.8.0
+huggingface_hub==2.8.0
+einops==0.8.2
+pydantic==2.14.4
+librosa==0.11.0
+soundfile==0.14.0
+tqdm==4.70.2
+inflect==7.6.0
+addict==2.4.0
+wetext==0.2.1
+simplejson==4.3.0
+sortedcontainers==2.4.0
+argbind==0.3.9
+numpy==2.4.6
 faster-whisper==1.2.1
 ctranslate2==4.9.0
 av==18.1.1

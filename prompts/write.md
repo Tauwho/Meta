@@ -50,9 +50,12 @@ $performance
 
 0. Posts go out over the next 5 days, so nothing may depend on today.
 1. Start with the chosen ideas. For the posts still missing, list 15 moments inside the persona, each as one spoken sentence or one habit. Drop what belongs to the other account or TikTok, what has been covered, and what you have seen as a finished joke elsewhere. Keep the $n where you can name the exact person you would send it to. Use the season for about a third.
-2. For each, write the last shot first: the picture and the line (or the silence) that lands it. Then the turn, then the first picture. If the last shot is only a comment, or a friend would guess it, take another moment from the list.
+2. For each, write one sentence: who wants what from whom, and what happens instead. No such sentence: take another moment. Then write the last shot: the picture and the line (or the silence) that lands it. Then the turn, then the three pushes, then the first picture. If the last shot is only a comment, or a friend would guess it, take another moment from the list.
 3. Draft five first pictures, each with its line, and keep the one that makes a stranger need shot 2. Then write the storyboard. Read it twice: once as pictures and bubbles with no sound (still clear? still a little funny?), once aloud with your own voice (would anybody say it like that? where is the pause?). Shot 1 stops a thumb; by second 3 there is a question; every shot changes something; one silent face; music changes or stops at the turn.
-4. Write the caption and the reply in the persona's voice. Two posts in one batch must not open the same way, start their titles the same way or end with the same move.
+4. Write the caption and the reply in the persona's voice. Look at the batch as a whole:
+   - no two posts open the same way, start their titles the same way, end with the same move, or share a skeleton (brag, doubt, next morning, "... của anh đó hả" is one skeleton);
+   - at most one in three jumps in time with a `note`;
+   - @goycoon: mum or grandma speaks in at least half of them. @comtumb: at least half happen in class.
 5. If a post states a fact, open the source now and list it in `sources`; otherwise leave `sources` empty.
 6. Reread as a Vietnamese 24-year-old on the bus who has seen forty videos already. Would they stop at your first picture? If it needs explaining, sounds translated or teaches something, replace it.
 
@@ -70,7 +73,7 @@ Only this JSON object:
      {"place": "nha", "cam": "close:meo", "cam_move": "push", "music": "sneaky",
       "actors": [{"who": "meo", "at": "right", "mood": "plead", "pose": "pray", "move": "idle", "look": "cam", "holds": ""}],
       "props": [{"what": "toi", "at": "left", "level": "floor", "state": "", "text": "", "face": "", "move": "idle", "size": 1}],
-      "say": {"who": "meo", "text": "...", "how": "slow", "think": false, "off": false}, "pause": 0.2, "hold": 0.4,
+      "say": {"who": "meo", "text": "...", "act": "2-6 English words for the actor", "how": "", "think": false, "off": false},
       "sfx": [], "fx": [], "note": ""}]},
    "text": "the caption",
    "card": "",

@@ -1,25 +1,25 @@
 {
  "format": "pov",
- "topic": "Tan làm đúng 17:30",
- "category": "leaving-on-time",
- "why_now": "send it at 17:29",
- "text": "3 giây dài nhất trong ngày",
+ "topic": "Hỏi bài lúc còn 1 phút tan học",
+ "category": "class",
+ "why_now": "send it to the classmate who asks at the last minute",
+ "text": "lớp nào cũng có một người ham học vào phút 59",
  "card": "",
- "topic_tag": "Đi làm",
- "reply": "hai chữ “em ơi” sau 17:25 nên bị cấm nha ae",
+ "topic_tag": "Sinh viên",
+ "reply": "nó hỏi xong nó cũng hông nghe trả lời",
  "sources": [],
  "video": {
-  "title": "POV: định về đúng 17:30",
+  "title": "POV: còn 1 phút nữa là tan học",
   "shots": [
-   {"place": "vanphong", "music": "tense", "cam": "close:tam", "cam_move": "push", "actors": [{"who": "tam", "at": "left", "mood": "suspicious", "pose": "down", "move": "tremble", "look": "dongho", "bag": true}], "props": [{"what": "dongho", "at": "right", "level": "air", "text": "17:29"}], "say": {"who": "tam", "text": "còn một phút nữa thôi", "think": true}},
-   {"cam": "prop:dongho", "cam_move": "still", "props": [{"what": "dongho", "at": "right", "level": "air", "text": "17:30", "move": "shake"}], "sfx": ["ting"], "hold": 0.7},
-   {"cam": "wide", "music": "sneaky", "actors": [{"who": "tam", "at": "center", "mood": "smug", "pose": "down", "move": "sneak", "look": "cam"}], "hold": 1.1},
-   {"cam": "eyes:tam", "cam_move": "punch", "music": "stop", "actors": [{"who": "tam", "mood": "shock", "look": "cam"}], "say": {"who": "sep", "text": "em ơi, khoan đã", "off": true}, "hold": 0.5},
-   {"cam": "two", "cam_move": "still", "actors": [{"who": "tam", "at": "left", "mood": "panic", "pose": "down", "move": "tremble", "look": "cam"}, {"who": "sep", "at": "right", "mood": "calm", "pose": "back", "move": "grow", "look": "tam"}], "say": {"who": "tam", "text": "thôi xong, mất thứ bảy rồi", "think": true, "how": "fast"}, "sfx": ["heart"], "hold": 0.25},
-   {"cam": "mid:sep", "cam_move": "pull", "music": "warm", "actors": [{"who": "tam", "mood": "panic"}, {"who": "sep", "mood": "happy", "pose": "hold", "holds": "du", "holds_state": "dong", "look": "tam"}], "say": {"who": "sep", "text": "mưa đó, cầm dù về nè em"}},
-   {"cam": "close:tam", "cam_move": "push", "actors": [{"who": "tam", "mood": "plead", "pose": "pray", "look": "sep"}, {"who": "sep", "mood": "happy"}], "fx": ["sparkle"], "hold": 0.9},
-   {"place": "duong", "cam": "mid:tam", "cam_move": "still", "actors": [{"who": "tam", "at": "center", "mood": "happy", "pose": "hold", "holds": "du", "holds_state": "mo", "bag": true, "look": "cam"}], "props": [], "fx": ["rain"], "say": {"who": "sep", "text": "bảy giờ sáng mai trả anh nha", "off": true}, "pause": 0.45, "hold": 0.2},
-   {"cam": "close:tam", "cam_move": "punch", "music": "stop", "actors": [{"who": "tam", "mood": "calm", "look": "cam"}], "fx": ["rain"], "hold": 1.3}
+   {"place": "lop", "cam": "close:tam", "music": "tense", "actors": [{"who": "sep", "at": "left", "mood": "calm"}, {"who": "tam", "at": "right", "mood": "panic", "move": "tremble"}], "say": {"who": "tam", "text": "đừng ai hỏi, làm ơn đừng ai hỏi", "think": true, "how": "fast", "act": "tense, begging under the breath, fast"}},
+   {"cam": "mid:sep", "actors": [{"who": "sep", "mood": "calm"}, {"who": "tam", "mood": "panic"}], "say": {"who": "sep", "text": "còn ai hỏi gì nữa không", "act": "calm teacher, slightly bored"}},
+   {"cam": "prop:dongho", "props": [{"what": "dongho", "at": "center", "level": "back", "text": "11:29"}], "actors": [], "hold": 0.8, "sfx": ["tick"]},
+   {"cam": "close:sep", "props": [], "actors": [{"who": "sep", "at": "left", "mood": "happy"}, {"who": "tam", "at": "right", "mood": "happy"}], "say": {"who": "sep", "text": "không ai hỏi thì mình nghỉ sớm nha", "act": "pleased, generous"}},
+   {"cam": "mid:tam", "music": "happy", "actors": [{"who": "sep", "mood": "happy"}, {"who": "tam", "mood": "happy", "pose": "up", "move": "hop"}], "say": {"who": "tam", "text": "dạ, em chào thầy", "how": "fast", "act": "overjoyed, fast"}},
+   {"cam": "close:ban", "cam_move": "whip", "music": "stop", "actors": [{"who": "ban", "at": "center", "mood": "happy", "pose": "up"}], "say": {"who": "ban", "text": "thầy ơi, cho em hỏi", "how": "loud", "act": "bright, loud, eager"}, "pause": 0.15},
+   {"cam": "eyes:tam", "cam_move": "still", "actors": [{"who": "ban", "at": "center", "mood": "happy"}, {"who": "tam", "at": "right", "mood": "calm", "look": "cam"}], "hold": 1.1, "sfx": ["crickets"]},
+   {"cam": "mid:sep", "actors": [{"who": "sep", "at": "left", "mood": "happy"}, {"who": "tam", "at": "right", "mood": "cry"}], "say": {"who": "sep", "text": "hỏi hay lắm, cả lớp mở vở ra", "act": "delighted, pompous"}},
+   {"cam": "two", "cam_move": "still", "music": "sneaky", "actors": [{"who": "ban", "at": "left", "mood": "smug", "look": "tam"}, {"who": "tam", "at": "right", "mood": "calm", "look": "cam"}], "say": {"who": "ban", "text": "tui hỏi giùm bạn đó", "act": "smug, sweet"}, "pause": 0.35, "hold": 1.1}
   ]
  }
 }

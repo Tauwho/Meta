@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import math
 import os
+import re
 import subprocess
 import tempfile
 from pathlib import Path
@@ -44,7 +45,11 @@ FX = {"focus": "speed lines around the picture", "dark": "night, one pool of lig
       "sparkle": "sparkles", "open": "only trongtu: the door opens", "close": "only trongtu: the door shuts at the end"}
 STAY = ("lie", "full", "peek")           # moves that last until the storyboard changes them
 GESTURES = ("up", "wave", "point", "reach", "shrug", "flex")  # poses that end with their shot
-MAX_LINE, MAX_NOTE, MAX_SHOT, MAX_QUIET = 60, 34, 3.8, 3.4
+MAX_LINE, MAX_NOTE, MAX_SHOT, MAX_QUIET, MAX_ACT = 60, 34, 3.8, 3.4, 60
+# The pace, in seconds. People who argue leave no air between two lines; the one long silence is the joke.
+BREATH, LATE = 0.05, 0.5                 # before a line: normal, and the longest a storyboard may ask for
+AFTER, AFTER_LAST_WORD, AIR = 0.2, 0.3, 0.45  # after a line when the next shot speaks, when it is silent, the longest allowed
+SILENT, LONG_SILENT = 0.85, 1.6          # a shot without words: normal, longest
 FPS = stage.FPS
 
 
@@ -115,15 +120,17 @@ def resolve(v: dict, account: str, takes: list[dict] | None = None) -> list[dict
         say = s.get("say")
         if say:
             jumps = any(a["move"] == "jump" for a in shot["actors"])
-            pause = float(s.get("pause", 0.08 if i == 0 else 0.5 if jumps else 0.15))
+            pause = min(LATE, float(s.get("pause", 0.08 if i == 0 else 0.3 if jumps else BREATH)))
             take = takes[k] if takes else voice.estimate(account, say)
             k += 1
-            hold = float(s.get("hold", 1.1 if last else 0.35))
-            dur = pause + take["dur"] + hold
+            hold = float(s.get("hold", 1.1 if last else AFTER if shots[i + 1].get("say") else AFTER_LAST_WORD))
+            hold = hold if last else min(AIR, hold)
+            dur = max(pause + take["dur"] + hold, pause + 0.3 + len(say["text"].split()) / 5.5)  # a fast line still has to be read
             shot["say"] = {"who": say["who"], "text": say["text"], "think": bool(say.get("think")), "off": bool(say.get("off")), "start": pause,
                            "end": pause + take["dur"], "words": [(a + pause, b + pause) for a, b in take["words"]], "env": take.get("env", [])}
         else:
-            shot["say"], dur = None, float(s.get("hold", 1.3 if last else 1.0))
+            hold = float(s.get("hold", 1.3 if last else SILENT))
+            shot["say"], dur = None, hold if last else min(LONG_SILENT, hold)
         if shot["note"]:
             dur = max(dur, 0.5 + len(shot["note"].split()) / 4.2)
         if last:
@@ -246,6 +253,9 @@ def _check_shot(s, i, shots, account, bad):
             bad(f".say.text must be 1-{MAX_LINE} characters")
         if say.get("how") and say["how"] not in voice.HOW:
             bad(f".say.how must be one of {', '.join(voice.HOW)}")
+        act = str(say.get("act") or "")
+        if act and not re.fullmatch(rf"[A-Za-z ,'-]{{2,{MAX_ACT}}}", act):
+            bad(f".say.act tells the actor how to say it, in at most {MAX_ACT} plain English letters: \"begging, out of breath\"")
 
 
 def _check_picture(s, i, shots, account, bad):
@@ -268,6 +278,8 @@ def _check_picture(s, i, shots, account, bad):
         bad(f".cam must start with one of {', '.join(stage.FRAMINGS)}")
     if kind in ("mid", "close", "eyes") and target not in speakers:
         bad(f".cam {s['cam']!r}: {target or 'nobody'} has no face in this shot")
+    if kind in ("mid", "close", "eyes") and any(a["who"] == target and a["move"] == "enter" for a in s["actors"]):
+        bad(f".cam {s['cam']!r}: {target} is still walking in, so the picture is empty; use `two` or `wide`, or let them stand there already")
     if kind == "prop" and target not in [p["what"] for p in s["props"]]:
         bad(f".cam {s['cam']!r}: no such thing in this shot")
     if s["dur"] > MAX_SHOT:
@@ -300,6 +312,9 @@ def _check_story(v, shots, bad):
         quiet = 0.0 if s["say"] else quiet + s["dur"]
         if quiet > MAX_QUIET and i < len(shots) - 1:
             bad(f".shots[{i}]: {quiet:.1f}s without a word; shorten the silent shots")
+    talk = sum(s["say"]["end"] - s["say"]["start"] for s in shots if s["say"])
+    if len(lines(v)) >= 5 and talk < 0.42 * sum(s["dur"] for s in shots):
+        bad(f": people talk for only {talk:.1f}s of {sum(s['dur'] for s in shots):.1f}s; take out pauses, holds or silent shots")
     if last["say"] and len(last["say"]["text"].split()) > 9:
         bad(".shots[-1]: the last line is at most 9 words; the punchline needs air")
     if last["dur"] - (last["say"]["end"] if last["say"] else 0) < 0.85:
@@ -320,9 +335,9 @@ def _picture(n):
     return stage.frame(_plan, n).tobytes()
 
 
-def render(v: dict, account: str, out: Path, takes: list[dict] | None = None) -> dict:
+def render(v: dict, account: str, out: Path, takes: list[dict] | None = None, ceiling: float = 0.0) -> dict:
     """Record the voices, draw, mix, and write `out` (MP4: H.264, AAC, moov at the front, as the Threads API asks).
-    Returns the plan and what was recorded, for quality.check."""
+    `ceiling` lowers the loudest peaks by so many dB. Returns the plan and what was recorded, for quality.check."""
     import multiprocessing as mp
     out.parent.mkdir(parents=True, exist_ok=True)
     takes = takes or voice.record(lines(v), account)
@@ -331,7 +346,7 @@ def render(v: dict, account: str, out: Path, takes: list[dict] | None = None) ->
     tmp = out.with_name(out.stem + ".part.mp4")
     with tempfile.TemporaryDirectory() as d:
         wav = Path(d) / "mix.wav"
-        report = sound.mix(p, takes, wav)
+        report = sound.mix(p, takes, wav, ceiling)
         cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{stage.W}x{stage.H}", "-r", str(FPS), "-i", "-",
                "-i", str(wav), "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p",
                "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-g", str(FPS * 2), "-flags", "+cgop",

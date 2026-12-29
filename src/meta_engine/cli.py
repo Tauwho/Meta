@@ -11,7 +11,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from . import agent, card, config, ideas, instagram, media, metrics, posts, quality, threads, trends, video
+from . import agent, card, config, facebook, ideas, instagram, media, metrics, posts, quality, threads, trends, video
 
 
 def cmd_agent(a):
@@ -240,6 +240,8 @@ def cmd_publish(a):
     for account in config.active_accounts():
         if not instagram.crosspost(all_posts, account, dry_run=a.dry_run):
             failed.append(f"{account} (Instagram)")
+        if not facebook.crosspost(all_posts, account, dry_run=a.dry_run):  # off until the owner picks the videos
+            failed.append(f"{account} (Facebook)")
     posts.save(all_posts)
     if failed:  # non-zero exit makes the cloud run fail, so GitHub emails the owner
         sys.exit(f"publish failed for: {', '.join(failed)}")
@@ -258,6 +260,9 @@ def cmd_delete(a):
         p["state"], p["deleted_at"] = "deleted", posts.iso(config.now())
         posts.save(all_posts)
         print(f"deleted {pid} {p.get('permalink', '')}")
+        copies = [n for n, k in (("Instagram", "ig_done"), ("Facebook", "fb_video_id")) if p.get(k)]
+        if copies:
+            print(f"  still up on {' and '.join(copies)}: delete it there by hand")
 
 
 CLEARABLE = ("video_url", "poll", "card", "topic_tag", "quote_post_id")
@@ -286,6 +291,7 @@ def cmd_push_secrets(a):
     env = dotenv_values(config.root() / ".env")
     names = [f"THREADS_{s}_{k}" for s in ("A", "B") for k in ("TOKEN", "USER_ID")]
     names += [f"IG_{s}_{k}" for s in ("A", "B") if instagram.account(s) for k in ("TOKEN", "USER_ID")]
+    names += [f"FB_{s}_{k}" for s in ("A", "B") if facebook.enabled(s) for k in ("PAGE_ID", "PAGE_TOKEN")]
     for n in names:
         if not env.get(n):
             sys.exit(f"{n} missing in .env")
@@ -404,10 +410,13 @@ def main(argv=None):
     p = argparse.ArgumentParser(prog="meta", description="Threads content engine")
     sub = p.add_subparsers(dest="cmd", required=True)
     for name, fn in (("auth", threads.auth), ("whoami", threads.whoami), ("refresh", threads.refresh),
-                     ("recent", threads.recent), ("ig-auth", instagram.auth), ("ig-refresh", instagram.refresh)):
+                     ("recent", threads.recent), ("ig-auth", instagram.auth), ("ig-refresh", instagram.refresh),
+                     ("fb-auth", facebook.auth)):
         s = sub.add_parser(name, help=f"account connection: {name}")
         s.add_argument("slot", type=str.upper, choices=["A", "B"])
         s.set_defaults(fn=lambda a, fn=fn: fn(a.slot))
+    sub.add_parser("fb-check", help="which Facebook Page each stored token belongs to (read only)").set_defaults(
+        fn=lambda a: facebook.check())
     ag = sub.add_parser("agent", help="job protocol for a Claude Code session acting as the model")
     ag.add_argument("action", choices=["next", "submit", "abandon"])
     ag.add_argument("job_id", nargs="?")

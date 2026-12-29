@@ -37,11 +37,17 @@ What was wrong with the first cartoons: `VIDEO_AUDIT.md`.
 
 | Part | What we use | Licence |
 |---|---|---|
-| Voices | VieNeu-TTS v3 Turbo with its preset voices, on our CPU | Apache-2.0, presets included, commercial use allowed: [model card](https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo), read 2026-12-28 |
-| Audio codec of that model | MOSS-Audio-Tokenizer-Nano (ONNX) | Apache-2.0: [model card](https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX) |
+| Voices | VoxCPM2, voices invented from our descriptions, on our CPU | Apache-2.0, code and weights, commercial use allowed: [model card](https://huggingface.co/openbmb/VoxCPM2), read 2026-12-29 |
 | Hearing the lines back | Whisper small through faster-whisper | MIT: [model card](https://huggingface.co/Systran/faster-whisper-small) |
 | Music and effects | computed by `sound.py` | ours |
 
 - **Loudness** -14 LUFS and at most -1.5 dBTP is common practice, the same as our TikTok engine. Neither Threads nor Instagram publishes a number.
 - **Safe zone:** neither publishes one for organic posts that we could find. We keep words inside 14 % from the top, 35 % from the bottom and 6 % from the sides, the strictest set of figures in circulation ([one](https://www.socialync.io/tools/safe-zones/instagram-reels), [two](https://www.lilachbullock.com/instagram-reels-safe-zone/)).
 - **Watch time and skip rate** exist only on Instagram ([reference](https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media/insights)); Threads has no watch-time metric.
+
+## Why VoxCPM2 and this pace (added 2026-12-29)
+
+- **Pace, measured:** our first 22 voiced cartoons spoke 3.5 syllables a second with 46 % of the gaps over 1 s; bursts of speech in four Vietnamese hits (5.5 to 11.9 million views, from YouTube's automatic captions, so approximate) ran at about 5.1. Normal reading speed is 5.2 ([Pellegrino 2011, table 1](https://www.gwern.net/doc/cs/algorithm/information/2011-pellegrino.pdf)). Over a whole video the hits do not talk more than we do: fast bursts, then room.
+- **Voices, measured on the same 30 lines:** VieNeu needed more than 1.2 times speeding up in 15 lines (up to 1.45), VoxCPM2 in 9 (up to 1.25); letter errors 2.8 % and 3.2 %; the character was recognisable from the sound in 27 and 30 of 30. VoxCPM2 moves its pitch less (7.9 against 10.4 semitones), so it may sound flatter.
+- **Accent, measured:** the South says d/gi like y, the North like z, and z hisses. Of 25 VieNeu presets the Northern ones hiss 33 ms or more per d/gi (one exception), the Southern ones under 26 (one exception: Đức Trí, 86). VoxCPM2 follows "Southern accent" only on some tries, so every voice in the cast was chosen from several and measures under 11.
+- **Not verified:** nobody has measured whether any of this changes watch time or shares.

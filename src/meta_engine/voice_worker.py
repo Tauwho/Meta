@@ -1,7 +1,8 @@
 """Speaks and listens, on this machine. Runs in .venv-voice; voice.py starts it and keeps it open for a whole run.
 
 One JSON job per input line, one JSON reply per job:
-  {"say": "ở lại ăn cơm nha", "voice": "Kim Thanh", "out": "x.wav", "temperature": 0.8} -> {"ok": true}
+  {"say": "ở lại ăn cơm nha", "voice": "x/goy.wav", "style": "sweet, insisting", "seed": 7, "out": "x.wav"} -> {"ok": true}
+      without "voice", "style" describes a new voice instead: that is how a character's reference clip is made
   {"hear": "x.wav"}                                          -> {"ok": true, "text": "...", "words": [[word, start, end]]}
 """
 
@@ -11,32 +12,41 @@ import sys
 from pathlib import Path
 
 MODELS = Path(os.environ["META_MODELS"])
-os.environ["HF_HOME"] = str(MODELS / "vieneu")
-os.environ["HF_HUB_OFFLINE"] = "1"  # the models are on disk; never fetch during a run
-os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
+os.environ.update(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1")  # the models are on disk; never fetch during a run
 
 replies, sys.stdout = sys.stdout, sys.stderr  # library prints must not mix with replies
+sys.path.insert(0, str(Path(__file__).parent))
 
-import numpy as np
 import soundfile as sf
-from faster_whisper import WhisperModel
-from vieneu import Vieneu
+import torch
 
-tts, asr = Vieneu(), None
+import voice_model
+
+tts = asr = None
+voices = {}
 
 
 def say(job):
-    if tts.resolve_voice_name(job["voice"]) is None:
-        raise ValueError(f"unknown voice {job['voice']!r}")
-    audio = tts.infer(job["say"], voice=job["voice"], temperature=job.get("temperature", 0.8))
-    sf.write(job["out"], np.asarray(audio), tts.sample_rate, subtype="PCM_16")
+    global tts
+    tts = tts or voice_model.load(MODELS / "voxcpm2")
+    ref = job.get("voice")
+    if ref and ref not in voices:
+        voices[ref] = tts.build_prompt_cache(reference_wav_path=ref)
+    torch.manual_seed(int(job["seed"]))
+    text = " ".join(job["say"].split())
+    audio, _, _ = tts.generate_with_prompt_cache(
+        target_text=f"({job['style']}){text}" if job.get("style") else text, prompt_cache=dict(voices[ref]) if ref else None,
+        inference_timesteps=job.get("steps", 6), cfg_value=2.0, max_len=int(12 + 3.2 * len(text.split())))
+    sf.write(job["out"], audio.squeeze(0).numpy(), tts.sample_rate, subtype="PCM_16")
     return {}
 
 
 def hear(job):
     global asr
-    asr = asr or WhisperModel(str(MODELS / "whisper-small"), device="cpu", compute_type="int8",
-                              cpu_threads=min(8, os.cpu_count() or 4), local_files_only=True)
+    if asr is None:
+        from faster_whisper import WhisperModel
+        asr = WhisperModel(str(MODELS / "whisper-small"), device="cpu", compute_type="int8",
+                           cpu_threads=min(8, os.cpu_count() or 4), local_files_only=True)
     segments, _ = asr.transcribe(job["hear"], language="vi", beam_size=5, temperature=0,
                                  condition_on_previous_text=False, word_timestamps=True)
     segments = list(segments)

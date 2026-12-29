@@ -37,7 +37,7 @@ Tết at work and the first week back:
 - ghế văn phòng nhớ chủ sau Tết 👁 (hopkin)
 - lịch để bàn thấy mình bị lật sang năm mới 👁 (hopkin)
 
-Things that talk (`hopkin`): one brags, the picture proves it wrong. The bragging thing must be one we can draw.
+Things that talk (`hopkin`): it is sure it is helping, every answer makes it worse. It must be a thing we can draw; bragging and being proved wrong the next morning has been used up.
 - pin khoe “còn 20% là dư sức”, rồi tắt
 - ghế khoe giữ dáng cho chủ, chủ ngồi như con tôm
 - sạc khoe ai cũng cần mình, bị bỏ quên ở quán

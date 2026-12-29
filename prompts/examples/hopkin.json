@@ -1,23 +1,25 @@
 {
  "format": "hopkin",
- "topic": "Cắm sạc mà quên bật ổ điện",
- "category": "charger",
- "why_now": "everyone has done it",
- "text": "cắm rồi đi ngủ rất tự tin",
+ "topic": "Bộ não lúc đang thi",
+ "category": "exam",
+ "why_now": "send it to whoever studied with you last night",
+ "text": "nhớ đúng trang, đúng góc, chỉ không nhớ chữ",
  "card": "",
- "topic_tag": "Hài hước",
- "reply": "sáng ra cầm máy 2% đi làm, tối về lại quên bật tiếp",
+ "topic_tag": "Sinh viên",
+ "reply": "về nhà mở ra coi lại, đúng trang ba mươi hai thiệt",
  "sources": [],
  "video": {
-  "title": "cục sạc hứa “sáng mai đầy pin”",
+  "title": "hỏi bộ não lúc đang thi",
   "shots": [
-   {"place": "hop", "music": "boast", "cam": "mid:sac", "cam_move": "push", "actors": [{"who": "sac", "at": "left", "mood": "smug", "pose": "hip", "look": "cam"}, {"who": "pin", "at": "right", "mood": "tired", "pose": "down", "look": "sac"}], "say": {"who": "sac", "text": "ngủ đi, sáng mai đầy pin"}},
-   {"cam": "two", "cam_move": "still", "actors": [{"who": "sac", "mood": "smug", "pose": "hip"}, {"who": "pin", "mood": "suspicious", "pose": "down", "look": "sac"}], "say": {"who": "pin", "text": "tui còn có hai phần trăm à"}},
-   {"cam": "close:sac", "cam_move": "punch", "actors": [{"who": "sac", "mood": "smug", "pose": "flex", "look": "cam"}, {"who": "pin"}], "fx": ["sparkle"], "say": {"who": "sac", "text": "sạc pin là nghề của tui"}, "hold": 0.4},
-   {"place": "nha", "cam": "mid:tam", "cam_move": "still", "music": "happy", "note": "6 giờ sáng", "actors": [{"who": "tam", "at": "center", "mood": "shock", "pose": "hold", "move": "jump", "holds": "dienthoai", "holds_text": "2%", "look": "cam"}], "say": {"who": "tam", "text": "ủa, sao còn có hai phần trăm"}},
-   {"cam": "prop:odien", "cam_move": "punch", "music": "stop", "note": "", "actors": [], "props": [{"what": "odien", "at": "center", "level": "floor", "state": "tat"}], "hold": 1.3},
-   {"place": "hop", "cam": "two", "cam_move": "still", "actors": [{"who": "sac", "at": "left", "mood": "panic", "pose": "hide", "look": "cam"}, {"who": "pin", "at": "right", "mood": "angry", "pose": "hip", "look": "sac"}], "props": [], "say": {"who": "pin", "text": "nghề của anh đó hả"}, "hold": 0.6},
-   {"place": "hop", "cam": "prop:odien", "cam_move": "still", "music": "night", "note": "tối hôm đó", "actors": [], "props": [{"what": "odien", "at": "center", "level": "table", "state": "tat", "face": "tired"}], "say": {"who": "odien", "text": "ổng lại quên bật tui rồi"}, "pause": 0.35, "hold": 1.0}
+   {"place": "lop", "cam": "close:tam", "music": "tense", "actors": [{"who": "tam", "at": "left", "mood": "panic"}, {"who": "nao", "at": "right", "mood": "calm"}], "say": {"who": "tam", "text": "câu này hôm qua mới học mà", "how": "fast", "act": "panicked, fast"}, "hold": 0.5},
+   {"cam": "close:nao", "actors": [{"who": "tam", "mood": "panic"}, {"who": "nao", "mood": "smug", "pose": "hip"}], "say": {"who": "nao", "text": "nhớ chứ, trang ba mươi hai", "act": "smug, quick"}},
+   {"cam": "mid:tam", "actors": [{"who": "tam", "mood": "happy", "look": "nao"}, {"who": "nao", "mood": "smug"}], "say": {"who": "tam", "text": "đúng rồi, trong đó ghi gì", "act": "hopeful, clear"}},
+   {"cam": "mid:nao", "actors": [{"who": "tam", "mood": "happy"}, {"who": "nao", "mood": "smug", "pose": "point"}], "say": {"who": "nao", "text": "ở góc trái, tô màu xanh", "act": "proud, dreamy"}},
+   {"cam": "two", "cam_move": "push", "actors": [{"who": "tam", "mood": "angry"}, {"who": "nao", "mood": "smug"}], "say": {"who": "tam", "text": "biết rồi, mà ghi cái gì", "how": "loud", "act": "exasperated, loud"}},
+   {"cam": "close:nao", "cam_move": "still", "music": "stop", "actors": [{"who": "tam", "mood": "angry"}, {"who": "nao", "mood": "calm", "pose": "talk"}], "say": {"who": "nao", "text": "kế bên có vẽ con cá", "how": "slow", "act": "slow, pleased with itself"}, "pause": 0.45},
+   {"cam": "eyes:tam", "cam_move": "still", "actors": [{"who": "tam", "mood": "calm", "look": "cam"}, {"who": "nao", "mood": "calm"}], "hold": 1.0, "sfx": ["tick"]},
+   {"cam": "mid:tam", "music": "chaos", "actors": [{"who": "tam", "mood": "panic", "move": "tremble"}, {"who": "nao", "mood": "calm"}], "say": {"who": "sep", "text": "còn năm phút nha các em", "off": true, "act": "loud and clear, announcing"}},
+   {"cam": "close:nao", "cam_move": "still", "music": "stop", "actors": [{"who": "tam", "mood": "cry"}, {"who": "nao", "mood": "happy", "pose": "hip", "look": "cam"}], "say": {"who": "nao", "text": "con cá đang cười nữa", "act": "cheerful, useless"}, "pause": 0.4, "hold": 1.1}
   ]
  }
 }
