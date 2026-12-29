@@ -26,12 +26,15 @@ A low score alone never takes a post down.
 
 ## The Facebook Pages
 
-@goycoon and @comtumb each have a Page. They follow this same workflow, with no second way in:
+Goycoon and Comtumb each have a Page. The owner chose short film reviews for them on 29 December 2026. They follow this same workflow, with no second way in:
 
-- **Same ideas and owner.** A Page belongs to the content owner of the Threads account it mirrors. There is no separate Facebook board.
-- **Same pipeline.** Only a post that was reviewed, passed `quality.py` and is live on Threads can go to a Page, at most one a day. A post that is rejected, or deleted before it is sent, never gets there.
-- **Same sample.** The score a cartoon gets counts for both; nobody scores it twice.
-- **Off until it is chosen.** `facebook.videos` in `config/meta.yaml` stays empty until the content owners have agreed to this workflow and the kind of video is chosen. A different kind, such as longer stories, first gets its own rows on the board and its own review here.
+1. **Pick.** The content owner of the matching Threads account says Yes or No to films, as with ideas.
+2. **Rights.** No film is used before its rights record is complete (`docs/POLICY.md`). A Yes does not replace it.
+3. **Script and review.** The AI drafts; a separate job checks the plot facts and that at least half the lines are our own comment.
+4. **Score.** Someone other than the person who picked the film scores the finished video with `docs/SCORECARD.md`. During the pilot this is every video, not a sample, and one without a score waits.
+5. **Post.** dngvmnh posts through the official API, at most one a day per Page.
+
+`facebook.videos` in `config/meta.yaml` stays empty until the content owners have agreed to this workflow, the pilot is approved and the film reviews are connected to the publisher.
 
 ## What the AI's scorecard does
 

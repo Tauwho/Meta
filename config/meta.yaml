@@ -193,7 +193,7 @@ instagram:
   hashtags: {A: [hoat hinh, goycoon], B: [hoat hinh, comtumb]}   # after the topic; 5 at most
 
 # One Reel a day on each account's Facebook Page, sent by the same hourly publisher (docs/FACEBOOK.md).
-# Off while `videos` is empty: the kind of videos is the owner's choice, still open on 2026-12-29.
+# Off while `videos` is empty. The owner chose film reviews (2026-12-29); they are a pilot in ../ReviewPhim, not connected yet.
 facebook:
   videos: ""               # "" = nothing goes out | threads = the newest cartoon already live on Threads
   window_vn: [12, 14]      # Vietnam time

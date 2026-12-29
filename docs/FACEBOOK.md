@@ -1,8 +1,8 @@
 # Facebook Pages: the connection
 
-Connected, and switched off. The hourly cloud publisher can send one Reel a day per account to its own Page, between 12:00 and 14:00 Vietnam time, and sends nothing while `facebook.videos` in `config/meta.yaml` is empty. What goes on Facebook is the owner's open choice. Whatever is chosen follows [WORKFLOW.md](WORKFLOW.md), like every other post.
+Connected, and switched off. The hourly cloud publisher can send one Reel a day per account to its own Page, between 12:00 and 14:00 Vietnam time, and sends nothing while `facebook.videos` in `config/meta.yaml` is empty. The owner chose film reviews for both Pages on 29 December 2026 (rules: [POLICY.md](POLICY.md)). They are made in `../ReviewPhim`, still a pilot, and nothing connects them to the publisher yet, so the setting stays empty. They follow [WORKFLOW.md](WORKFLOW.md), like every other post.
 
-**Switching it on**, once the owner has chosen the Threads cartoons: set `facebook.videos: threads`, run `meta push-secrets` (it copies the Page tokens to GitHub only then), and push. Another kind of video needs its own source in `facebook.due` first. Then look at the first Reel while logged out of Facebook, to see that the public can. Off again: empty the setting.
+**Switching it on:** the film reviews need their own source in `facebook.due` first. For the Threads cartoons instead: set `facebook.videos: threads`, run `meta push-secrets` (it copies the Page tokens to GitHub only then), and push. Then look at the first Reel while logged out of Facebook, to see that the public can. Off again: empty the setting.
 
 ## State on 29 December 2026
 
