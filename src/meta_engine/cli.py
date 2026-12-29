@@ -10,7 +10,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from . import agent, card, config, instagram, media, metrics, posts, quality, threads, trends, video
+from . import agent, card, config, facebook, instagram, media, metrics, posts, quality, threads, trends, video
 
 
 def cmd_agent(a):
@@ -376,10 +376,13 @@ def main(argv=None):
     p = argparse.ArgumentParser(prog="meta", description="Threads content engine")
     sub = p.add_subparsers(dest="cmd", required=True)
     for name, fn in (("auth", threads.auth), ("whoami", threads.whoami), ("refresh", threads.refresh),
-                     ("recent", threads.recent), ("ig-auth", instagram.auth), ("ig-refresh", instagram.refresh)):
+                     ("recent", threads.recent), ("ig-auth", instagram.auth), ("ig-refresh", instagram.refresh),
+                     ("fb-auth", facebook.auth)):
         s = sub.add_parser(name, help=f"account connection: {name}")
         s.add_argument("slot", type=str.upper, choices=["A", "B"])
         s.set_defaults(fn=lambda a, fn=fn: fn(a.slot))
+    sub.add_parser("fb-check", help="which Facebook Page each stored token belongs to (read only)").set_defaults(
+        fn=lambda a: facebook.check())
     ag = sub.add_parser("agent", help="job protocol for a Claude Code session acting as the model")
     ag.add_argument("action", choices=["next", "submit", "abandon"])
     ag.add_argument("job_id", nargs="?")
