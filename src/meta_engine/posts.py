@@ -10,12 +10,14 @@ import json
 import re
 from datetime import datetime, timedelta
 
-from . import config, quality, video
+from . import config, ideas, quality, video
 
 MAX_CHARS = 500  # Threads hard limit per post
 CARD_CHARS = 160  # beyond this the card text gets too small to read in the feed
 TAG_CHARS = 50  # Threads topic_tag: 1-50 chars, no "." or "&"
 POLL_BYTES = 25  # Threads poll option: 1-25 UTF-8 bytes (Vietnamese tone marks take 2-3 each), 2-4 options
+CARD = ("hook", "clarity", "pace", "narration", "share", "originality", "accuracy")  # rows of docs/SCORECARD.md
+CARD_MIN = 16  # of 21
 STATES = ["draft", "pending", "approved", "rejected", "published", "expired", "deleted"]
 
 
@@ -184,6 +186,7 @@ def add_drafts(account: str, data: dict) -> list[str]:
     others |= {_norm(t) for t in tiktok_topics() if t}
     allowed = formats(account)
     stamp = config.now()
+    open_ideas = {x["id"] for x in ideas.waiting(posts, account)}
     added = []
     for i, it in enumerate(items):
         topic = str(it.get("topic", "")).strip()
@@ -219,10 +222,14 @@ def add_drafts(account: str, data: dict) -> list[str]:
         if _norm(topic) in seen:
             continue  # already covered this topic recently; drop silently
         seen.add(_norm(topic))
+        idea = str(it.get("idea_id") or "")  # an id that is not waiting on the board counts as the writer's own idea
+        chosen = idea in open_ideas
+        open_ideas.discard(idea)
         pid = f"{stamp.strftime('%Y%m%dT%H%M%S')}-{account}{i}"
         posts.append({
             "id": pid, "account": account, "state": "draft", "created": iso(stamp),
             "topic": topic, "format": fmt, "kind": kind, "category": str(it.get("category", "")),
+            "idea_by": "person" if chosen else "ai", **({"idea_id": idea} if chosen else {}),
             "why_now": str(it.get("why_now", "")), **({"video": it["video"]} if it.get("video") else {}),
             "text": text, "card": card_text, "reply": reply, "sources": sources,
             "topic_tag": topic_tag, "poll": poll, "quote_post_id": quote_id,
@@ -230,6 +237,18 @@ def add_drafts(account: str, data: dict) -> list[str]:
         added.append(pid)
     save(posts)
     return added
+
+
+def scorecard(r: dict) -> dict:
+    """The reviewer's scorecard (docs/SCORECARD.md) and its rank in the batch. Recorded so people can compare it
+    with their own scores; it decides nothing, and a missing or broken card never fails a review."""
+    c = r.get("card_scores")
+    if not isinstance(c, dict) or any(c.get(k) not in (1, 2, 3) for k in CARD):
+        return {}
+    c = {k: c[k] for k in CARD}
+    ok = sum(c.values()) >= CARD_MIN and min(c.values()) > 1 and c["accuracy"] == 3 and 3 in (c["hook"], c["share"])
+    return {"card": c, "card_total": sum(c.values()), "card_ok": ok,
+            **({"rank": r["rank"]} if isinstance(r.get("rank"), int) else {})}
 
 
 def apply_reviews(data: dict) -> dict:
@@ -269,7 +288,7 @@ def apply_reviews(data: dict) -> dict:
                 p["video"] = r["video"]
         if verdict != "reject":  # a fix must still meet the format's rules, and "pass" cannot wave a breach through
             check_format(p["account"], p, f"reviews[{i}]")
-        p["review"] = {"verdict": verdict, "score": score, "reason": str(r.get("reason", ""))}
+        p["review"] = {"verdict": verdict, "score": score, "reason": str(r.get("reason", "")), **scorecard(r)}
         p["state"] = "rejected" if verdict == "reject" or score < min_score else ok_state
         counts[p["state"]] = counts.get(p["state"], 0) + 1
     save(posts)

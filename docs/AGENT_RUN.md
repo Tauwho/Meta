@@ -25,7 +25,7 @@ On Linux: work in the folder this repo is cloned in, CLI `.venv/bin/meta`, and r
 6. `meta status`.
 7. Commit and push: `git add data/posts.jsonl data/events.jsonl data/followers.jsonl`, `git commit -m "agent run <date>: <what happened>"`, `git pull --rebase --autostash`, `git push`. No AI co-author trailer. Push before you finish: the cloud publisher only sees what is pushed.
 8. `meta replies` lists replies from real people that nobody has answered. Print them in the final message for the owner to answer by hand; never answer them yourself.
-9. Final message: jobs done, posts queued per account, cloud publisher health (last runs ok/failed, posts published since yesterday), anything abandoned or failing, and every self-healing fix you made (what failed, what you did, whether it worked).
+9. Final message: jobs done, posts queued per account, how many of the new posts came from an idea a person chose (`idea_by`), cloud publisher health (last runs ok/failed, posts published since yesterday), anything abandoned or failing, and every self-healing fix you made (what failed, what you did, whether it worked).
 
 Do not run `meta publish` yourself except to fix a stuck post under Self-healing; the cloud publisher owns publishing.
 

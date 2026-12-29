@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import sys
 from datetime import date, timedelta
@@ -10,7 +11,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from . import agent, card, config, facebook, films, instagram, media, metrics, posts, quality, threads, trends, video
+from . import agent, card, config, facebook, films, ideas, instagram, media, metrics, posts, quality, threads, trends, video
 
 
 def cmd_agent(a):
@@ -64,6 +65,33 @@ def cmd_reject(a):
         posts.find(all_posts, i)["state"] = "rejected"
     posts.save(all_posts)
     print(f"{len(a.ids)} post(s) -> rejected")
+
+
+def cmd_ideas(a):
+    """With a file: take over the board's approved ideas. Always: list them, and the post that used each."""
+    if a.csv:
+        try:
+            n, problems = ideas.import_csv(a.csv)
+        except (OSError, ValueError) as e:
+            sys.exit(str(e))
+        print(f"{n} approved idea(s) imported")
+        for p in problems:
+            print(f"  skipped {p}", file=sys.stderr)
+    done = ideas.used(posts.load())
+    for x in ideas.load():
+        print(f"{x['id']} [{x['account']} {x['format']}] {x['idea']} -> {done.get(x['id'], 'waiting')}")
+
+
+def cmd_scores(a):
+    """The AI reviewer's scorecards as CSV, next to its old 1-10 score, to compare with what people gave."""
+    since = config.now() - timedelta(days=a.days)
+    out = csv.writer(sys.stdout, lineterminator="\n")
+    out.writerow(["post", "format", "idea by", *posts.CARD, "total", "card says", "rank", "old score", "topic"])
+    for p in posts.load():
+        r = p.get("review") or {}
+        if r.get("card") and posts._ts(p, "created") > since:
+            out.writerow([p["id"], p.get("format", ""), p.get("idea_by", ""), *r["card"].values(), r["card_total"],
+                          "Pass" if r["card_ok"] else "Fix", r.get("rank", ""), r["score"], p["topic"]])
 
 
 def _location(account):
@@ -230,6 +258,8 @@ def cmd_delete(a):
         p["state"], p["deleted_at"] = "deleted", posts.iso(config.now())
         posts.save(all_posts)
         print(f"deleted {pid} {p.get('permalink', '')}")
+        if p.get("ig_done"):
+            print("  still up on Instagram: delete it there by hand")
 
 
 CLEARABLE = ("video_url", "poll", "card", "topic_tag", "quote_post_id")
@@ -407,6 +437,12 @@ def main(argv=None):
     rj = sub.add_parser("reject", help="reject posts by id")
     rj.add_argument("ids", nargs="+")
     rj.set_defaults(fn=cmd_reject)
+    im = sub.add_parser("ideas", help="list the ideas people approved; with a CSV export of the board, take them over first")
+    im.add_argument("csv", nargs="?", type=Path)
+    im.set_defaults(fn=cmd_ideas)
+    sc = sub.add_parser("scores", help="the AI reviewer's scorecards as CSV")
+    sc.add_argument("--days", type=int, default=7)
+    sc.set_defaults(fn=cmd_scores)
     pb = sub.add_parser("publish", help="publish at most one due post per active account")
     pb.add_argument("--dry-run", action="store_true")
     pb.add_argument("--now", action="store_true", help="skip the min-gap check (window still applies)")
