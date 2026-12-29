@@ -116,6 +116,9 @@ def test_mouths_belong_to_whoever_speaks():
     p = story.plan(board(), "A")
     mum = next(s for s in p["shots"] if s["quote"] == "me")
     assert story_make._speaker(p, (mum["start"] + mum["end"]) / 2 - 0.3) == "me"
+    b = story.plan(board("B"), "B")
+    boss = next(s for s in b["shots"] if s["say"].startswith("Sếp nói: cho anh"))
+    assert story_make._speaker(b, boss["start"] + 0.2) == "tam" and story_make._speaker(b, boss["end"] - 0.6) == "sep"
     assert story_make._speaker(p, 0.5) == "goy" and story_make._speaker(p, p["seconds"] - 0.2) == ""
 
 

@@ -101,6 +101,10 @@ def timeline(v: dict, takes: list[dict] | None = None) -> dict:
             quotes = [(at, who) for _, at, who in said[k]["parts"]]
             for n, w in enumerate(ws):
                 w["quote"] = next((who for at, who in reversed(quotes) if at <= n), "")
+            for at, end in zip([a for a, _ in quotes], [a for a, _ in quotes[1:]] + [len(ws)]):
+                says = next((n for n in range(at, end) if ws[n]["word"][-1] == ":"), None)
+                for w in ws[at:says + 1] if says is not None else ():
+                    w["quote"] = ""                    # "Sếp nói:" belongs to the narrator, what follows to the boss
             for shot, at, _ in said[k]["parts"]:
                 starts[shot] = max(0.0, ws[at]["start"] - 0.08) if shot else 0.0
             lines.append({"text": t["text"], "start": clock, "end": clock + t["dur"], "words": ws, "cuts": [at for at, _ in quotes]})

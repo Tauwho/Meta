@@ -329,9 +329,10 @@ def captions(p: dict) -> list[list[dict]]:
             cur.append(w)
             text, last = " ".join(x["word"] for x in cur), k + 1 == len(l["words"])
             turn = not last and l["words"][k + 1]["quote"] != w["quote"]
-            if last or turn or w["word"][-1] in ":?!" or w["word"][-1] in ".,…" and len(cur) > 1 or len(cur) >= 5 or len(text) > 17:
-                before = out[-1] if out and out[-1][0]["start"] >= l["start"] and out[-1][0]["quote"] == cur[0]["quote"] else None
-                if len(cur) == 1 and before and len(" ".join(x["word"] for x in before)) < 16:
+            before = out[-1] if out and out[-1][0]["start"] >= l["start"] and out[-1][0]["quote"] == cur[0]["quote"] else None
+            joins = len(cur) == 1 and before and before[-1]["word"][-1] not in ".,:?!…" and len(" ".join(x["word"] for x in [*before, *cur])) < 22
+            if last or turn or w["word"][-1] in ":?!" or w["word"][-1] in ".,…" and (len(cur) > 1 or joins) or len(cur) >= 5 or len(text) + 1 + len(l["words"][k + 1]["word"]) > 19:
+                if joins:
                     before += cur
                 elif len(cur) == 1 and before and len(before) > 2:
                     out.append([before.pop(), *cur])
@@ -414,6 +415,9 @@ def stills(v: dict, account: str, out: Path) -> Path:
 def make(v: dict, account: str, out: Path, until: float | None = None) -> tuple[list[str], dict]:
     """Record, film, mix and check. `until`: stop filming at this time (NoTime); the next call goes on from there."""
     d = home(v, account)
+    for old in d.parent.iterdir():  # pictures of a story that was refused or rewritten: up to 2 GB each
+        if old != d and time.time() - old.stat().st_mtime > 5 * 86400:
+            shutil.rmtree(old, ignore_errors=True)
     takes = record(v, account, d)
     unclear = [f"garbled voice: {t['heard']!r} instead of {t['text']!r}" for t in takes if t["cer"] > quality.NARRATOR_CER]
     if unclear:  # before two hours of pictures are made for it
