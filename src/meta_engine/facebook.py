@@ -1,32 +1,28 @@
-"""Each account's own Facebook Page, through the official Graph API: the connection, and one Reel a day.
+"""Each account's own Facebook Page, through the official Graph API: the connection, and sending a Reel.
 
-`crosspost` runs in the hourly cloud publisher and does nothing while `facebook.videos` in config/meta.yaml is empty:
-what goes on Facebook is the owner's choice.
+What may be sent is decided in `films.py`, by the daily Facebook run on the laptop. The cloud publisher posts nothing here.
 
 `meta fb-auth A` takes a token from the owner's Meta app (a system user's, or a person's), finds account A's Page among
 the Pages it covers, and stores that Page's own token as FB_A_PAGE_ID and FB_A_PAGE_TOKEN in .env. `meta fb-check` asks
 Facebook which Page each stored token belongs to. Both only read, and neither prints a token.
-
-Never twice: the video id is recorded before publishing. If an answer is lost, the next run asks Facebook what became of
-that video instead of starting a new one.
 """
 
 from __future__ import annotations
 
+import json
 import sys
-import time
 import unicodedata
+import urllib.error
 import urllib.parse
-from datetime import timedelta
+import urllib.request
 from getpass import getpass
 
 from dotenv import set_key
 
-from . import config, instagram, posts, quality, threads
+from . import config, threads
 
 GRAPH = "https://graph.facebook.com/v27.0"
 UPLOAD = "https://rupload.facebook.com/video-upload/v27.0"
-WAIT_SECONDS, POLL = 300, 10
 NEEDS = ("pages_show_list", "pages_read_engagement", "pages_manage_posts")
 
 
@@ -112,96 +108,47 @@ def check():
 
 # ---------- posting ----------
 
-def _set() -> dict:
-    return config.settings().get("facebook") or {}
-
-
-def enabled(slot) -> bool:
-    return bool(_set().get("videos") and page(slot))
-
-
-def upload(slot, video_url) -> str:
-    """Open an upload and let Facebook fetch the hosted file. Nothing is visible to anyone yet. Returns the video id."""
+def upload(slot, path) -> str:
+    """Send a video file from this machine. Nothing is visible to anyone yet. Returns the video id."""
     pid, tok = page(slot)
     vid = str(threads._call(f"{GRAPH}/{pid}/video_reels", {"upload_phase": "start", "access_token": tok}, api="Facebook")["video_id"])
-    threads._call(f"{UPLOAD}/{vid}", api="Facebook", headers={"Authorization": f"OAuth {tok}", "file_url": video_url})
+    _send_file(f"{UPLOAD}/{vid}", tok, path)
     return vid
 
 
+def _send_file(url, tok, path):
+    size = path.stat().st_size
+    head = {"Authorization": f"OAuth {tok}", "offset": "0", "file_size": str(size), "Content-Length": str(size),
+            "Content-Type": "application/octet-stream"}
+    with path.open("rb") as f:
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, data=f, headers=head, method="POST"), timeout=900) as r:
+                ok = json.load(r).get("success")
+        except urllib.error.HTTPError as e:
+            sys.exit(f"Facebook refused the file (HTTP {e.code})")
+        except (OSError, ValueError) as e:
+            sys.exit(f"Facebook API network error: {getattr(e, 'reason', e)}")
+    if not ok:
+        sys.exit("Facebook refused the file")
+
+
 def status(slot, vid) -> str:
-    """"live", "dead" (start again), "sent" (publishing) or "waiting"."""
+    """"live", "scheduled", "dead" (start again) or "waiting"."""
     s = _get(vid, fields="status", access_token=page(slot)[1]).get("status", {})
     out = s.get("publishing_phase", {})
-    if out.get("publish_status") == "published" or out.get("status") in ("complete", "completed"):
-        return "live"
+    if out.get("publish_status") in ("published", "scheduled"):
+        return "live" if out["publish_status"] == "published" else "scheduled"
     if s.get("video_status") in ("error", "expired", "upload_failed") or any(
             s.get(k, {}).get("status") == "error" for k in ("uploading_phase", "processing_phase", "publishing_phase")):
         return "dead"
-    return "sent" if out.get("status") == "in_progress" else "waiting"
+    return "waiting"
 
 
-def _finish(slot, vid, text, ai_label):
+def schedule(slot, vid, text, at) -> None:
+    """Facebook makes the Reel public by itself at `at` (10 minutes to 29 days away)."""
     pid, tok = page(slot)
-    data = {"upload_phase": "finish", "video_id": vid, "video_state": "PUBLISHED", "description": text, "access_token": tok}
-    if ai_label:
+    data = {"upload_phase": "finish", "video_id": vid, "video_state": "SCHEDULED", "description": text,
+            "scheduled_publish_time": int(at.timestamp()), "access_token": tok}
+    if config.settings()["publish"].get("ai_label", False):
         data["is_ai_generated"] = "true"
     threads._call(f"{GRAPH}/{pid}/video_reels", data, api="Facebook")
-
-
-def due(all_posts: list[dict], slot: str) -> dict | None:
-    """The newest checked video already live on Threads, once a day inside the window. A half-sent one comes first."""
-    cfg, at = _set(), config.now()
-    if cfg.get("videos") != "threads":
-        return None
-    mine = [p for p in all_posts if p["account"] == slot]
-    ready = [p for p in mine if p["state"] == "published" and p.get("video_url") and quality.passed(p)
-             and not p.get("fb_done") and p.get("fb_errors", 0) < 3
-             and posts._ts(p, "published_at") > at - timedelta(hours=cfg.get("max_age_hours", 24))]
-    half = [p for p in ready if p.get("fb_video_id")]
-    if half:
-        return half[0]
-    local = at.astimezone(config.VN)
-    start, end = cfg["window_vn"]
-    today = any(p.get("fb_at") and posts._ts(p, "fb_at").astimezone(config.VN).date() == local.date() for p in mine)
-    return max(ready, key=lambda p: p["published_at"]) if ready and not today and start <= local.hour < end else None
-
-
-def crosspost(all_posts: list[dict], slot: str, dry_run=False) -> bool:
-    """Send today's video to the account's Page. True unless the owner has to act. Never touches Threads or Instagram."""
-    p = due(all_posts, slot) if enabled(slot) else None
-    if not p:
-        return True
-    if dry_run:
-        print(f"{slot}: would send {p['id']} to Facebook")
-        return True
-
-    def keep(**fields):
-        p.update(fields)
-        posts.record(p["id"], **fields)
-    try:
-        if not p.get("fb_video_id"):
-            keep(fb_video_id=upload(slot, p["video_url"]))
-        state = status(slot, p["fb_video_id"])
-        if state == "waiting":
-            _finish(slot, p["fb_video_id"], instagram.caption(p), config.settings()["publish"].get("ai_label", False))
-        for _ in range(WAIT_SECONDS // POLL):
-            state = status(slot, p["fb_video_id"])
-            if state in ("live", "dead"):
-                break
-            time.sleep(POLL)
-        if state == "dead":
-            sys.exit("Facebook video failed")
-        if state != "live":
-            sys.exit("Facebook video timed out")  # a hiccup: the next run asks again
-        keep(fb_done=True, fb_at=posts.iso(config.now()))
-    except SystemExit as e:
-        print(f"{slot}: Facebook failed for {p['id']}: {e}", file=sys.stderr)
-        fields = {"fb_error": str(e)}
-        if not threads.is_transient(e):
-            fields["fb_errors"] = p.get("fb_errors", 0) + 1
-        if str(e) == "Facebook video failed":
-            fields["fb_video_id"] = ""
-        keep(**fields)
-        return not threads.is_account_level(e) and fields.get("fb_errors", 0) < 3
-    print(f"{slot}: Facebook has {p['id']}")
-    return True

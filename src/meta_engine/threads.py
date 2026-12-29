@@ -46,13 +46,12 @@ def is_account_level(err) -> bool:
     return any(t in str(err).lower() for t in ACCOUNT_LEVEL)
 
 
-def _call(url, data=None, api="Threads", headers=None):
-    """GET, or POST when there is data; `headers` alone also means POST (Facebook takes a hosted video that way)."""
-    body = urllib.parse.urlencode(data).encode() if data else b"" if headers else None
+def _call(url, data=None, api="Threads"):
+    body = urllib.parse.urlencode(data).encode() if data else None
     # reads (no body) retry network/5xx errors; writes never retry here, a lost response may have posted
-    for attempt in range(3 if body is None else 1):
+    for attempt in range(1 if body else 3):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, data=body, headers=headers or {}), timeout=30) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, data=body), timeout=30) as r:
                 return json.load(r)
         except urllib.error.HTTPError as e:
             # Meta error bodies never echo the secret back; show message only
@@ -65,7 +64,7 @@ def _call(url, data=None, api="Threads", headers=None):
                 sys.exit(err)
         except (urllib.error.URLError, TimeoutError, OSError) as e:
             err = f"{api} API network error: {getattr(e, 'reason', e)}"
-        if attempt < (2 if body is None else 0):
+        if attempt < (0 if body else 2):
             time.sleep(5 * (attempt + 1))
     sys.exit(err)
 

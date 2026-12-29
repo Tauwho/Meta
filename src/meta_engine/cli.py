@@ -10,7 +10,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from . import agent, card, config, facebook, instagram, media, metrics, posts, quality, threads, trends, video
+from . import agent, card, config, facebook, films, instagram, media, metrics, posts, quality, threads, trends, video
 
 
 def cmd_agent(a):
@@ -212,8 +212,6 @@ def cmd_publish(a):
     for account in config.active_accounts():
         if not instagram.crosspost(all_posts, account, dry_run=a.dry_run):
             failed.append(f"{account} (Instagram)")
-        if not facebook.crosspost(all_posts, account, dry_run=a.dry_run):  # off until the owner picks the videos
-            failed.append(f"{account} (Facebook)")
     posts.save(all_posts)
     if failed:  # non-zero exit makes the cloud run fail, so GitHub emails the owner
         sys.exit(f"publish failed for: {', '.join(failed)}")
@@ -253,6 +251,19 @@ def cmd_clear(a):
     print(f"{a.id}: cleared {', '.join(a.fields)}")
 
 
+def cmd_film(a):
+    if a.action == "list":
+        return films.listing()
+    if not a.key:
+        sys.exit("which film?")
+    if a.action == "post":
+        return films.post(a.key)
+    bad = films.problems(a.key)
+    print(f"{a.key}: " + ("ready to go out" if not bad else "not ready\n- " + "\n- ".join(bad)))
+    if bad:
+        sys.exit(1)
+
+
 def cmd_push_secrets(a):
     """Copy the Threads tokens from .env into this repo's GitHub Actions secrets (via stdin, never argv)."""
     from dotenv import dotenv_values
@@ -260,7 +271,6 @@ def cmd_push_secrets(a):
     env = dotenv_values(config.root() / ".env")
     names = [f"THREADS_{s}_{k}" for s in ("A", "B") for k in ("TOKEN", "USER_ID")]
     names += [f"IG_{s}_{k}" for s in ("A", "B") if instagram.account(s) for k in ("TOKEN", "USER_ID")]
-    names += [f"FB_{s}_{k}" for s in ("A", "B") if facebook.enabled(s) for k in ("PAGE_ID", "PAGE_TOKEN")]
     for n in names:
         if not env.get(n):
             sys.exit(f"{n} missing in .env")
@@ -420,6 +430,10 @@ def main(argv=None):
     pv.add_argument("--out", default="preview")
     pv.add_argument("--stills", action="store_true", help="only a sheet of stills per video: seconds, not minutes")
     pv.set_defaults(fn=cmd_preview)
+    fl = sub.add_parser("film", help="Facebook film reviews: list them, check one, or send it to its Page")
+    fl.add_argument("action", choices=["list", "check", "post"])
+    fl.add_argument("key", nargs="?")
+    fl.set_defaults(fn=cmd_film)
     sub.add_parser("push-secrets", help="copy Threads tokens from .env to GitHub Actions secrets").set_defaults(fn=cmd_push_secrets)
     sub.add_parser("keepalive", help="refresh tokens older than 6 days, then push-secrets").set_defaults(fn=cmd_keepalive)
     sub.add_parser("cards", help="render and host cards and videos for every queued post (before the cloud publisher)").set_defaults(fn=cmd_cards)

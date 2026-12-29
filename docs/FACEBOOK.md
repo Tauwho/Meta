@@ -1,8 +1,8 @@
 # Facebook Pages: the connection
 
-Connected, and switched off. The hourly cloud publisher can send one Reel a day per account to its own Page, between 12:00 and 14:00 Vietnam time, and sends nothing while `facebook.videos` in `config/meta.yaml` is empty. The owner chose film reviews for both Pages on 29 December 2026 (rules: [POLICY.md](POLICY.md)). They are made in `../ReviewPhim`, still a pilot, and nothing connects them to the publisher yet, so the setting stays empty.
+Connected, and switched off. The owner chose film reviews for both Pages on 29 December 2026 (rules: [POLICY.md](POLICY.md)). A daily run on the laptop makes them and posts them, one a day per Page, public at 12:00 Vietnam time: [FACEBOOK_RUN.md](FACEBOOK_RUN.md). The cloud publisher that serves Threads and Instagram never posts here, and the Page tokens stay on the laptop.
 
-**Switching it on:** the film reviews need their own source in `facebook.due` first. For the Threads cartoons instead: set `facebook.videos: threads`, run `meta push-secrets` (it copies the Page tokens to GitHub only then), and push. Then look at the first Reel while logged out of Facebook, to see that the public can. Off again: empty the setting.
+**Switching it on:** the owner watches the pilot films and sets `"approved_for": "posting"` in the rights record of each film they accept; `facebook.enabled: true` in `config/meta.yaml`; `status: on` in `FACEBOOK_RUN.md`; push. Then look at the first Reel while logged out of Facebook, to see that the public can.
 
 ## State on 29 December 2026
 
@@ -36,7 +36,8 @@ Connected, and switched off. The hourly cloud publisher can send one Reel a day 
 - `meta fb-auth A|B` finds the account's Page by its name or username, so the Page must keep the handle in one of them. It saves nothing when the Page is the other account's, the match is unclear, or a permission is missing. It stores that Page's own token in `.env` as `FB_<slot>_PAGE_ID` and `FB_<slot>_PAGE_TOKEN`.
 - Facebook refuses a second new Page made within a short time ("You have created too many Pages recently"); it worked about 20 minutes later.
 - `meta fb-check` only reads. Neither command prints a token.
-- `meta push-secrets` copies these tokens to GitHub only while `facebook.videos` is set.
+- `meta push-secrets` never copies these tokens to GitHub: only the laptop posts to Facebook.
+- `meta film list|check|post` shows, checks and sends film reviews (`films.py`). What was sent is in `data/facebook.jsonl`.
 - To cut access: "System users", `pages-publisher`, "Revoke tokens".
 
 ## Before the first post
