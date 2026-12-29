@@ -192,12 +192,12 @@ instagram:
   max_age_hours: 12        # an older Threads video is skipped, so setting this up never dumps a backlog
   hashtags: {A: [hoat hinh, goycoon], B: [hoat hinh, comtumb]}   # after the topic; 5 at most
 
-# One Reel a day on each account's Facebook Page, sent by the same hourly publisher (docs/FACEBOOK.md).
-# Off while `videos` is empty. The owner chose film reviews (2026-12-29); they are a pilot in ../ReviewPhim, not connected yet.
+# Film reviews on the two Facebook Pages, made and posted by the daily Facebook run on the laptop
+# (docs/FACEBOOK_RUN.md). One a day per Page. `enabled: false` = nothing is sent, whatever else is ready.
 facebook:
-  videos: ""               # "" = nothing goes out | threads = the newest cartoon already live on Threads
-  window_vn: [12, 14]      # Vietnam time
-  max_age_hours: 24
+  enabled: false           # the owner switches it on after watching the pilot films
+  post_at: "12:00"         # Vietnam time; Facebook publishes it by itself
+  films: ../ReviewPhim
 
 review:
   min_score: 7             # 1-10; below this the post is rejected

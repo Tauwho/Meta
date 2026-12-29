@@ -12,7 +12,7 @@ People choose the ideas and score a small weekly sample. The AI drafts and check
 
 ## Stop a post
 
-`meta reject <id>`, then commit and push: the publisher only sees what is pushed. If it is already public, `meta delete <id>` removes it for good, and the Instagram and Facebook copies have to be deleted by hand on the account and on the Page (the command names them). Do it for any of these:
+`meta reject <id>`, then commit and push: the publisher only sees what is pushed. If it is already public, `meta delete <id>` removes it for good, and the Instagram copy has to be deleted in the app. Do it for any of these:
 
 1. A wrong, invented or unsourced claim
 2. Advice that could cost someone money, health or safety
@@ -26,15 +26,13 @@ A low score alone never takes a post down.
 
 ## The Facebook Pages
 
-Goycoon and Comtumb each have a Page. The owner chose short film reviews for them on 29 December 2026. They follow this same workflow, with no second way in:
+Goycoon and Comtumb each have a Page with short film reviews (owner, 29 December 2026). A [daily run](FACEBOOK_RUN.md) on the laptop makes and posts them, and people decide in the same places as for Threads:
 
 1. **Pick.** The content owner of the matching Threads account says Yes or No to films, as with ideas.
-2. **Rights.** No film is used before its rights record is complete (`docs/POLICY.md`). A Yes does not replace it.
-3. **Script and review.** The AI drafts; a separate job checks the plot facts and that at least half the lines are our own comment.
-4. **Score.** Someone other than the person who picked the film scores the finished video with `docs/SCORECARD.md`. During the pilot this is every video, not a sample, and one without a score waits.
-5. **Post.** dngvmnh posts through the official API, at most one a day per Page.
-
-`facebook.videos` in `config/meta.yaml` stays empty until the content owners have agreed to this workflow, the pilot is approved and the film reviews are connected to the publisher.
+2. **Rights.** The run fills in a rights record (`docs/POLICY.md`). dngvmnh approves it; a Yes to the film does not replace that.
+3. **Make and post.** The run writes, reviews in a separate job, records, edits, checks and posts: at most one a day per Page.
+4. **Sample.** Film reviews are part of the weekly sample and use the same scorecard. The pilot films are all watched before the run is switched on.
+5. **Stop.** The same seven reasons as above. `meta film list` shows what is scheduled; until 12:00 it can be removed in Meta Business Suite.
 
 ## What the AI's scorecard does
 
