@@ -1,6 +1,6 @@
 # Meta engine
 
-Short cartoons (5-18 seconds) for two Vietnamese Threads accounts, drawn and voiced by our own code: @goycoon (home, food, family, sleep, a cat) and @comtumb (work, class, talking gadgets). A scheduled Claude Code task (on a Claude subscription, no API key) writes storyboards, reviews them, renders them and publishes through the official Threads API.
+Narrated 3D stories (28-60 seconds, [docs/STORIES.md](docs/STORIES.md)) for two Vietnamese Threads accounts, drawn, filmed and mixed by our own code on one laptop: @goycoon (home, food, family, sleep, a cat) and @comtumb (work, class, talking gadgets). A scheduled Claude Code task (on a Claude subscription, no API key) writes storyboards, reviews them, renders them and publishes through the official Threads API.
 
 ```
 themes (VN news RSS) + season + past numbers + topics already used here, on the other account and on TikTok
@@ -16,7 +16,7 @@ themes (VN news RSS) + season + past numbers + topics already used here, on the 
 
 ## Setup
 
-On Linux one script installs everything, the voices included (about 11 GB, no sudo; needs 11 GB of memory once and 7 GB in a run): `bash scripts/setup-linux.sh`. By hand:
+On Linux one script installs everything, the voices included (about 12 GB, no sudo; the narrator is recorded by the TikTok engine in `../TikTok`; needs 11 GB of memory once and 7 GB in a run): `bash scripts/setup-linux.sh`. By hand:
 
 ```powershell
 python -m venv .venv; .venv\Scripts\python -m pip install -e ".[dev]"
@@ -53,7 +53,8 @@ git clone https://github.com/Tauwho/meta-media.git media   # public image hostin
 | `config/meta.yaml` | accounts + personas, cadence, approval switch, review threshold, trend feeds |
 | `prompts/` | `system.md` (voice + hard rules), `write.md`, `review.md` |
 | `prompts/examples/`, `samples/` | one teaching example per format; two finished samples per format |
-| `src/meta_engine/video.py` | the storyboard: its rules, its timing (from the real length of each spoken line), the render |
+| `src/meta_engine/story.py`, `story_make.py`, `story_scene.py`, `story_voice.py` | the narrated stories: rules and timing, maker, Blender scenes, narrator |
+| `src/meta_engine/video.py` | the older 2D cartoons, switched off: the storyboard: its rules, its timing (from the real length of each spoken line), the render |
 | `src/meta_engine/stage.py`, `draw.py`, `props.py` | camera, acting, words on screen; characters and rooms; drawn things |
 | `src/meta_engine/voice.py`, `voice_worker.py` | the cast (`VOICES`), recording and checking each line; the worker runs in `.venv-voice` |
 | `src/meta_engine/sound.py` | music moods, effects, mix and master, all computed |

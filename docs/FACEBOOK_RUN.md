@@ -2,7 +2,7 @@ status: off
 
 # Facebook daily run (scheduled task on the always-on laptop)
 
-Every day around 11:00 the laptop's scheduled task pulls `main` and follows this file. It **makes** one short film review for each Page, Goycoon (A) and Comtumb (B), and **posts** it. While line 1 says `status: off` it stops there. To start: the owner has watched the pilot films and approved them, `facebook.enabled` in `config/meta.yaml` is `true`, and line 1 here says `status: on`.
+Every day around 12:30, after the other engines, the laptop's scheduled task pulls `main` and follows this file. It **makes** one short film review for each Page, Goycoon (A) and Comtumb (B), and **posts** it. While line 1 says `status: off` it stops there. To start: the owner has watched the pilot films and approved them, `facebook.enabled` in `config/meta.yaml` is `true`, and line 1 here says `status: on`.
 
 The films project is `../ReviewPhim`; how to use its tools: `../ReviewPhim/docs/MAKE.md`. The rules for film reviews are in [POLICY.md](POLICY.md). Read both first.
 

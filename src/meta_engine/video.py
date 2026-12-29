@@ -23,7 +23,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from . import props, sound, stage, voice
+from . import props, sound, stage, story, voice
 
 PLACES = {
     "nha": "living room", "bep": "kitchen", "phongngu": "bedroom at night", "duong": "street in daylight", "xe": "inside a coach",
@@ -62,6 +62,8 @@ def legacy(v: dict) -> bool:
 
 def words(v: dict) -> str:
     """Every word on screen or spoken, for the fact, topic and length checks."""
+    if story.is_story(v):
+        return story.words(v)
     out = [v.get("title", "")]
     for s in v.get("shots") or v.get("scenes") or []:
         say = s.get("say") or {}
@@ -76,6 +78,8 @@ def lines(v: dict) -> list[dict]:
 
 def seconds(v: dict) -> float:
     """Expected length; the real one follows the recorded voices."""
+    if story.is_story(v):
+        return story.seconds(v)
     if legacy(v):
         return sum(float(s.get("secs", 2.2)) for s in v["scenes"])
     return sum(s["dur"] for s in resolve(v, "A" if _is_a(v) else "B"))
@@ -168,6 +172,8 @@ def plan(v: dict, account: str, takes: list[dict] | None = None) -> dict:
 
 def check(v, account: str, where: str, min_secs: float = 5, max_secs: float = 20) -> dict:
     """Raise ValueError on anything that cannot be drawn, or that would lose the viewer."""
+    if story.is_story(v):
+        return story.check(v, account, where, min_secs, max_secs)
     try:
         return _check(v, account, where, min_secs, max_secs)
     except (AttributeError, TypeError, KeyError, StopIteration) as e:  # a list where an object belongs, and the like
@@ -368,6 +374,9 @@ def render(v: dict, account: str, out: Path, takes: list[dict] | None = None, ce
 
 def sheet(v: dict, account: str, out: Path, per_shot: int = 2, takes: list[dict] | None = None):
     """Stills of every shot side by side, with their times: the quick look for the reviewer, before any voice is recorded."""
+    if story.is_story(v):
+        from . import story_make
+        return story_make.stills(v, account, out)
     from PIL import Image, ImageDraw
     p = plan(v, account, takes)
     ims = []

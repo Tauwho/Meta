@@ -17,6 +17,7 @@ SPEECH_OVER = 9.0            # dB in the speech band between a line and everythi
 HEARD = 0.34                 # letter error rate of a line heard back from the finished mix
 RATE = 6.0                   # syllables a second: above this nobody follows
 STILL = 2.2                  # seconds without visible change
+NARRATOR_CER = 0.12          # letter error rate of a story's sentence as recorded (the TikTok engine's limit)
 SMALL = (90, 160)            # frames are compared at this size
 
 
@@ -80,6 +81,41 @@ def check(path: Path, made: dict, listen: bool = True) -> tuple[list[str], dict]
     return bad, {**level, "seconds": round(plan["seconds"], 2), "speech_over_bed_db": made["mix"]["speech_over_bed_db"], "still": still["seconds"], "heard": heard}
 
 
+def check_story(path: Path, plan: dict, takes: list[dict], mixed: dict) -> tuple[list[str], dict]:
+    """The same gate for a narrated story (story_make.py): sound, speech as heard in the finished film, and pictures."""
+    import numpy as np
+    bad, level, heard = [], sound.loudness(path), []
+    if not LOUD[0] <= level["lufs"] <= LOUD[1]:
+        bad.append(f"loudness {level['lufs']} LUFS; {LOUD[0]} to {LOUD[1]} is allowed")
+    if level["peak_db"] > sound.PEAK:
+        bad.append(f"true peak {level['peak_db']} dBTP; at most {sound.PEAK}")
+    film = _audio(path)
+    for l, t, over in zip(plan["lines"], takes, mixed["speech_over_bed_db"]):
+        line = f"the sentence at {l['start']:.1f}s"
+        if t["cer"] > NARRATOR_CER:
+            bad.append(f"garbled voice: {line} sounds like {t['heard']!r} instead of {t['text']!r}")
+        if voice.syllables(l["text"]) / (l["end"] - l["start"]) > RATE:
+            bad.append(f"rushed voice: {line}")
+        if over < SPEECH_OVER:
+            bad.append(f"voice buried: {line} is only {over} dB above music and effects")
+        got = _hear(np, film, l["start"], l["end"])
+        err = voice.cer(l["text"], got)
+        heard.append({"at": round(l["start"], 1), "said": l["text"], "heard": got, "error": round(err, 2)})
+        if err > HEARD:
+            bad.append(f"not understood in the mix: {line} says {l['text']!r}, heard {got!r}")
+    frames, expected = _frames(np, path), round(plan["seconds"] * 30)
+    if abs(len(frames) - expected) > 2:
+        bad.append(f"{len(frames)} pictures instead of {expected}")
+    light, spread = frames.reshape(len(frames), -1).mean(1), frames.reshape(len(frames), -1).std(1)
+    dark = [k for k in range(len(frames)) if light[k] < 22 or spread[k] < 12]
+    if dark:
+        bad.append(f"empty or black picture at {dark[0] / 30:.1f}s")
+    still = longest_still(np, frames)
+    if still["seconds"] > STILL:
+        bad.append(f"nothing moves for {still['seconds']}s from {still['at']}s")
+    return bad, {**level, "seconds": round(plan["seconds"], 2), **mixed, "still": still["seconds"], "heard": heard}
+
+
 def text_problems(plan: dict) -> list[str]:
     """Words outside the safe zone, on top of each other, over a face, or gone before they are read."""
     x0, y0, x1, y1 = stage.SAFE
@@ -106,10 +142,12 @@ def text_problems(plan: dict) -> list[str]:
     return bad
 
 
-def make(video_json: dict, account: str, out: Path) -> tuple[list[str], dict]:
+def make(video_json: dict, account: str, out: Path, until: float | None = None) -> tuple[list[str], dict]:
     """Render and check. A line that is not clear is recorded once more, and a peak that the audio encoder added gets a
     lower ceiling; any other fault is the storyboard's."""
-    from . import video
+    from . import story, story_make, video
+    if story.is_story(video_json):
+        return story_make.make(video_json, account, out, until)
     bad, report, ceiling = [], {}, 0.0
     for _ in range(3):
         try:

@@ -6,12 +6,13 @@ import argparse
 import csv
 import json
 import sys
+import time
 from datetime import date, timedelta
 from pathlib import Path
 
 from dotenv import load_dotenv
 
-from . import agent, card, config, facebook, films, ideas, instagram, media, metrics, posts, quality, threads, trends, video
+from . import agent, card, config, facebook, films, ideas, instagram, media, metrics, posts, quality, story, story_make, threads, trends, video
 
 
 def cmd_agent(a):
@@ -134,18 +135,24 @@ def cmd_preview(a):
 def cmd_cards(a):
     """Render and host the card or video of every queued post now: the cloud publisher has no fonts, ffmpeg or media/."""
     all_posts = posts.load()
-    n, refused = 0, []
+    n, refused, later = 0, [], []
+    until = time.time() + 60 * story_make.settings()["minutes"]  # stories take half an hour or more each; the next engine needs the laptop too
     if any(p.get("video") and not posts.can_go_out(p) and p["state"] in ("approved", "pending") for p in all_posts):
         media.prune()
-    for p in all_posts:
-        if p["state"] not in ("approved", "pending"):
-            continue
+    for p in posts.render_order(all_posts):
         if p.get("video") and not posts.can_go_out(p):
+            if story.is_story(p["video"]) and not story_make.fits(p["video"], p["account"], until):
+                later.append(p["id"])
+                continue
             out = media.repo() / p["account"] / f"{p['id']}.mp4"
             if video.legacy(p["video"]):
                 bad, report = ["old voiceless format"], {}
             else:
-                bad, report = quality.make(p["video"], p["account"], out)
+                try:
+                    bad, report = quality.make(p["video"], p["account"], out, until)
+                except story_make.NoTime:
+                    later.append(p["id"])
+                    continue
             p["quality"] = quality.stamp(bad, report)
             if bad:
                 out.unlink(missing_ok=True)
@@ -161,6 +168,8 @@ def cmd_cards(a):
         n += 1
         posts.save(all_posts)
     print(f"{n} card(s) and video(s) hosted")
+    if later:
+        print(f"out of time (stories.minutes), left for the next run: {', '.join(later)}")
     if refused:  # drafts go back through `meta agent next`; the exit code makes sure somebody notices
         sys.exit("refused:\n" + "\n".join(refused))
 

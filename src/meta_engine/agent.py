@@ -15,7 +15,7 @@ import json
 from datetime import date, timedelta
 from pathlib import Path
 
-from . import config, ideas, metrics, posts, props, sound, stage, trends, video, voice
+from . import config, ideas, metrics, posts, props, sound, stage, story, trends, video, voice
 
 
 def jobs_dir() -> Path:
@@ -65,7 +65,8 @@ def _rules(f: dict) -> str:
     r = [f"text max {f.get('max_chars', posts.MAX_CHARS)} characters"]
     if f.get("video"):
         lo, hi = f.get("secs", (5, 20))
-        r.append(f"video storyboard required, {lo}-{hi} seconds in total, no card")
+        r.append(f"video storyboard required, {lo}-{hi} seconds in total, no card" + (f"; {story.SHOTS[0]}-{story.SHOTS[1]} shots, {story.SENTENCES[0]}-{story.SENTENCES[1]} sentences of at most "
+                 f"{story.LONGEST_SENTENCE} letters, no shot over {story.LONGEST_SHOT}s, at least 4 framings, 2 places (or day and night) and 3 music changes" if f.get("story") else ""))
     else:
         r.append({"required": "card required", "none": "no card"}.get(f.get("card"), "card optional"))
     r += [text for key, text in (("reply", "reply required"), ("sources", "sources required")) if f.get(key)]
@@ -89,6 +90,8 @@ def _format_guide(account: str, names: list[str], examples: bool) -> str:
 
 def _kit(account: str) -> str:
     """What the engine can draw, film and play, straight from the engine, so prompt and code never disagree."""
+    if any(f.get("story") for f in posts.formats(account).values()):
+        return story.kit(account)
     def names(d):
         return "; ".join(f"`{k}` {v}" for k, v in d.items())
     return "\n".join([

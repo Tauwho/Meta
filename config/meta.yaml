@@ -1,6 +1,6 @@
 # Meta engine settings. Every stage reads this; edit by hand, never during an agent run.
 #
-# Short cartoons, drawn and voiced by our own code (video.py, voice.py, sound.py). Nothing overlaps: not between the accounts, not with TikTok
+# Narrated stories in 3D rooms (story.py), and before 30 December 2026 short 2D cartoons (video.py), all made by our own code. Nothing overlaps: not between the accounts, not with TikTok
 # (dating dilemmas, lists about love, scam stories and phone-safety checks live there and nowhere here).
 # One test decides: it happens at HOME or on the street, with family, friends or a cat -> A.
 # It happens at WORK or in CLASS, or a work thing is talking -> B. Why: ../THREADS_REVAMP_PLAN.md.
@@ -32,10 +32,26 @@ accounts:
     feeds:                       # themes and wording only
       - https://vnexpress.net/rss/doi-song.rss
       - https://vnexpress.net/rss/cuoi.rss
+    narrator: {voice: "vieneu:Kim Thanh", tempo: 1.35}   # the same narrator as on TikTok (owner, 2026-12-29)
     formats:
-      noithiet:
+      chuyennha:
+        name: Chuyện nhà tui
+        share: 1
+        kind: take
+        video: true
+        story: true
+        secs: [28, 60]
+        max_chars: 160
+        reply: true
+        brief: >
+          A TRUE-TO-LIFE STORY FROM HOME, told by the raccoon in 28-60 seconds: one ordinary thing gets out of hand
+          because somebody loves you too much, is too lazy, or said "chút xíu" and meant a truckload. One object
+          carries the story and grows or changes. Mum and grandma are the strongest here. Shapes to alternate: a word
+          that means its opposite; a small plan that fails three times; a thing nobody in the house admits; the trip
+          home. It is funny until near the end, then one quiet, warm turn, then the first line comes back bigger.
+      noithiet:              # the short 2D cartoons; off since 2026-12-30, when the owner chose narrated 3D stories
         name: Nói sao ra vậy
-        share: 2
+        share: 0
         kind: take
         video: true
         secs: [8, 18]
@@ -52,7 +68,7 @@ accounts:
           it, pick another.
       votri:
         name: Mặt vô tri
-        share: 1
+        share: 0
         kind: take
         video: true
         secs: [6, 14]
@@ -105,10 +121,26 @@ accounts:
     feeds:
       - https://vnexpress.net/rss/cuoi.rss
       - https://vnexpress.net/rss/giao-duc.rss
+    narrator: {voice: "vieneu:Đức Trí", tempo: 1.28}
     formats:
-      pov:
+      chuyenlam:
+        name: Chuyện đi làm đi học
+        share: 1
+        kind: take
+        video: true
+        story: true
+        secs: [28, 60]
+        max_chars: 160
+        reply: true
+        brief: >
+          A TRUE-TO-LIFE STORY FROM CLASS OR WORK, told by the curly-haired boy in 28-60 seconds; at least every second
+          one is from class. He says "dạ được ạ" once too often and it costs him more each time. One object carries the
+          story (the umbrella, the file, the last slot in the socket). Shapes to alternate: a favour that grows; a plan
+          to look clever; his own things (battery, brain, chair) answering back; the one time the boss is kind. Funny
+          until near the end, then one turn nobody expected, then the first line comes back with a new meaning.
+      pov:                   # the short 2D cartoons; off since 2026-12-30
         name: POV đi làm
-        share: 2
+        share: 0
         kind: take
         video: true
         secs: [8, 18]
@@ -122,7 +154,7 @@ accounts:
           from the culprit, who means well. His inner voice (`think`) at most once. The turn may also be kind.
       hopkin:
         name: Đồ nghề họp kín
-        share: 1
+        share: 0
         kind: take
         video: true
         secs: [10, 18]
@@ -169,7 +201,7 @@ tiktok_videos: [../TikTok/data/videos.jsonl, ../TikTok-cartoon/data/videos.jsonl
 
 cadence:
   # 2 posts a day per account on Threads and Instagram; Facebook gets 1 a day once it is set up: owner, 2026-12-29
-  queue_target: 6          # posts per account in the queue (pending + approved): 3 days of runway at 2 a day
+  queue_target: 4          # posts per account in the queue (pending + approved): 2 days at 2 a day; one run films about 4 stories
   write_batch: 4           # drafts per write job
   min_gap_minutes: 120     # between two posts on one account; the hourly cloud cron can start late
   post_hours_vn: [0, 24]   # 24/7 at user request; publish window in Vietnam time (UTC+7)
@@ -180,6 +212,10 @@ cadence:
   max_age_hours: 36        # news posts older than this are expired instead of published
   take_max_age_hours: 120  # timeless `take` posts live 5 days: the reserve when a daily run is missed
   max_jobs_per_run: 30     # the daily run stops after this many agent jobs
+
+# Narrated 3D stories (docs/STORIES.md). `minutes`: `meta cards` starts no story it cannot finish in this time after it began;
+# what is left goes on in the next run. `samples`: light quality, 16 is what the owner approved; a second of film takes ~55 s.
+stories: {minutes: 170, samples: 16, tiktok: ../TikTok, blender: model-cache/blender/app/blender}
 
 publish:
   require_approval: false   # true: you run `meta approve`; false: reviewed posts go out on their own

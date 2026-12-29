@@ -43,6 +43,14 @@ voice.forget(voice.record(line, "A")[0])  # really speak, not the recording of l
 print(voice.record(line, "A")[0]["heard"])
 PY
 }
+# Blender films the stories (docs/STORIES.md): the official build, 1.3 GB unpacked, checked against blender.org's own list.
+blender() {
+  local v=5.3.1 name dir; name=blender-$v-linux-x64.tar.xz; dir=model-cache/blender
+  local from=https://download.blender.org/release/Blender5.3
+  mkdir -p $dir/new && curl -fsSL -o $dir/$name $from/$name
+  curl -fsSL $from/blender-$v.sha256 | grep " $name\$" | (cd $dir && sha256sum -c -)
+  tar -xf $dir/$name -C $dir/new --strip-components 1 && rm -rf $dir/app && mv $dir/new $dir/app && rm $dir/$name
+}
 media() { [ -d media/.git ] || git clone -q https://github.com/Tauwho/meta-media.git media; }
 
 need python3 python3-venv; need gh gh; need git git; need ffmpeg ffmpeg
@@ -54,6 +62,7 @@ step voice .venv-voice/bin/python requirements-voice.txt -- voice
 [ -e model-cache/whisper-small/model.bin ] || rm -f .setup/models
 step models model-cache/voxcpm2/model/model.safetensors requirements-voice.txt -- models
 step small model-cache/voxcpm2/small.pt .setup/models src/meta_engine/voice_model.py -- small
+[ -x model-cache/blender/app/blender ] || blender
 step speaks .setup/small src/meta_engine/voice.py src/meta_engine/voice_worker.py -- speaks
 media
 git -C media pull -q --rebase --autostash

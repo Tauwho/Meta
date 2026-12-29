@@ -1,0 +1,439 @@
+{
+ "format": "chuyennha",
+ "topic": "Mẹ gửi chút xíu đồ ăn",
+ "category": "food",
+ "why_now": "gửi cho mẹ, hoặc đứa vừa nhận thùng đồ dưới quê gửi lên",
+ "video": {
+  "style": "story",
+  "title": "chút xíu đồ ăn",
+  "shots": [
+   {
+    "say": "Mẹ tui nói gửi lên cho tui",
+    "place": "nha",
+    "time": "day",
+    "cam": "close:goy",
+    "cam_move": "push",
+    "music": "happy",
+    "actors": [
+     {
+      "who": "goy",
+      "mood": "happy",
+      "pose": "call"
+     }
+    ]
+   },
+   {
+    "say": "chút xíu đồ ăn.",
+    "cam": "prop:thung",
+    "cam_move": "push",
+    "actors": [],
+    "props": [
+     {
+      "what": "thung",
+      "at": "center",
+      "size": 0.5,
+      "text": "chút xíu",
+      "move": "pop"
+     }
+    ]
+   },
+   {
+    "say": "Tui ra bến xe nhận,",
+    "place": "benxe",
+    "time": "night",
+    "cam": "wide",
+    "cam_move": "push",
+    "actors": [
+     {
+      "who": "goy",
+      "mood": "happy",
+      "pose": "wave",
+      "move": "walk_in"
+     }
+    ],
+    "props": []
+   },
+   {
+    "say": "đứng hình luôn.",
+    "cam": "close:goy",
+    "cam_move": "push",
+    "music": "stop",
+    "sfx": [
+     "scratch"
+    ],
+    "actors": [
+     {
+      "who": "goy",
+      "mood": "shock",
+      "look": "up",
+      "move": "jump"
+     }
+    ],
+    "hold": 0.35
+   },
+   {
+    "say": "Cái thùng cao hơn tui một cái đầu.",
+    "cam": "low:goy",
+    "cam_move": "pull",
+    "music": "sneaky",
+    "sfx": [
+     "hit"
+    ],
+    "actors": [
+     {
+      "who": "goy",
+      "at": "right",
+      "mood": "shock",
+      "look": "left"
+     }
+    ],
+    "props": [
+     {
+      "what": "thung",
+      "at": "left",
+      "size": 2.7,
+      "text": "chút xíu\nđồ ăn"
+     }
+    ]
+   },
+   {
+    "say": "Tui gọi hỏi:",
+    "cam": "mid:goy",
+    "cam_move": "push",
+    "actors": [
+     {
+      "who": "goy",
+      "mood": "panic",
+      "pose": "call",
+      "look": "left"
+     }
+    ]
+   },
+   {
+    "say": "mẹ ơi, sao nhiều dữ vậy?",
+    "cam": "close:goy",
+    "cam_move": "still",
+    "actors": [
+     {
+      "who": "goy",
+      "mood": "panic",
+      "pose": "call"
+     }
+    ]
+   },
+   {
+    "say": "Mẹ nói:",
+    "place": "bep",
+    "cam": "mid:me",
+    "cam_move": "push",
+    "actors": [
+     {
+      "who": "me",
+      "mood": "happy",
+      "pose": "call"
+     }
+    ],
+    "props": []
+   },
+   {
+    "say": "có chút xíu à, toàn đồ nhà không.",
+    "quote": "me",
+    "cam": "close:me",
+    "cam_move": "push",
+    "actors": [
+     {
+      "who": "me",
+      "mood": "happy",
+      "pose": "call",
+      "move": "hop"
+     }
+    ],
+    "hold": 0.4
+   },
+   {
+    "say": "Tui mở ra. Bánh chưng, tỏi, cá,",
+    "place": "nha",
+    "cam": "wide",
+    "cam_move": "push",
+    "music": "boast",
+    "actors": [
+     {
+      "who": "goy",
+      "at": "left",
+      "mood": "shock",
+      "pose": "shrug",
+      "look": "right"
+     }
+    ],
+    "props": [
+     {
+      "what": "thung",
+      "at": "right",
+      "size": 1.9,
+      "text": "chút xíu\nđồ ăn"
+     },
+     {
+      "what": "banhchung",
+      "at": "center",
+      "size": 1.2,
+      "move": "fly"
+     },
+     {
+      "what": "toi",
+      "at": "far_right",
+      "size": 0.8,
+      "move": "fly"
+     },
+     {
+      "what": "ca",
+      "at": "far_left",
+      "size": 1.2,
+      "move": "fly"
+     }
+    ]
+   },
+   {
+    "say": "với nguyên một cái nồi cơm điện.",
+    "cam": "prop:noicom",
+    "cam_move": "push",
+    "sfx": [
+     "ting"
+    ],
+    "actors": [
+     {
+      "who": "goy",
+      "at": "left",
+      "mood": "shock",
+      "pose": "up",
+      "look": "right"
+     }
+    ],
+    "props": [
+     {
+      "what": "noicom",
+      "at": "center",
+      "size": 1.3,
+      "move": "fall"
+     }
+    ],
+    "hold": 0.3
+   },
+   {
+    "say": "Ủa, nhà tui có nồi cơm rồi mà?",
+    "table": true,
+    "cam": "mid:goy",
+    "cam_move": "push",
+    "music": "sneaky",
+    "actors": [
+     {
+      "who": "goy",
+      "mood": "suspicious",
+      "pose": "chin"
+     }
+    ],
+    "props": [
+     {
+      "what": "noicom",
+      "at": "left",
+      "on": "table"
+     }
+    ],
+    "hold": 0.55
+   },
+   {
+    "say": "Mở nắp ra coi, bên trong là cơm.",
+    "cam": "prop:noicom",
+    "cam_move": "push",
+    "music": "warm",
+    "sfx": [
+     "creak"
+    ],
+    "actors": [
+     {
+      "who": "goy",
+      "at": "right",
+      "mood": "shock",
+      "look": "down"
+     }
+    ],
+    "props": [
+     {
+      "what": "noicom",
+      "at": "left",
+      "on": "table",
+      "state": "mo"
+     }
+    ]
+   },
+   {
+    "say": "Mẹ nấu sẵn luôn.",
+    "cam": "close:goy",
+    "cam_move": "push",
+    "actors": [
+     {
+      "who": "goy",
+      "at": "right",
+      "mood": "plead",
+      "look": "left"
+     }
+    ]
+   },
+   {
+    "say": "Trên nắp có dán tờ giấy: ăn liền cho nóng nha con.",
+    "cam": "prop:noicom",
+    "cam_move": "push",
+    "actors": [
+     {
+      "who": "goy",
+      "at": "right",
+      "mood": "plead",
+      "look": "down"
+     }
+    ],
+    "props": [
+     {
+      "what": "noicom",
+      "at": "left",
+      "on": "table",
+      "state": "mo",
+      "text": "Ăn liền cho nóng nha con!"
+     }
+    ],
+    "hold": 0.3
+   },
+   {
+    "say": "Xe chạy ba tiếng,",
+    "place": "trenduong",
+    "cam": "wide",
+    "music": "night",
+    "sfx": [
+     "horn"
+    ],
+    "actors": [],
+    "props": []
+   },
+   {
+    "say": "nguội từ đời nào rồi.",
+    "place": "nha",
+    "table": true,
+    "cam": "close:goy",
+    "cam_move": "still",
+    "actors": [
+     {
+      "who": "goy",
+      "mood": "tired"
+     }
+    ],
+    "props": [
+     {
+      "what": "noicom",
+      "at": "left",
+      "on": "table",
+      "state": "mo"
+     }
+    ],
+    "hold": 0.6
+   },
+   {
+    "say": "Vậy mà tui ngồi ăn sạch luôn cái nồi.",
+    "cam": "mid:goy",
+    "cam_move": "push",
+    "music": "happy",
+    "actors": [
+     {
+      "who": "goy",
+      "mood": "happy",
+      "pose": "eat"
+     }
+    ],
+    "props": [
+     {
+      "what": "chen",
+      "at": "right",
+      "on": "table",
+      "state": "trong",
+      "move": "pop"
+     },
+     {
+      "what": "noicom",
+      "at": "left",
+      "on": "table"
+     }
+    ],
+    "hold": 0.6
+   },
+   {
+    "say": "Ăn xong tui gọi về: mẹ ơi, ngon lắm.",
+    "place": "phongngu",
+    "cam": "mid:goy",
+    "cam_move": "push",
+    "music": "warm",
+    "actors": [
+     {
+      "who": "goy",
+      "mood": "plead",
+      "pose": "call"
+     }
+    ],
+    "props": [],
+    "hold": 0.7
+   },
+   {
+    "say": "Mẹ im một chút, rồi nói:",
+    "place": "bep",
+    "cam": "close:me",
+    "cam_move": "push",
+    "sfx": [
+     "heart"
+    ],
+    "actors": [
+     {
+      "who": "me",
+      "mood": "plead",
+      "pose": "call"
+     }
+    ],
+    "props": []
+   },
+   {
+    "say": "vậy mai mẹ gửi thêm, chút xíu thôi.",
+    "quote": "me",
+    "cam": "wide",
+    "cam_move": "pull",
+    "music": "happy",
+    "sfx": [
+     "whoosh"
+    ],
+    "actors": [
+     {
+      "who": "me",
+      "mood": "happy",
+      "pose": "shrug",
+      "move": "hop"
+     }
+    ],
+    "props": [
+     {
+      "what": "thung",
+      "at": "far_left",
+      "size": 2.0,
+      "text": "chút xíu"
+     },
+     {
+      "what": "thung",
+      "at": "far_right",
+      "size": 2.3,
+      "text": "chút xíu\nthôi"
+     }
+    ]
+   }
+  ]
+ },
+ "text": "nhà ai cũng có một người gửi “chút xíu” kiểu này nè",
+ "card": "",
+ "topic_tag": "Gia đình",
+ "poll": [],
+ "quote_post_id": "",
+ "reply": "cái thùng giờ tui để đựng đồ, đựng luôn tui cũng vừa",
+ "sources": []
+}

@@ -12,6 +12,6 @@ media/
 preview/
 
 # voices: environment, models and recorded lines (scripts/setup-linux.sh makes them)
-.venv-voice/
-model-cache/
+.venv-voice
+model-cache
 .cache/
