@@ -40,6 +40,7 @@ git clone https://github.com/Tauwho/meta-media.git media   # public image hostin
 | `meta replies [A\|B]` | real replies nobody has answered yet (prints only; you answer by hand) |
 | `meta status` | counts by state |
 | `meta ig-auth / ig-refresh A\|B` | Instagram tokens; the same cartoons then go out as Reels too. Setup: [docs/INSTAGRAM.md](docs/INSTAGRAM.md) |
+| `meta fb-auth A\|B`, `meta fb-check` | connect an account to its Facebook Page, and check it; nothing posts there. Setup: [docs/FACEBOOK.md](docs/FACEBOOK.md) |
 | `meta auth / whoami / refresh / recent A\|B` | Threads tokens (refresh before 60 days); `recent` lists the latest live posts |
 | `meta clear <id> poll\|card\|topic_tag\|quote_post_id` | drop a feature the API rejects from a queued post |
 
