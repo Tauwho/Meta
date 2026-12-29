@@ -1,6 +1,8 @@
 # Facebook Pages: the connection
 
-Setup only. The engine can read each account's own Facebook Page and has no code that posts there. What kind of videos go on Facebook is the owner's open choice; the rate is 1 a day per account (`config/meta.yaml`).
+Connected, and switched off. The hourly cloud publisher can send one Reel a day per account to its own Page, between 12:00 and 14:00 Vietnam time, and sends nothing while `facebook.videos` in `config/meta.yaml` is empty. What goes on Facebook is the owner's open choice.
+
+**Switching it on**, once the owner has chosen the Threads cartoons: set `facebook.videos: threads`, run `meta push-secrets` (it copies the Page tokens to GitHub only then), and push. Another kind of video needs its own source in `facebook.due` first. Then look at the first Reel while logged out of Facebook, to see that the public can. Off again: empty the setting.
 
 ## State on 29 December 2026
 
@@ -34,7 +36,7 @@ Setup only. The engine can read each account's own Facebook Page and has no code
 - `meta fb-auth A|B` finds the account's Page by its name or username, so the Page must keep the handle in one of them. It saves nothing when the Page is the other account's, the match is unclear, or a permission is missing. It stores that Page's own token in `.env` as `FB_<slot>_PAGE_ID` and `FB_<slot>_PAGE_TOKEN`.
 - Facebook refuses a second new Page made within a short time ("You have created too many Pages recently"); it worked about 20 minutes later.
 - `meta fb-check` only reads. Neither command prints a token.
-- `meta push-secrets` does not copy these tokens to GitHub yet: nothing in the cloud uses them.
+- `meta push-secrets` copies these tokens to GitHub only while `facebook.videos` is set.
 - To cut access: "System users", `pages-publisher`, "Revoke tokens".
 
 ## Before the first post

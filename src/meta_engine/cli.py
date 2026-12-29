@@ -212,6 +212,8 @@ def cmd_publish(a):
     for account in config.active_accounts():
         if not instagram.crosspost(all_posts, account, dry_run=a.dry_run):
             failed.append(f"{account} (Instagram)")
+        if not facebook.crosspost(all_posts, account, dry_run=a.dry_run):  # off until the owner picks the videos
+            failed.append(f"{account} (Facebook)")
     posts.save(all_posts)
     if failed:  # non-zero exit makes the cloud run fail, so GitHub emails the owner
         sys.exit(f"publish failed for: {', '.join(failed)}")
@@ -258,6 +260,7 @@ def cmd_push_secrets(a):
     env = dotenv_values(config.root() / ".env")
     names = [f"THREADS_{s}_{k}" for s in ("A", "B") for k in ("TOKEN", "USER_ID")]
     names += [f"IG_{s}_{k}" for s in ("A", "B") if instagram.account(s) for k in ("TOKEN", "USER_ID")]
+    names += [f"FB_{s}_{k}" for s in ("A", "B") if facebook.enabled(s) for k in ("PAGE_ID", "PAGE_TOKEN")]
     for n in names:
         if not env.get(n):
             sys.exit(f"{n} missing in .env")

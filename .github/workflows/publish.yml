@@ -54,12 +54,19 @@ jobs:
           IG_A_USER: ${{ secrets.IG_A_USER_ID }}
           IG_B_TOKEN: ${{ secrets.IG_B_TOKEN }}
           IG_B_USER: ${{ secrets.IG_B_USER_ID }}
+          # Facebook Pages (docs/FACEBOOK.md): empty, and unused, until the owner picks the videos
+          FB_A_PAGE_ID: ${{ secrets.FB_A_PAGE_ID }}
+          FB_A_PAGE_TOKEN: ${{ secrets.FB_A_PAGE_TOKEN }}
+          FB_B_PAGE_ID: ${{ secrets.FB_B_PAGE_ID }}
+          FB_B_PAGE_TOKEN: ${{ secrets.FB_B_PAGE_TOKEN }}
         run: |
           umask 077
           printf 'THREADS_A_TOKEN=%s\nTHREADS_A_USER_ID=%s\nTHREADS_B_TOKEN=%s\nTHREADS_B_USER_ID=%s\n' \
             "$A_TOKEN" "$A_USER" "$B_TOKEN" "$B_USER" > .env
           printf 'IG_A_TOKEN=%s\nIG_A_USER_ID=%s\nIG_B_TOKEN=%s\nIG_B_USER_ID=%s\n' \
             "$IG_A_TOKEN" "$IG_A_USER" "$IG_B_TOKEN" "$IG_B_USER" >> .env
+          printf 'FB_A_PAGE_ID=%s\nFB_A_PAGE_TOKEN=%s\nFB_B_PAGE_ID=%s\nFB_B_PAGE_TOKEN=%s\n' \
+            "$FB_A_PAGE_ID" "$FB_A_PAGE_TOKEN" "$FB_B_PAGE_ID" "$FB_B_PAGE_TOKEN" >> .env
       # how often is decided in config/meta.yaml (cadence): an early or extra run never posts twice
       - run: meta publish
       - name: Commit publish events

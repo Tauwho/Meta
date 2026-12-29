@@ -192,6 +192,13 @@ instagram:
   max_age_hours: 12        # an older Threads video is skipped, so setting this up never dumps a backlog
   hashtags: {A: [hoat hinh, goycoon], B: [hoat hinh, comtumb]}   # after the topic; 5 at most
 
+# One Reel a day on each account's Facebook Page, sent by the same hourly publisher (docs/FACEBOOK.md).
+# Off while `videos` is empty: the kind of videos is the owner's choice, still open on 2026-12-29.
+facebook:
+  videos: ""               # "" = nothing goes out | threads = the newest cartoon already live on Threads
+  window_vn: [12, 14]      # Vietnam time
+  max_age_hours: 24
+
 review:
   min_score: 7             # 1-10; below this the post is rejected
 
