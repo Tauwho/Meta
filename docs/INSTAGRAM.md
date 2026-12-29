@@ -68,7 +68,7 @@ What the numbers mean ([Meta's reference](https://developers.facebook.com/docume
 - New apps can only use the Instagram API with Unified Login; the older "Instagram login" setup is closed to them. [Migration guide](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-instagram-login/migration-guide)
 - The setup tab appears only for an app owned by a business portfolio that uses Facebook Login for Business, which new apps with this use case do automatically. Standard Access covers accounts with a role on the app. [Get started](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-unified-login/get-started)
 - Token expiry is chosen in the configuration. [Authentication](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-unified-login/authentication)
-- At most 100 API posts per account in 24 hours (the same page also says 50 for carousels); we send about 5. [Content publishing](https://developers.facebook.com/docs/instagram-platform/content-publishing)
+- At most 100 API posts per account in 24 hours (the same page also says 50 for carousels); we send 2. [Content publishing](https://developers.facebook.com/docs/instagram-platform/content-publishing)
 - Reels: MP4, H.264, AAC up to 48 kHz, 23 to 60 frames a second, 3 seconds to 15 minutes, up to 300 MB. Ours are 24 frames a second and 5 to 18 seconds. [Media reference](https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-user/media)
 
 Not tested: a real upload, because no token exists yet. Menu names come from Meta's pages and move often.

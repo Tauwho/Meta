@@ -185,6 +185,21 @@ def test_slots_allow_one_post_per_window(repo):
     assert posts.due(ps, "A", AT) is None  # this window already had its post
 
 
+def test_an_earlier_queue_goes_out_at_its_own_pace_first(repo):
+    cad = config.settings()["cadence"]
+    cad.update(slots_vn=[[5, 8], [11, 13]], min_gap_minutes=120, post_hours_vn=[0, 24],
+               finish_first={"created_before": posts.iso(AT - timedelta(hours=1)), "gap_minutes": 270})
+    old = {"id": "old", "account": "A", "state": "approved", "created": posts.iso(AT - timedelta(hours=2))}
+    new = {"id": "new", "account": "A", "state": "approved", "created": posts.iso(AT)}
+    last = {"id": "0", "account": "A", "state": "published", "created": posts.iso(AT), "published_at": posts.iso(AT)}
+    ps = [new, old, last]
+    assert posts.due(ps, "A", AT + timedelta(hours=4)) is None  # 4.5 hours between the old ones
+    assert posts.due(ps, "A", AT + timedelta(hours=5))["id"] == "old"  # 17:00: no window needed
+    old.update(state="published", published_at=posts.iso(AT + timedelta(hours=5)))
+    assert posts.due(ps, "A", AT + timedelta(hours=10)) is None  # 22:00: the new pace has windows
+    assert posts.due(ps, "A", AT + timedelta(hours=18))["id"] == "new"  # 06:00 the next morning
+
+
 def test_numbers_are_frozen_at_48h_without_our_own_reply(repo, monkeypatch):
     p = {"account": "A", "state": "published", "format": "votri", "text": "x", "reply_id": "r",
          "published_at": posts.iso(AT - timedelta(hours=20))}

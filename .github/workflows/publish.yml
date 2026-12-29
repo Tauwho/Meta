@@ -60,8 +60,8 @@ jobs:
             "$A_TOKEN" "$A_USER" "$B_TOKEN" "$B_USER" > .env
           printf 'IG_A_TOKEN=%s\nIG_A_USER_ID=%s\nIG_B_TOKEN=%s\nIG_B_USER_ID=%s\n' \
             "$IG_A_TOKEN" "$IG_A_USER" "$IG_B_TOKEN" "$IG_B_USER" >> .env
-      # 50-min gap per account: an early or extra run (manual, cron) never posts twice in an hour
-      - run: meta publish --min-gap 270
+      # how often is decided in config/meta.yaml (cadence): an early or extra run never posts twice
+      - run: meta publish
       - name: Commit publish events
         if: always()
         run: |

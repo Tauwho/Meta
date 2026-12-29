@@ -168,11 +168,15 @@ seasons:
 tiktok_videos: [../TikTok/data/videos.jsonl, ../TikTok-cartoon/data/videos.jsonl]
 
 cadence:
-  queue_target: 10         # posts per account in the queue (pending + approved); ~2 days of runway at ~5/day (min-gap 270 in publish.yml). With slots_vn on, use 6
-  write_batch: 6           # drafts per write job. With slots_vn on, use 4
-  min_gap_minutes: 30      # between two posts on one account; the hourly cloud cron can start late
+  # 2 posts a day per account on Threads, Instagram and (once it is set up) Facebook: owner, 2026-12-29
+  queue_target: 6          # posts per account in the queue (pending + approved): 3 days of runway at 2 a day
+  write_batch: 4           # drafts per write job
+  min_gap_minutes: 120     # between two posts on one account; the hourly cloud cron can start late
   post_hours_vn: [0, 24]   # 24/7 at user request; publish window in Vietnam time (UTC+7)
-  slots_vn: []             # OFF = as before. Recommended [[5, 8], [11, 13]]: one post per window per day (Vietnam time). Owner's decision
+  slots_vn: [[5, 8], [11, 13]]   # one post per window per day (Vietnam time); [] = only the gap counts
+  # Cartoons made before this moment go out first, at the pace they were made for (about 5 a day). Each account
+  # moves to slots_vn by itself when its last one is out. Owner, 2026-12-29; may be deleted after that.
+  finish_first: {created_before: "2026-12-29T11:00:00+00:00", gap_minutes: 270}
   max_age_hours: 36        # news posts older than this are expired instead of published
   take_max_age_hours: 120  # timeless `take` posts live 5 days: the reserve when a daily run is missed
   max_jobs_per_run: 30     # the daily run stops after this many agent jobs
