@@ -4,7 +4,7 @@ No API key. The scheduled session *is* the model; the `meta` CLI decides what to
 
 ## Procedure
 
-Runs **once a day at 03:00** (local time). It tops each account's queue up to 6 posts (3 days: `take` posts live 5 days and news 36h, and the publisher sends whichever expires soonest first, so a missed daily run does not leave the feed empty); the GitHub Actions workflow `.github/workflows/publish.yml` runs as a self-chaining loop (each run queues the next, publishes, waits ~55 min) and publishes 2 posts a day per account, one in each window of `cadence.slots_vn` (`meta publish`, no model). Cartoons made before `cadence.finish_first` go out first, about every 5 hours, whatever the windows say; the repo is public so this costs no Actions minutes and commits only `data/events.jsonl`.
+Runs **once a day at about 06:30** (local time). It tops each account's queue up to 6 posts (3 days: `take` posts live 5 days and news 36h, and the publisher sends whichever expires soonest first, so a missed daily run does not leave the feed empty); the GitHub Actions workflow `.github/workflows/publish.yml` runs as a self-chaining loop (each run queues the next, publishes, waits ~55 min) and publishes 2 posts a day per account, one in each window of `cadence.slots_vn` (`meta publish`, no model). Cartoons made before `cadence.finish_first` go out first, about every 5 hours, whatever the windows say; the repo is public so this costs no Actions minutes and commits only `data/events.jsonl`.
 
 Work in `C:\Data\Singapore\SMU\Meta`. CLI: `.venv\Scripts\meta.exe` (if missing: `python -m venv .venv` then `.venv\Scripts\python -m pip install -e .`).
 

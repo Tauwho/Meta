@@ -173,7 +173,7 @@ cadence:
   write_batch: 4           # drafts per write job
   min_gap_minutes: 120     # between two posts on one account; the hourly cloud cron can start late
   post_hours_vn: [0, 24]   # 24/7 at user request; publish window in Vietnam time (UTC+7)
-  slots_vn: [[5, 8], [11, 13]]   # one post per window per day (Vietnam time); [] = only the gap counts
+  slots_vn: [[5, 8], [12, 14]]   # one post per window per day (Vietnam time); [] = only the gap counts
   # Cartoons made before this moment go out first, at the pace they were made for (about 5 a day). Each account
   # moves to slots_vn by itself when its last one is out. Owner, 2026-12-29; may be deleted after that.
   finish_first: {created_before: "2026-12-29T11:00:00+00:00", gap_minutes: 270}
