@@ -3,7 +3,8 @@
 The films project (`facebook.films` in config/meta.yaml) makes the video; this reads what it left behind for one film:
 
     scripts/<key>.json      account, title, credit, caption, lines [{text, kind}] (kind "plot" = only retells)
-    rights/<key>.json       the rights record; `approved_for` must be "posting", and only the owner sets that
+    rights/<key>.json       the rights record; `approved_for` must be "posting", and only the owner sets that.
+                            "drawn": true = a review with our own drawings only, for a film we hold no rights to
     reviews/<key>.json      {"script": sha256 of the script, "verdict": "pass"}, from a separate review job
     work/<key>/voice.json   how well speech recognition understood each line
     out/<key>.mp4           the video
@@ -26,6 +27,7 @@ from pathlib import Path
 from . import config, facebook, posts, quality, sound, voice
 
 RIGHTS = ("title", "year", "director", "us", "us_sources", "vietnam", "underlying", "copy", "source", "sha1", "checked")
+DRAWN = ("title", "year", "director", "facts", "good_until", "checked")  # a review that shows nothing of the film
 OWN = 0.5            # at least this share of the lines is our own comment, joke or opinion
 SECONDS = (15, 90)   # Facebook's Reels stop at 90
 CAPTION = 2000
@@ -82,14 +84,21 @@ def problems(key: str) -> list[str]:
         bad.append(f"only {own} of {len(lines)} lines are our own comment; at least half are needed")
 
     r = _read(at / "rights" / f"{film}.json") or {}
-    if missing := [k for k in RIGHTS if not r.get(k)]:
+    drawn = r.get("drawn") is True
+    if missing := [k for k in (DRAWN if drawn else RIGHTS) if not r.get(k)]:
         bad.append(f"the rights record lacks {', '.join(missing)}")
-    if any(not str(r.get(k, "")).startswith("Free") for k in ("us", "vietnam")) and not r.get("licence"):
+    if drawn:
+        shots = [x.get("shots") or [{}] for x in lines]
+        if film_shots := [i for i, x in enumerate(shots) if any(not isinstance(g.get("t"), str) for g in x)]:
+            bad.append(f"a drawn review may show nothing of the film; lines {film_shots} do not play over our own drawings")
+        if s.get("account") in ("A", "B") and r.get("good_until") and f"{next_time(s['account'], sent()):%Y-%m-%d}" > str(r["good_until"]):
+            bad.append(f"its figures are only good until {r['good_until']}, before it would be public")
+    elif any(not str(r.get(k, "")).startswith("Free") for k in ("us", "vietnam")) and not r.get("licence"):
         bad.append("the film is not recorded as free in both Vietnam and the United States, and there is no licence")
     if r.get("approved_for") != "posting":
         bad.append("the owner has not approved this film for posting (approved_for in the rights record)")
     source = at / "films" / f"{film}.mp4"
-    if r.get("sha1") and (not source.exists() or _hash(source, "sha1") != r["sha1"]):
+    if not drawn and r.get("sha1") and (not source.exists() or _hash(source, "sha1") != r["sha1"]):
         bad.append("the film on disk is not the copy whose rights were checked")
     caption = s.get("caption", "")
     if not 0 < len(caption) <= CAPTION or "http" in caption:

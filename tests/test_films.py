@@ -133,6 +133,34 @@ def test_each_rule_stops_it(fb, film, name, change, why, capsys):
     assert fb.started == 0
 
 
+def drawn(film, shots=({"t": "cinema"},), **record):
+    """The same review as one with our own drawings only: no film file, no rights."""
+    (film / "films/doa.mp4").unlink()
+    put(film, "rights/doa.json", {"title": "D.O.A.", "year": 1949, "director": "Rudolph Maté", "drawn": True, "facts": {"x": "source"},
+        "good_until": "2026-12-31", "checked": "2026-12-29", "approved_for": "posting", **record})
+    s = json.loads((film / "scripts/doa.json").read_text(encoding="utf-8"))
+    p = put(film, "scripts/doa.json", {**s, "lines": [{**x, "shots": list(shots)} for x in s["lines"]]})
+    put(film, "reviews/doa.json", {"script": films._hash(p), "verdict": "pass"})
+    os.utime(p, (1, 1))
+    return films.problems(KEY)
+
+
+def test_a_drawn_review_needs_no_rights_to_the_film(film):
+    assert drawn(film) == []
+
+
+@pytest.mark.parametrize("shots, record, why", [
+    (({"t": "cinema"}, {"t": 12.5}), {}, "nothing of the film"),
+    ((), {}, "nothing of the film"),
+    (({"t": "cinema"},), {"good_until": "2026-12-29"}, "only good until"),
+    (({"t": "cinema"},), {"facts": {}}, "lacks facts"),
+    (({"t": "cinema"},), {"approved_for": "private pilot only"}, "owner has not approved"),
+    (({"t": "cinema"},), {"drawn": "yes"}, "lacks us"),
+])
+def test_what_stops_a_drawn_review(film, shots, record, why):
+    assert why in " ".join(drawn(film, shots, **record))
+
+
 def test_a_bad_voice_or_an_old_video_stops_it(film):
     put(film, "work/doa/voice.json", [{"cer": 0.0}, {"cer": 0.6, "heard": "hả"}])
     os.utime(film / "out/doa.mp4", (1, 1))
