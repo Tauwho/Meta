@@ -103,7 +103,7 @@ def _kit(account: str) -> str:
         "size 0.4-2.5. `face`: a mood; the thing gets a face and may speak",
         "- cam: wide | two | mid:<who> | close:<who> | eyes:<who> | prop:<what>. cam_move: " + ", ".join(stage.CAM_MOVES),
         f"- music: {names(sound.MUSIC)}; `stop` silence", f"- sfx: {names(sound.SFX)}", f"- fx: {names(video.FX)}",
-        f"- say.how: {', '.join(voice.HOW)}"])
+        f"- say.how: {', '.join(voice.HOW)}. say.act: how the actor says this line, 2-6 plain English words (at most {video.MAX_ACT} letters)"])
 
 
 def _stills(batch: list[dict]) -> str:

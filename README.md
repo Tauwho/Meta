@@ -16,7 +16,7 @@ themes (VN news RSS) + season + past numbers + topics already used here, on the 
 
 ## Setup
 
-On Linux one script installs everything, the voices included (about 2.5 GB, no sudo): `bash scripts/setup-linux.sh`. By hand:
+On Linux one script installs everything, the voices included (about 11 GB, no sudo; needs 11 GB of memory once and 7 GB in a run): `bash scripts/setup-linux.sh`. By hand:
 
 ```powershell
 python -m venv .venv; .venv\Scripts\python -m pip install -e ".[dev]"

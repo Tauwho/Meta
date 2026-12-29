@@ -2,7 +2,7 @@
 
 Eleven rendered cartoons, looked at frame by frame and measured. Ranked by how many viewers I think each problem costs; the order is judgement, because no watch time could be read yet. **M** = measured, **S** = sourced, **J** = judgement.
 
-The voiced format on the right-hand side went live on 29 December 2026 (post ids from `20261228T185853` on). Compare numbers before and after that point, not across it.
+The voiced format on the right-hand side went live on 29 December 2026 (post ids from `20261228T185853` on). Compare numbers before and after that point, not across it. A second change followed on 29 December 2026: voices by VoxCPM2, tighter pauses, scenes instead of reports (`RESEARCH.md`, last section).
 
 | # | Problem | What we saw | Fix |
 |---|---|---|---|

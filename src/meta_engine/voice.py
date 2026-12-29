@@ -1,9 +1,10 @@
 """The voices: who sounds like what, recording a line, checking it, and timing its words and the mouth.
 
-VieNeu-TTS v3 Turbo speaks on this machine (Apache-2.0; its model card allows the preset voices in monetised content).
-It samples, so one take can be slurred and the next one clean: a line gets up to TAKES takes, each heard by a speech
-recogniser, and the clearest is kept. Characters share eight Southern presets, so pitch, pace and colour are part of the
-casting. Nobody is cloned. numpy is imported where it is needed: the cloud publisher has none.
+VoxCPM2 speaks on this machine (Apache-2.0). Every character's voice was invented from a written description: nobody is
+cloned. The first clip of a voice is kept in model-cache/voices and read by the model before every line, so a character
+sounds the same in every video. It samples, so one take can be slurred and the next one clean: a line gets several takes,
+each heard by a speech recogniser, and the clearest one in the character's own pitch is kept. numpy is imported where it is
+needed: the cloud publisher has none.
 """
 
 from __future__ import annotations
@@ -11,64 +12,87 @@ from __future__ import annotations
 import atexit
 import hashlib
 import json
+import math
 import os
+import random
 import re
 import subprocess
 import unicodedata
 import wave
 from difflib import SequenceMatcher
 from pathlib import Path
+from typing import NamedTuple
 
 from . import config
 
 RATE = 48000
-TAKES = 8         # most takes of one line
+LEAST, TAKES = 3, 6  # takes of one line: at least, at most
 CLEAR = 0.09      # letter error rate at which a take is good enough to stop: one letter in a short line
-SLOWEST = 0.80    # stretching a take further than this blurs the words
+FASTEST = 1.25    # speeding a take up further than this sounds processed; nothing is ever slowed down
 MAX_CER = 0.30    # above this the best take is still garbled: refuse the line
 FPS = 24          # mouth shapes per second
 
-# preset, semitones (voice and body size move together), spoken syllables a second, colour, and what it should feel like.
-# The hosts keep their TikTok voices, unshifted. Changing a line here changes that character in every new video.
+
+class Voice(NamedTuple):
+    look: str         # what the model was told to invent; ACCENT is added
+    seed: int         # which of its inventions was chosen
+    hz: int           # the pitch of that clip: a take that lands far from it is somebody else
+    semis: float      # moved up or down afterwards, voice and body size together
+    pace: float       # syllables a second; a slower take is sped up, at most FASTEST times
+    feel: str
+
+
+ACCENT = ", Southern Vietnamese accent from Saigon"
+# Spoken by every new voice. Its only possible hiss is d/gi, which the South says like y and the North like z: that is how
+# the accent of a candidate is measured.
+FIRST_WORDS = "dạ, giờ dì dọn dẹp dùm con nha, bà ngoại dặn con dậy đi làm nè, mà con lười quá."
+
+# Changing a description or a seed gives that character another voice in every new video (and needs a new clip: `clip`).
 VOICES = {
     "A": {
-        "goy": ("Kim Thanh", 0, 3.6, "", "the host's TikTok voice: warm, cheeky, a bit put out"),
-        "meo": ("Adam", -1, 3.4, "", "very low, creaky and flat: a cat who has seen everything"),
-        "vit": ("Đức Trí", 6, 4.0, "", "a small, nasal, trusting duck"),
-        "me": ("Thùy Dung", 0, 4.6, "", "quick and brisk: mum with ten things to do"),
-        "ngoai": ("Mỹ Duyên", -3, 2.8, "old", "low, slow, slightly shaky: grandma"),
-        "vat": ("Mỹ Duyên", 5, 3.8, "", "any thing that talks: small and thin"),
+        "goy": Voice("A young Vietnamese woman with a warm, cheeky, slightly whiny voice, comedy cartoon acting, talking fast", 3, 246, 0, 4.5, "the host: warm, cheeky, a bit put out"),
+        "meo": Voice("A middle-aged man with a very low, gravelly, lazy, deadpan voice, sarcastic cartoon cat", 4, 124, -2, 3.6, "low, flat, in no hurry: a cat who has seen everything"),
+        "vit": Voice("A small high-pitched nasal cartoon duck voice, naive and overexcited, talking fast", 4, 262, 3, 4.5, "a small, nasal, trusting duck"),
+        "me": Voice("A Vietnamese mother in her late forties, brisk, bossy, a bit annoyed but loving, talking fast", 5, 250, -2, 4.5, "quick and brisk: mum with ten things to do"),
+        "ngoai": Voice("An old Vietnamese grandmother, about eighty, thin shaky raspy voice, sweet and insistent", 7, 179, 0, 3.6, "thin, sweet, never gives up: grandma"),
+        "vat": Voice("A grumpy old man with a thin, dry, nasal voice, a talking kitchen object that is tired of everything", 3, 143, 0, 3.7, "dry and tired of everything: any thing that talks"),
     },
     "B": {
-        "tam": ("Đức Trí", 0, 3.6, "", "the host's TikTok voice: calm, polite, dying inside"),
-        "sep": ("Adam", -2, 3.2, "", "the deepest voice, creaky and in no hurry: the boss"),
-        "ban": ("Thục Đoan", 0, 3.9, "", "bright and quick: a colleague or classmate"),
-        "pin": ("Kim Thanh", 5, 3.3, "", "tiny, thin and tired: a battery at 2%"),
-        "sac": ("Thái Sơn", 1, 3.8, "", "a salesman: clear, proud, a little too loud"),
-        "lap": ("Mỹ Duyên", -2, 3.6, "speaker", "through a laptop speaker"),
-        "phe": ("Thùy Dung", 0, 4.6, "", "the fastest talker: a coffee that believes in itself"),
-        "ghe": ("Thái Sơn", -4, 3.2, "", "heavy, creaky, slow"),
-        "nao": ("Đức Trí", 6, 4.0, "", "the boy's own voice, small"),
-        "vat": ("Mỹ Duyên", -4, 2.9, "old", "any other thing that talks: an old, tired household object"),
+        "tam": Voice("A young Vietnamese man in his twenties, soft, polite, tired and anxious, natural conversation", 4, 123, 0, 4.5, "the host: polite, tired, dying inside"),
+        "sep": Voice("A man in his fifties with a deep, resonant, pompous boss voice, unhurried", 4, 123, -3, 3.8, "deep and in no hurry: the boss, the teacher"),
+        "ban": Voice("A cheerful Vietnamese schoolgirl-like young woman, bright, clear, chatty, talking fast", 6, 264, 0, 4.5, "bright and quick: a colleague or classmate"),
+        "nao": Voice("A tiny squeaky know-it-all cartoon character voice, smug and quick", 3, 222, 3, 4.5, "small and smug: his own brain"),
+        "pin": Voice("A tiny, weak, exhausted high-pitched voice, out of breath, almost falling asleep", 2, 257, 3, 3.6, "tiny and out of breath: a battery at 2%"),
+        "sac": Voice("A confident male salesman in his thirties, loud, clear, proud, a bit cheesy", 2, 199, -3, 4.5, "a salesman: clear, proud, a little too loud"),
+        "lap": Voice("A calm, dry, sarcastic adult woman, flat and cool, like an office assistant", 4, 220, -1, 4.5, "cool and sarcastic, through a small loudspeaker"),
+        "phe": Voice("A hyperactive young woman who drank too much coffee, excited, breathless, talking very fast", 1, 285, 0, 4.9, "the fastest talker: a coffee that believes in itself"),
+        "ghe": Voice("A heavy old man with a deep, creaky, groaning voice, slow and suffering", 1, 122, -4, 3.5, "heavy, creaky, slow"),
+        "vat": Voice("An old woman with a hoarse, bored, complaining voice, a talking household object", 5, 179, 0, 3.7, "hoarse and bored: any other thing that talks"),
     },
 }
-HOW = {  # per line: pace, level (dB), colour
-    "fast": (1.18, 0, ""), "slow": (0.80, 0, ""), "loud": (1.05, 3.0, ""), "soft": (0.92, -3.5, ""), "phone": (1.0, 0, "phone"),
+HOW = {  # per line: pace, level (dB), colour, and what the actor is told when the storyboard has no `act`
+    "fast": (1.16, 0, "", "speaking fast"), "slow": (0.76, 0, "", "slow and deliberate"), "loud": (1.02, 3.0, "", "shouting"),
+    "soft": (0.92, -3.5, "", "quiet, almost whispering"), "phone": (1.0, 0, "phone", ""),
 }
 COLOUR = {
-    "old": "vibrato=f=5.2:d=0.10,equalizer=f=3200:t=q:w=1:g=-3",
-    "speaker": "highpass=f=320,lowpass=f=4800,equalizer=f=1500:t=q:w=1:g=4,chorus=0.8:0.9:11:0.25:0.3:1.6",
     "phone": "highpass=f=420,lowpass=f=3200,equalizer=f=1800:t=q:w=1:g=5",
+    "speaker": "highpass=f=320,lowpass=f=4800,equalizer=f=1500:t=q:w=1:g=4,chorus=0.8:0.9:11:0.25:0.3:1.6",
     "think": "aecho=0.85:0.55:38|61:0.22|0.13,lowpass=f=7500",
 }
+SPEAKER = {("B", "lap")}  # heard through a small loudspeaker
 
 
 class Garbled(Exception):
     """No clear take of a line: the storyboard needs other words."""
 
 
-def role(account: str, who: str) -> tuple:
+def role(account: str, who: str) -> Voice:
     return VOICES[account].get(who) or VOICES[account]["vat"]
+
+
+def acting(say: dict) -> str:
+    """What the actor is told about this line."""
+    return re.sub(r"[()\n]", " ", say.get("act") or HOW.get(say.get("how"), ("", 0, "", ""))[3]).strip()
 
 
 # ---------- the text ----------
@@ -87,7 +111,7 @@ def spoken(say: dict) -> str:
 
 
 def estimate(account: str, say: dict) -> dict:
-    rate = role(account, say["who"])[2] * HOW.get(say.get("how"), (1,))[0]
+    rate = 1.13 * role(account, say["who"]).pace * HOW.get(say.get("how"), (1,))[0]  # `pace` is the slowest allowed; 30 real lines were this much faster
     text = say.get("read") or say["text"]
     dur = syllables(text) / rate + 0.16 * len(re.findall(r"[,.!?…:]\s", text)) + 0.12
     n = len(say["text"].split())
@@ -174,7 +198,7 @@ class Worker:
     def __init__(self):
         root = config.root()
         exe = root / ".venv-voice" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
-        if not exe.exists() or not (root / "model-cache/whisper-small/model.bin").exists():
+        if not exe.exists() or not all((root / "model-cache" / f).exists() for f in ("whisper-small/model.bin", "voxcpm2/small.pt")):
             raise SystemExit("the voices are not installed: run scripts/setup-linux.sh")
         self.log = open(root / "model-cache/voice.log", "w")
         self.proc = subprocess.Popen([str(exe), str(Path(__file__).with_name("voice_worker.py"))], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
@@ -267,65 +291,103 @@ def forget(take: dict) -> None:
     Path(take["wav"]).with_suffix(".json").unlink(missing_ok=True)
 
 
+def clip(account: str, who: str) -> Path:
+    """The reference clip of a character's voice. Made once from its description: the same model, seed and machine give the
+    same voice again, but keep the file, because another version of the model may not."""
+    v = role(account, who)
+    path = config.root() / "model-cache/voices" / f"{hashlib.sha1(json.dumps([v.look, v.seed]).encode()).hexdigest()[:12]}.wav"
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(".new.wav")
+        worker()(say=FIRST_WORDS, style=v.look + ACCENT, seed=v.seed, steps=10, out=str(tmp))
+        tmp.replace(path)
+    return path
+
+
+def saved(say: dict, account: str) -> Path:
+    """Where the finished recording of a line lives; anything that changes its sound changes the name."""
+    v, how = role(account, say["who"]), say.get("how")
+    key = [6, spoken(say), say["text"], v.look, v.seed, v.semis, v.pace, HOW.get(how, ())[:3], acting(say), _colours(say, account)]
+    return config.root() / "model-cache/lines" / f"{hashlib.sha1(json.dumps(key, ensure_ascii=False).encode()).hexdigest()[:20]}.wav"
+
+
+def _colours(say, account):
+    return [c for c in ("speaker" if (account, say["who"]) in SPEAKER else "", HOW.get(say.get("how"), ("", 0, ""))[2], "think" if say.get("think") else "") if c]
+
+
 def _take(say: dict, account: str) -> dict:
-    preset, semis, rate, colour, _ = role(account, say["who"])
-    pace, gain, tint = HOW.get(say.get("how"), (1.0, 0.0, ""))
-    text = spoken(say)
-    chain = [c for c in (colour, tint, "think" if say.get("think") else "") if c]
-    key = hashlib.sha1(json.dumps([5, text, say["text"], preset, semis, rate, pace, gain, chain], ensure_ascii=False).encode()).hexdigest()[:20]
-    folder = config.root() / "model-cache/lines"
-    folder.mkdir(parents=True, exist_ok=True)
-    wav, meta = folder / f"{key}.wav", folder / f"{key}.json"
+    wav = saved(say, account)
+    meta = wav.with_suffix(".json")
     if wav.exists() and meta.exists():
         return {**json.loads(meta.read_text(encoding="utf-8")), "wav": str(wav)}
-    def finish(x, a, b):
-        """The raw take at this character's pitch, pace and colour."""
-        tempo = max(SLOWEST, min(1.45, rate * pace * max(0.2, b - a) / syllables(text)))
-        raw, done = folder / f"{key}.raw.wav", folder / f"{key}.fx.wav"
-        store(raw, x[max(0, int((a - 0.03) * RATE)):int((b + 0.06) * RATE)])
-        af = [f"rubberband=tempo={tempo:.4f}:pitch={2 ** (semis / 12):.5f}:pitchq=quality:transients=smooth"] + [COLOUR[c] for c in chain] + ["highpass=f=70"]
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw), "-af", ",".join(af), "-ar", str(RATE), "-ac", "1", "-c:a", "pcm_s16le", str(done)], check=True)
-        y = _level(load(done), gain)
-        raw.unlink()
-        done.unlink()
-        return y, tempo
-    best = _best_take(text, preset, folder / key, finish)
+    wav.parent.mkdir(parents=True, exist_ok=True)
+    text, best = spoken(say), _best_take(say, account, wav)
     if best["cer"] > MAX_CER:
         raise Garbled(f"garbled voice: {say['who']} should say {text!r}, the clearest of {best['takes']} takes sounds like {best['heard']!r}. "
-                         "Reword the line: at least three syllables, everyday words, no foreign words")
-    y, tempo = best["samples"], best["tempo"]
+                      "Reword the line: at least three syllables, everyday words, no foreign words")
+    y = best["samples"]
     store(wav, y)
     read = align(text.split(), best["words"], len(y) / RATE)
     shown = say["text"].split()  # when the screen says something else than the voice, spread the words over the same time
     words = read if len(shown) == len(read) else [(read[min(len(read) - 1, k * len(read) // len(shown))][0], read[min(len(read) - 1, k * len(read) // len(shown))][1])
                                                   for k in range(len(shown))]
-    take = {"who": say["who"], "text": text, "heard": best["heard"], "cer": round(best["cer"], 3), "takes": best["takes"], "tempo": round(tempo, 2),
+    take = {"who": say["who"], "text": text, "heard": best["heard"], "cer": round(best["cer"], 3), "takes": best["takes"], "tempo": round(best["tempo"], 2),
             "rate": round(syllables(text) / (len(y) / RATE), 2), "dur": round(len(y) / RATE, 3), "words": [(round(s, 3), round(e, 3)) for s, e in words], "env": mouth(y)}
     meta.write_text(json.dumps(take, ensure_ascii=False), encoding="utf-8")
     return {**take, "wav": str(wav)}
 
 
-def _best_take(text, preset, stem, finish) -> dict:
+def _best_take(say, account, wav) -> dict:
     """Every take is heard the way it will be used, pitch and colour included: a clear raw take can blur on the way."""
     import numpy as np
-    raw, heard_wav, best = stem.with_suffix(".say.wav"), stem.with_suffix(".hear.wav"), None
+    v, text = role(account, say["who"]), spoken(say)
+    pace, gain = HOW.get(say.get("how"), (1.0, 0.0))[:2]
+    filters = [COLOUR[c] for c in _colours(say, account)] + ["highpass=f=70"]
+    raw, done, heard_wav, best = wav.with_suffix(".say.wav"), wav.with_suffix(".fx.wav"), wav.with_suffix(".hear.wav"), None
     for n in range(1, TAKES + 1):
-        worker()(say=text, voice=preset, out=str(raw))
+        worker()(say=text, voice=str(clip(account, say["who"])), style=acting(say), seed=random.randrange(2 ** 31), out=str(raw))
         x = load(raw)
         a, b = speech_span(x)
-        y, tempo = finish(x, a, b)
+        natural = syllables(text) / max(0.05, b - a)
+        tempo = max(1.0, min(FASTEST, v.pace * pace / natural))
+        x = x[max(0, int((a - 0.03) * RATE)):int((b + 0.06) * RATE)]
+        store(raw, x)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw), "-af", ",".join(
+            [f"rubberband=tempo={tempo:.4f}:pitch={2 ** (v.semis / 12):.5f}:pitchq=quality:transients=smooth"] + filters),
+            "-ar", str(RATE), "-ac", "1", "-c:a", "pcm_s16le", str(done)], check=True)
+        y = _level(load(done), gain)
         store(heard_wav, np.concatenate([np.zeros(RATE // 2, np.float32), y, np.zeros(RATE // 2, np.float32)]))  # it mishears clips without air
         r = worker()(hear=str(heard_wav))
-        pace = syllables(text) / max(0.05, b - a)
-        score = cer(text, r["text"]) + (0.5 if not 1.1 < pace < 8 else 0)  # far too fast or slow: words swallowed or babble added
-        if best is None or score < best["cer"]:
-            best = {"cer": score, "heard": r["text"], "words": [[w, max(0.0, s - 0.5), max(0.0, e - 0.5)] for w, s, e in r["words"]], "samples": y, "tempo": tempo}
-        best["takes"] = n
-        if best["cer"] <= CLEAR:
+        cer_ = cer(text, r["text"]) + (0.5 if not 1.5 < natural < 8.5 else 0)  # far too fast or slow: words swallowed or babble added
+        hz = pitch(x)
+        away = abs(12 * math.log2(hz / v.hz)) if hz else 6.0
+        score = cer_ + 0.02 * max(0.0, away - 2)
+        clearest = min(cer_, best["clearest"]) if best else cer_
+        if best is None or score < best["score"]:
+            best = {"cer": cer_, "score": score, "heard": r["text"], "words": [[w, max(0.0, s - 0.5), max(0.0, e - 0.5)] for w, s, e in r["words"]], "samples": y, "tempo": tempo}
+        best.update(takes=n, clearest=clearest)
+        if n >= LEAST and clearest <= CLEAR:
             break
-    raw.unlink(missing_ok=True)
-    heard_wav.unlink(missing_ok=True)
+    for f in (raw, done, heard_wav):
+        f.unlink(missing_ok=True)
     return best
+
+
+def pitch(x) -> float:
+    """The middle pitch of a clip in Hz, 0 when nothing in it has one."""
+    import numpy as np
+    y = x[::6] - x.mean()
+    hz, n, found = RATE // 6, 400, []
+    loud = np.sqrt((y ** 2).mean()) * 0.5
+    for i in range(0, len(y) - n * 2, 160):
+        s = y[i:i + n * 2]
+        if np.sqrt((s ** 2).mean()) < loud:
+            continue
+        c = np.correlate(s, s, "full")[len(s) - 1:]
+        lag = hz // 500 + int(c[hz // 500:hz // 65].argmax())
+        if c[lag] > 0.5 * c[0]:
+            found.append(hz / lag)
+    return float(np.median(found)) if found else 0.0
 
 
 def _level(x, gain_db):
