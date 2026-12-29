@@ -2,6 +2,7 @@
 import argparse
 import copy
 import json
+import re
 import shutil
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -19,6 +20,12 @@ AT = datetime(2027, 1, 5, 5, 0, tzinfo=timezone.utc)  # 12:00 in Vietnam
 def repo(tmp_path, monkeypatch):
     root = tmp_path / "Meta"
     shutil.copytree(REPO / "config", root / "config")
+    settings = root / "config" / "meta.yaml"  # the 2D cartoons are switched off, not removed: switch them on instead of the stories
+    text = settings.read_text(encoding="utf-8")
+    for name, share in (("chuyennha", 0), ("chuyenlam", 0), ("noithiet", 2), ("votri", 1), ("pov", 2), ("hopkin", 1)):
+        text, n = re.subn(rf"(\n      {name}:[^\n]*\n        name: [^\n]*\n        share: )\d", rf"\g<1>{share}", text)
+        assert n == 1
+    settings.write_text(text, encoding="utf-8")
     shutil.copytree(REPO / "prompts", root / "prompts")
     monkeypatch.setenv("META_ROOT", str(root))
     monkeypatch.setattr(config, "now", lambda: AT)
@@ -143,7 +150,7 @@ def test_write_job_shows_formats_kit_and_follows_shares(repo):
 def test_video_waits_until_hosted_then_publishes_as_video(repo, monkeypatch):
     pid = approve()
     assert posts.due(posts.load(), "A", AT) is None  # the cloud cannot render it
-    monkeypatch.setattr(quality, "make", lambda v, account, out: ([], {"lufs": -14.1}))
+    monkeypatch.setattr(quality, "make", lambda v, account, out, until=None: ([], {"lufs": -14.1}))
     monkeypatch.setattr(media, "repo", lambda: repo / "media")
     monkeypatch.setattr(media, "prune", lambda: 0)
     monkeypatch.setattr(media, "host", lambda path: "https://cdn/" + path.name)
@@ -216,7 +223,7 @@ def test_numbers_are_frozen_at_48h_without_our_own_reply(repo, monkeypatch):
 
 def test_refused_video_goes_back_once_then_is_dropped(repo, monkeypatch):
     pid = approve()
-    monkeypatch.setattr(quality, "make", lambda v, account, out: (["loudness -29 LUFS"], {"lufs": -29}))
+    monkeypatch.setattr(quality, "make", lambda v, account, out, until=None: (["loudness -29 LUFS"], {"lufs": -29}))
     monkeypatch.setattr(media, "repo", lambda: repo / "media")
     monkeypatch.setattr(media, "prune", lambda: 0)
     monkeypatch.setattr(media, "host", lambda path: pytest.fail("a refused video was hosted"))

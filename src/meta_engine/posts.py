@@ -10,7 +10,7 @@ import json
 import re
 from datetime import datetime, timedelta
 
-from . import config, ideas, quality, video
+from . import config, ideas, quality, story, video
 
 MAX_CHARS = 500  # Threads hard limit per post
 CARD_CHARS = 160  # beyond this the card text gets too small to read in the feed
@@ -135,6 +135,8 @@ def check_format(account: str, p: dict, where: str) -> None:
     if bool(f.get("video")) != bool(p.get("video")):
         raise ValueError(f"{where} " + ("needs a video storyboard" if f.get("video") else "must not have a video") + f" ({name})")
     if p.get("video"):
+        if bool(f.get("story")) != story.is_story(p["video"]):
+            raise ValueError(f'{where}.video ' + ('must be a story: {"style": "story", ...}' if f.get('story') else 'must not be a story') + f' ({name})')
         video.check(p["video"], account, where, *f.get("secs", (5, 20)))
     if f.get("card") == "required" and not p.get("card"):
         raise ValueError(f"{where} needs a card ({name})")
@@ -312,6 +314,14 @@ def expire_stale(posts: list[dict]) -> int:
             p["state"] = "expired"
             n += 1
     return n
+
+
+def render_order(posts: list[dict]) -> list[dict]:
+    """Queued posts in the order to make them: the accounts take turns, whatever expires first goes first."""
+    rows = {}
+    for p in sorted((p for p in posts if p["state"] in ("approved", "pending")), key=lambda p: (_expires(p), p["created"])):
+        rows.setdefault(p["account"], []).append(p)
+    return [q[i] for i in range(max(map(len, rows.values()), default=0)) for q in rows.values() if i < len(q)]
 
 
 def can_go_out(p: dict) -> bool:

@@ -1,0 +1,416 @@
+{
+ "format": "chuyenlam",
+ "topic": "Cả văn phòng có một cây dù",
+ "category": "office",
+ "why_now": "gửi cho đứa bạn hay đi ké dù",
+ "video": {
+  "style": "story",
+  "title": "cây dù đủ che một người",
+  "shots": [
+   {
+    "say": "Trời mưa, cả văn phòng có mình mình đem dù.",
+    "place": "vanphong",
+    "time": "day",
+    "cam": "close:tam",
+    "cam_move": "push",
+    "music": "boast",
+    "sfx": [
+     "rain"
+    ],
+    "actors": [
+     {
+      "who": "tam",
+      "mood": "smug",
+      "pose": "hip"
+     }
+    ]
+   },
+   {
+    "say": "Cây dù nhỏ xíu, đủ che một người.",
+    "cam": "prop:du",
+    "cam_move": "push",
+    "actors": [],
+    "props": [
+     {
+      "what": "du",
+      "at": "right",
+      "state": "mo",
+      "size": 0.8,
+      "move": "pop"
+     }
+    ]
+   },
+   {
+    "say": "Bạn mình hỏi:",
+    "cam": "wide",
+    "cam_move": "push",
+    "music": "sneaky",
+    "actors": [
+     {
+      "who": "tam",
+      "at": "left",
+      "look": "right",
+      "mood": "smug"
+     },
+     {
+      "who": "ban",
+      "at": "right",
+      "mood": "happy",
+      "pose": "wave",
+      "look": "left",
+      "move": "walk_in"
+     }
+    ],
+    "props": []
+   },
+   {
+    "say": "cho mình đi ké nha?",
+    "quote": "ban",
+    "cam": "close:ban",
+    "cam_move": "push",
+    "actors": [
+     {
+      "who": "tam",
+      "at": "left"
+     },
+     {
+      "who": "ban",
+      "at": "right",
+      "mood": "plead",
+      "pose": "pray"
+     }
+    ]
+   },
+   {
+    "say": "Mình nói: dạ được ạ.",
+    "cam": "mid:tam",
+    "cam_move": "still",
+    "actors": [
+     {
+      "who": "tam",
+      "at": "left",
+      "mood": "calm",
+      "pose": "down"
+     },
+     {
+      "who": "ban",
+      "at": "right",
+      "mood": "happy"
+     }
+    ],
+    "hold": 0.35
+   },
+   {
+    "say": "Mới ra tới đường, sếp chạy theo.",
+    "place": "duong",
+    "rain": true,
+    "cam": "wide",
+    "cam_move": "pull",
+    "music": "chaos",
+    "actors": [
+     {
+      "who": "tam",
+      "at": "center",
+      "mood": "shock",
+      "look": "right",
+      "pose": "hold",
+      "holds": "du",
+      "holds_state": "mo"
+     },
+     {
+      "who": "ban",
+      "at": "left",
+      "mood": "happy"
+     },
+     {
+      "who": "sep",
+      "at": "right",
+      "mood": "panic",
+      "move": "walk_in",
+      "look": "left"
+     }
+    ],
+    "props": []
+   },
+   {
+    "say": "Sếp nói: cho anh ké chút, có ba bước à.",
+    "quote": "sep",
+    "cam": "mid:sep",
+    "cam_move": "push",
+    "actors": [
+     {
+      "who": "tam",
+      "at": "center",
+      "mood": "calm"
+     },
+     {
+      "who": "ban",
+      "at": "left"
+     },
+     {
+      "who": "sep",
+      "at": "right",
+      "mood": "plead",
+      "pose": "pray"
+     }
+    ]
+   },
+   {
+    "say": "Mình lại nói: dạ được ạ.",
+    "cam": "close:tam",
+    "cam_move": "still",
+    "music": "sneaky",
+    "actors": [
+     {
+      "who": "tam",
+      "at": "center",
+      "mood": "tired",
+      "pose": "down"
+     },
+     {
+      "who": "ban",
+      "at": "left"
+     },
+     {
+      "who": "sep",
+      "at": "right",
+      "mood": "happy"
+     }
+    ],
+    "hold": 0.4
+   },
+   {
+    "say": "Dù che bạn mình. Dù che sếp.",
+    "cam": "high",
+    "cam_move": "right",
+    "actors": [
+     {
+      "who": "ban",
+      "at": "left",
+      "mood": "happy",
+      "holds": "du",
+      "holds_state": "mo"
+     },
+     {
+      "who": "sep",
+      "at": "far_left",
+      "mood": "happy",
+      "pose": "up"
+     },
+     {
+      "who": "tam",
+      "at": "right",
+      "mood": "sad",
+      "holds": "",
+      "look": "left"
+     }
+    ]
+   },
+   {
+    "say": "Còn mình che bằng niềm tin.",
+    "cam": "low:tam",
+    "cam_move": "push",
+    "music": "sad",
+    "actors": [
+     {
+      "who": "tam",
+      "at": "center",
+      "mood": "cry",
+      "look": "up",
+      "move": "shake"
+     }
+    ],
+    "hold": 0.5
+   },
+   {
+    "say": "Tới quán ăn, hai người kia khô queo.",
+    "place": "quan",
+    "cam": "wide",
+    "cam_move": "push",
+    "music": "happy",
+    "actors": [
+     {
+      "who": "ban",
+      "at": "left",
+      "mood": "happy",
+      "pose": "wave"
+     },
+     {
+      "who": "sep",
+      "at": "right",
+      "mood": "happy",
+      "pose": "hip"
+     }
+    ],
+    "props": []
+   },
+   {
+    "say": "Mình thì y như mới đi bơi về.",
+    "cam": "mid:tam",
+    "cam_move": "push",
+    "sfx": [
+     "melt"
+    ],
+    "actors": [
+     {
+      "who": "tam",
+      "mood": "tired",
+      "move": "shake"
+     }
+    ],
+    "hold": 0.4
+   },
+   {
+    "say": "Sếp kêu một tô phở, đẩy qua cho mình.",
+    "table": true,
+    "cam": "prop:mi",
+    "cam_move": "push",
+    "music": "warm",
+    "actors": [
+     {
+      "who": "tam",
+      "at": "left",
+      "mood": "shock",
+      "look": "right"
+     },
+     {
+      "who": "sep",
+      "at": "right",
+      "mood": "calm",
+      "pose": "palm",
+      "look": "left"
+     }
+    ],
+    "props": [
+     {
+      "what": "mi",
+      "at": "center",
+      "on": "table",
+      "size": 0.8,
+      "move": "pop"
+     }
+    ]
+   },
+   {
+    "say": "Sếp nói: ăn cho ấm đi, bữa nay anh bao.",
+    "quote": "sep",
+    "cam": "close:sep",
+    "cam_move": "push",
+    "actors": [
+     {
+      "who": "tam",
+      "at": "left",
+      "mood": "plead",
+      "look": "right"
+     },
+     {
+      "who": "sep",
+      "at": "right",
+      "mood": "happy",
+      "look": "left"
+     }
+    ],
+    "hold": 0.4
+   },
+   {
+    "say": "Tự nhiên mình hết thấy lạnh.",
+    "cam": "mid:tam",
+    "cam_move": "push",
+    "actors": [
+     {
+      "who": "tam",
+      "at": "center",
+      "mood": "happy",
+      "pose": "eat"
+     }
+    ],
+    "hold": 0.5,
+    "props": [
+     {
+      "what": "mi",
+      "at": "right",
+      "on": "table",
+      "size": 0.8
+     }
+    ]
+   },
+   {
+    "say": "Ăn xong trời tạnh, ai về nhà nấy.",
+    "place": "duong",
+    "time": "night",
+    "cam": "mid:tam",
+    "cam_move": "left",
+    "music": "night",
+    "actors": [
+     {
+      "who": "tam",
+      "mood": "happy",
+      "pose": "wave",
+      "move": "hop"
+     }
+    ],
+    "props": []
+   },
+   {
+    "say": "Nằm xuống giường mình mới nhớ:",
+    "place": "phongngu",
+    "cam": "close:tam",
+    "cam_move": "push",
+    "music": "stop",
+    "actors": [
+     {
+      "who": "tam",
+      "mood": "shock",
+      "look": "up"
+     }
+    ],
+    "props": []
+   },
+   {
+    "say": "cây dù còn để ở quán.",
+    "place": "quan",
+    "time": "night",
+    "cam": "prop:du",
+    "cam_move": "push",
+    "sfx": [
+     "crickets"
+    ],
+    "actors": [],
+    "props": [
+     {
+      "what": "du",
+      "at": "center",
+      "state": "mo",
+      "size": 0.9
+     }
+    ],
+    "hold": 0.5
+   },
+   {
+    "say": "Mà thôi, chắc mai trời nắng.",
+    "place": "phongngu",
+    "time": "night",
+    "cam": "mid:tam",
+    "cam_move": "still",
+    "sfx": [
+     "rain"
+    ],
+    "actors": [
+     {
+      "who": "tam",
+      "mood": "smug",
+      "pose": "shrug"
+     }
+    ],
+    "props": []
+   }
+  ]
+ },
+ "text": "cơ quan nào cũng có một cây dù và mười người đi ké",
+ "card": "",
+ "topic_tag": "Đi làm",
+ "poll": [],
+ "quote_post_id": "",
+ "reply": "cây dù đó tới giờ vẫn ở quán, chắc nó cũng có việc làm rồi",
+ "sources": []
+}
