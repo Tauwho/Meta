@@ -31,6 +31,7 @@ git clone https://github.com/Tauwho/meta-media.git media   # public image hostin
 |---|---|
 | `meta trends` | today's trend signals |
 | `meta agent next / submit <id> / abandon <id>` | job protocol for the scheduled Claude session (`docs/AGENT_RUN.md`) |
+| `meta ideas [board.csv]`, `meta scores` | take over the ideas people approved; list the AI reviewer's scorecards |
 | `meta queue` | drafts, pending and approved posts with their text and sources |
 | `meta approve <id...>\|all`, `meta reject <id...>` | your gate |
 | `meta publish [--dry-run]` | at most one due post per active account |
@@ -58,5 +59,6 @@ git clone https://github.com/Tauwho/meta-media.git media   # public image hostin
 | `src/meta_engine/metrics.py` | fair numbers: same age for every post, our own reply removed |
 | `src/meta_engine/card.py`, `media.py` | text-card renderer (4:5, Segoe UI) and public hosting via `media/` |
 | `data/posts.jsonl` | every post with state, sources, review, Threads ids and insights |
+| `docs/WORKFLOW.md`, `docs/SCORECARD.md` | how ideas are chosen, how a cartoon is scored, when to stop a post |
 | `docs/POLICY.md` | what the engine must never post, and why |
 | `.env` | app id/secret and per-account tokens (gitignored) |

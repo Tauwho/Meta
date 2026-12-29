@@ -15,7 +15,7 @@ import json
 from datetime import date, timedelta
 from pathlib import Path
 
-from . import config, metrics, posts, props, sound, stage, trends, video, voice
+from . import config, ideas, metrics, posts, props, sound, stage, trends, video, voice
 
 
 def jobs_dir() -> Path:
@@ -136,6 +136,12 @@ def _ideas(account: str) -> str:
     return f.read_text(encoding="utf-8").strip() if f.exists() else "(none)"
 
 
+def _scorecard() -> str:
+    """The card people score with, so the reviewer and they use the same words."""
+    f = config.root() / "docs" / "SCORECARD.md"
+    return f.read_text(encoding="utf-8").strip() if f.exists() else "(none)"
+
+
 def plan() -> dict | None:
     """The next job as {stage, account, prompt, web}, or None."""
     all_posts = posts.load()
@@ -152,7 +158,7 @@ def plan() -> dict | None:
         return {"stage": "review", "account": account, "web": True, "prompt": config.prompt(
             "review", account=account, persona=acc["persona"], min_score=config.settings()["review"]["min_score"],
             drafts=json.dumps(view, ensure_ascii=False, indent=2), recent=_recent(all_posts, account),
-            others=_others(all_posts, account), kit=_kit(account), stills=_stills(batch),
+            others=_others(all_posts, account), kit=_kit(account), stills=_stills(batch), scorecard=_scorecard(),
             formats=_format_guide(account, [p.get("format", "") for p in batch], examples=False))}
     cad = config.settings()["cadence"]
     def ready_count(account):
@@ -172,6 +178,7 @@ def plan() -> dict | None:
             now_vn=config.now().astimezone(config.VN).strftime("%A %d %B %Y, %H:%M"),
             signals=trends.render(trends.collect(account)), recent=_recent(all_posts, account),
             others=_others(all_posts, account), season=_season(account), kit=_kit(account), ideas=_ideas(account),
+            approved=ideas.for_prompt(all_posts, account, assigned, _season(account)),
             assignment=counts or "your choice", formats=_format_guide(account, assigned, examples=True),
             performance=metrics.summary(all_posts, account))}
     return None

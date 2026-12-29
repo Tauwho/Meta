@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from meta_engine import agent, cli, config, media, metrics, posts, quality, threads, trends, video
+from meta_engine import agent, cli, config, ideas, media, metrics, posts, quality, threads, trends, video
 
 REPO = Path(__file__).resolve().parents[1]
 SAMPLES = {a: json.loads((REPO / "samples" / f"{a}.json").read_text(encoding="utf-8"))["posts"] for a in "AB"}
@@ -227,3 +227,48 @@ def test_old_voiceless_videos_never_go_out(repo, monkeypatch):
     with pytest.raises(SystemExit, match="voiceless"):
         cli.cmd_cards(None)
     assert posts.load()[0]["state"] == "rejected"
+
+
+BOARD = ("Fill in the yellow columns,,,,,,,,,,,,\n"
+         "ID,Engine,Account,Format,Season,Idea,Send it to,\"Source to open, or note\",Who decides,Decision,Better title or first line,Used in video,Status\n"
+         "TH-A01,Threads,@goycoon,votri,,vô phòng rồi quên,PRIVATE NAME,PRIVATE NOTE,PRIVATE PERSON,Yes,\"Ủa, vô đây chi?\",,Approved\n"
+         "TH-A02,Threads,@goycoon,noithiet,Tết,ăn miếng thôi,,,x,Yes,,,Approved\n"
+         "TH-A03,Threads,@goycoon,votri,,không ai chọn,,,x,No,,,Dropped\n"
+         "TH-A04,Threads,@goycoon,pov,,sai định dạng,,,x,Yes,,,Approved\n"
+         "TT-A01,TikTok,@goycoon,list,,của TikTok,,,x,Yes,,,Approved\n")
+
+
+def test_approved_ideas_reach_the_writer_and_are_used_once(repo):
+    (repo / "board.csv").write_text(BOARD, encoding="utf-8")
+    kept, problems = ideas.import_csv(repo / "board.csv")
+    assert kept == 2 and len(problems) == 1 and "TH-A04" in problems[0]
+    assert "PRIVATE" not in (repo / "data" / "ideas.jsonl").read_text(encoding="utf-8")  # the repo is public
+    both = ["votri", "noithiet"]
+    text = ideas.for_prompt([], "A", both, "- Tết Đinh Mùi")
+    assert "[TH-A01] `votri` vô phòng rồi quên | first line a person wrote: Ủa, vô đây chi?" in text and "TH-A02" in text
+    assert "TH-A02" not in ideas.for_prompt([], "A", both, "(nothing special)")  # Tết ideas only in the Tết season
+    assert ideas.for_prompt([], "B", ["pov"], "").startswith("(none")
+    job = agent.plan()
+    assert job["stage"] == "write" and "[TH-A01]" in job["prompt"] and "$approved" not in job["prompt"]
+    one, two = posts.add_drafts("A", {"posts": [sample(topic="một", idea_id="TH-A01"), sample(topic="hai", idea_id="TH-A01")]})
+    got = {p["id"]: p for p in posts.load()}
+    assert (got[one]["idea_by"], got[one]["idea_id"]) == ("person", "TH-A01")
+    assert got[two]["idea_by"] == "ai" and "idea_id" not in got[two]  # one idea, one post
+    assert [x["id"] for x in ideas.waiting(posts.load(), "A")] == ["TH-A02"]
+    lost = [{**got[one], "state": "rejected"}]
+    assert ideas.used(lost) == {} and ideas.used(lost * 2) == {"TH-A01": "rejected twice"}
+
+
+def test_scorecard_is_recorded_and_decides_nothing(repo):
+    shutil.copytree(REPO / "docs", repo / "docs")
+    a, b, c = posts.add_drafts("A", {"posts": [sample(topic=t) for t in ("một", "hai", "ba")]})
+    prompt = agent.plan()["prompt"]
+    assert "Reason to share" in prompt and "$scorecard" not in prompt
+    bad, good = dict.fromkeys(posts.CARD, 1), {**dict.fromkeys(posts.CARD, 2), "share": 3, "accuracy": 3}
+    posts.apply_reviews({"reviews": [{"id": a, "verdict": "pass", "score": 8, "card_scores": bad, "rank": 3},
+                                     {"id": b, "verdict": "pass", "score": 5, "card_scores": good, "rank": 1},
+                                     {"id": c, "verdict": "pass", "score": 8, "card_scores": {"hook": 9}}]})
+    got = {p["id"]: p for p in posts.load()}
+    assert (got[a]["state"], got[a]["review"]["card_ok"], got[a]["review"]["rank"]) == ("approved", False, 3)
+    assert (got[b]["state"], got[b]["review"]["card_ok"], got[b]["review"]["card_total"]) == ("rejected", True, 16)
+    assert got[c]["state"] == "approved" and "card" not in got[c]["review"]

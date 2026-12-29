@@ -51,13 +51,20 @@ $others
    - "fix": you rewrote something. Always give the full `text`, plus whatever else changed. The checked rules still apply: the code refuses a fix that breaks them. No links in text.
    - "reject": give the reason.
 
+8. `card_scores`: score every draft, rejected ones too, with the scorecard below: 1, 2 or 3 per row, the lower one when you hesitate. Judge `narration` from the lines read aloud. `rank`: compare the drafts of this batch with each other, 1 = the one you would post if you could post only one; no ties. Most drafts are not a 3 on hook. The card and the rank do not change `score` or `verdict`.
+
+## Scorecard
+
+$scorecard
+
 ## Output
 
 Only this JSON object, one review per draft id:
 
 {"reviews": [
   {"id": "draft id", "verdict": "pass | fix | reject", "score": 1-10,
-   "reason": "one line, naming what you checked",
+   "reason": "one line, naming what you checked", "rank": 1,
+   "card_scores": {"hook": 2, "clarity": 3, "pace": 2, "narration": 2, "share": 2, "originality": 2, "accuracy": 3},
    "text": "full caption (only for fix)",
    "video": {"title": "...", "shots": ["the full corrected storyboard (optional, only for fix)"]},
    "reply": "rewritten reply (optional, only for fix)",
