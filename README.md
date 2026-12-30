@@ -1,6 +1,8 @@
 # Meta engine
 
-Narrated 3D stories (28-60 seconds, [docs/STORIES.md](docs/STORIES.md)) for two Vietnamese Threads accounts, drawn, filmed and mixed by our own code on one laptop: @goycoon (home, food, family, sleep, a cat) and @comtumb (work, class, talking gadgets). A scheduled Claude Code task (on a Claude subscription, no API key) writes storyboards, reviews them, renders them and publishes through the official Threads API.
+**Start here:** posting times and roles are in [docs/WORKFLOW.md](docs/WORKFLOW.md); your own tasks, step by step, in [docs/TASKS.md](docs/TASKS.md).
+
+Narrated 3D stories (28-60 seconds, [docs/STORIES.md](docs/STORIES.md)) for two Vietnamese Threads accounts, drawn, filmed and mixed by our own code on one laptop: @goycoon (home, food, family, sleep, a cat) and @comtumb (work, class, talking gadgets). A scheduled Claude Code task (on a Claude subscription, no API key) writes storyboards, reviews them, renders them and publishes through the official Threads and Instagram APIs. The two Facebook Pages get short film reviews ([docs/FACEBOOK_RUN.md](docs/FACEBOOK_RUN.md)).
 
 ```
 themes (VN news RSS) + season + past numbers + topics already used here, on the other account and on TikTok
@@ -62,6 +64,6 @@ git clone https://github.com/Tauwho/meta-media.git media   # public image hostin
 | `src/meta_engine/metrics.py` | fair numbers: same age for every post, our own reply removed |
 | `src/meta_engine/card.py`, `media.py` | text-card renderer (4:5, Segoe UI) and public hosting via `media/` |
 | `data/posts.jsonl` | every post with state, sources, review, Threads ids and insights |
-| `docs/WORKFLOW.md`, `docs/SCORECARD.md` | how ideas are chosen, how a cartoon is scored, when to stop a post |
+| `docs/WORKFLOW.md`, `docs/TASKS.md`, `docs/SCORECARD.md` | schedule and roles, when to stop a post; each person's tasks; how a video is scored |
 | `docs/POLICY.md` | what the engine must never post, and why |
 | `.env` | app id/secret and per-account tokens (gitignored) |

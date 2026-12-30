@@ -1,18 +1,44 @@
 # How the content is decided
 
-People choose the ideas and score a small weekly sample. The AI drafts and checks every post. Nobody scores their own work. **No post waits for an answer from the team** (owner, 30 December 2026): not on Threads, Instagram or Facebook.
+People choose the ideas and score a small weekly sample. The AI drafts and checks every post. Nobody scores videos from ideas they chose, except two shared ones a week that both score, to compare. **No post waits for an answer from the team** (owner, 30 December 2026): not on Threads, Instagram or Facebook.
+
+## Schedule
+
+Last checked: 30 December 2026. Vietnam time.
+
+| What | When | Decided in |
+|---|---|---|
+| Threads, @goycoon and @comtumb: 2 posts a day each | One between 05:00 and 08:00, one between 12:00 and 14:00 | `cadence.slots_vn` in `config/meta.yaml` |
+| Instagram, the same two accounts: the same videos as Reels | Right after Threads | `instagram` in `config/meta.yaml` |
+| Facebook, the Goycoon and Comtumb Pages: 1 film review a day each | 12:00 | `facebook.post_at` in `config/meta.yaml`; Facebook publishes it by itself |
+| Run that makes the Threads and Instagram stories | 22:00, every day | Scheduled task `threads-engine` on dngvmnh's laptop; what it does: [SCHEDULED_RUN.md](SCHEDULED_RUN.md) |
+| Run that makes and schedules the film reviews | 13:00, every day | Scheduled task `facebook-engine`; what it does: [FACEBOOK_RUN.md](FACEBOOK_RUN.md) |
+
+Threads and Instagram are published from GitHub ([publish.yml](../.github/workflows/publish.yml)), so they go out while the laptop is off. Cartoons made before 29 December 2026, 18:00 go out first, 4.5 hours apart and outside these windows; when an account has none left it keeps to the windows (`cadence.finish_first`). The runs start only while the laptop is awake and the Claude app is open. What is waiting now: `meta queue` and `meta film list`.
+
+## Who does what
+
+| Who | Owns | Does not own |
+|---|---|---|
+| **dngvmnh** | The engines, the laptop, accounts and keys; rendering and posting; every stop; the yes to a film and its rights record; bringing the chosen ideas to the engines; the weekly sample and numbers | Choosing the content, scoring it |
+| **Dat** (`phatdat220707`) | TikTok: ideas, first lines, writing rules. YouTube: topics, scripts, facts, titles, comments. Scores the Threads sample and the YouTube videos | Scoring TikTok, rendering, posting |
+| **Nhan** (`NhanVoNguynThnh`) | Threads and Instagram: ideas. YouTube: pictures, thumbnails, the choice of title and thumbnail pair, reading the script. Scores the TikTok sample and the YouTube videos | Scoring Threads, rendering, posting |
+| **baofrovn** | Role not decided yet | |
+| **AI runs** on the laptop | Drafts, a separate check of every script, rendering, scheduling, the report | A person's choice, score or stop |
+
+What each person has to do, step by step: [TASKS.md](TASKS.md).
 
 ## The week
 
-1. **Ideas.** The content owner says Yes or No to the ideas on the team's board, and may write a better first line.
-2. **Copy them here.** Export the board's ideas as CSV, then `meta ideas <file.csv>`, commit `data/ideas.jsonl`, push. Only the ID, account, format, season, idea and first line are copied, because this repo is public.
-3. **Every night** the run writes the approved ideas first, then uses `prompts/ideas/` and its own. If nobody chose anything, it works as before.
-4. **Sample.** Someone else scores about 7 cartoons with `docs/SCORECARD.md`, without looking at the numbers first: the best, the worst and the rest at random, every format included. `meta scores` lists the AI's own scorecards for the last 7 days.
+1. **Monday before 16:00, Nhan:** says Yes or No to the Threads ideas on the team's board, and may write a better first line ([M1](TASKS.md#m1-choose-the-threads-ideas)).
+2. **Monday before 17:30, dngvmnh:** exports the board's ideas as CSV, then `meta ideas <file.csv>`, commits `data/ideas.jsonl`, pushes. An idea in a format that is switched off is told in the account's live one. Only the ID, account, format, season, idea and first line are copied, because this repo is public.
+3. **Every day** the run writes the approved ideas first, then uses `prompts/ideas/` and its own. If nobody chose anything, it works as before.
+4. **Sample.** dngvmnh picks it on Sunday; on Monday before 16:00 Dat scores 7 videos, and Dat and Nhan both score one shared one, with `docs/SCORECARD.md`, without looking at the numbers first: the best, the worst and the rest at random, every format included. `meta scores` lists the AI's own scorecards for the last 7 days.
 5. **Learn.** One thing to repeat, one to stop, one to test. The next ideas follow it.
 
 ## Stop a post
 
-`meta reject <id>`, then commit and push: the publisher only sees what is pushed. If it is already public, `meta delete <id>` removes it for good, and the Instagram copy has to be deleted in the app. Do it for any of these:
+Anybody on the team asks for it; dngvmnh does it ([M3](TASKS.md#m3-stop-a-post-on-threads-instagram-or-facebook)). `meta reject <id>`, then commit and push: the publisher only sees what is pushed. If it is already public, `meta delete <id>` removes it for good, and the Instagram copy has to be deleted in the app. Do it for any of these:
 
 1. A wrong, invented or unsourced claim
 2. Advice that could cost someone money, health or safety
@@ -28,10 +54,10 @@ A low score alone never takes a post down.
 
 Goycoon and Comtumb each have a Page with short film reviews (owner, 29 December 2026). A [daily run](FACEBOOK_RUN.md) on the laptop makes and posts them, and people decide in the same places as for Threads:
 
-1. **Pick.** The content owner of the matching Threads account says Yes or No to films, as with ideas. No answer: the run goes on with the films dngvmnh approved.
-2. **Rights.** The run fills in a rights record (`docs/POLICY.md`). dngvmnh approves it; a Yes to the film does not replace that.
+1. **Pick.** The run proposes films, first of all ones whose real pictures we may show (owner, 30 December 2026). It lists them in its report; a wish from Dat or Nhan goes to dngvmnh by message.
+2. **Rights.** The run fills in a rights record (`docs/POLICY.md`). dngvmnh approves it ([M2](TASKS.md#m2-approve-a-film-and-its-rights-record)); a Yes to the film does not replace that.
 3. **Make and post.** The run writes, reviews in a separate job, records, edits, checks and posts: at most one a day per Page.
-4. **Sample.** Film reviews are part of the weekly sample and use the same scorecard. Scores hold nothing.
+4. **Sample.** Not part of the weekly sample yet. Who scores one uses the same scorecard; scores hold nothing.
 5. **Stop.** The same seven reasons as above. `meta film list` shows what is scheduled; until 12:00 it can be removed in Meta Business Suite.
 
 ## What the AI's scorecard does
