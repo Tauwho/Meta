@@ -24,7 +24,7 @@ import sys
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from . import config, facebook, posts, quality, sound, voice
+from . import config, facebook, posts, sound, voice
 
 RIGHTS = ("title", "year", "director", "us", "us_sources", "vietnam", "underlying", "copy", "source", "sha1", "checked")
 DRAWN = ("title", "year", "director", "facts", "good_until", "checked")  # a review that shows nothing of the film
@@ -126,7 +126,7 @@ def problems(key: str) -> list[str]:
     if not SECONDS[0] <= p["seconds"] <= SECONDS[1]:
         bad.append(f"{p['seconds']:.1f} seconds long; {SECONDS[0]} to {SECONDS[1]} is allowed")
     level = sound.loudness(out)
-    if not quality.LOUD[0] <= level["lufs"] <= quality.LOUD[1] or level["peak_db"] > sound.PEAK:
+    if abs(level["lufs"] - sound.FILM_LOUDNESS) > 1.5 or level["peak_db"] > sound.PEAK:
         bad.append(f"loudness {level['lufs']} LUFS, peak {level['peak_db']} dBTP")
     return bad
 

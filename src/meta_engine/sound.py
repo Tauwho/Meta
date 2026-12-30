@@ -13,6 +13,7 @@ from functools import lru_cache
 from pathlib import Path
 
 RATE = 48000
+FILM_LOUDNESS = -18.0  # LUFS of a film review: it talks without a pause, so at -14 it feels louder than the rest (owner, 2026-12-30)
 LOUDNESS, PEAK = -14.0, -1.5            # LUFS and dBTP of the finished file, as in the TikTok engine: common practice, not a platform rule
 MUSIC_OPEN, MUSIC_UNDER = -27.0, -36.0  # dB RMS without and with somebody speaking (voices sit at -19)
 FX = -46.0         # dB RMS of the loudest tenth of a second of any effect: a hint, far under the voice (owner, 2026-12-30: "very small"; -34 was still too loud)
@@ -527,14 +528,14 @@ def loudness(path) -> dict:
         return {"lufs": -99.0, "peak_db": -99.0}  # no sound at all
 
 
-def _master(src, out, ceiling=0.0):
+def _master(src, out, ceiling=0.0, target=LOUDNESS):
     """One gain for the whole video, then a limiter for the few peaks. Dynamics stay: a silence stays silent."""
-    gain = LOUDNESS - loudness(src)["lufs"]
+    gain = target - loudness(src)["lufs"]
     for _ in range(4):
         af = (f"volume={gain:.2f}dB,acompressor=threshold=-14dB:ratio=2:attack=8:release=120:makeup=1,aresample=192000,"
               f"alimiter=limit={10 ** ((PEAK - 1.6 - ceiling) / 20):.4f}:attack=2:release=60:level=false,aresample={RATE}")
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-af", af, "-ac", "2", "-c:a", "pcm_s16le", str(out)], check=True)
-        off = LOUDNESS - loudness(out)["lufs"]
+        off = target - loudness(out)["lufs"]
         if abs(off) < 0.25:
             break
         gain += off

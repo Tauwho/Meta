@@ -24,7 +24,7 @@ def put(at, name, data):
 def reel(tmp_path_factory):
     out = tmp_path_factory.mktemp("reel") / "r.mp4"
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "color=gray:s=1080x1920:r=30:d=16", "-f", "lavfi", "-i",
-                    "sine=440:r=48000:d=16", "-af", "loudnorm=I=-14:TP=-3", "-ac", "2", "-ar", "48000", "-c:v", "libx264",
+                    "sine=440:r=48000:d=16", "-af", "loudnorm=I=-18:TP=-3", "-ac", "2", "-ar", "48000", "-c:v", "libx264",
                     "-preset", "ultrafast", "-c:a", "aac", str(out)], check=True)
     return out
 
