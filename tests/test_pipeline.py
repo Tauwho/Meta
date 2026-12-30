@@ -245,6 +245,21 @@ def test_events_overlay_wins_over_posts_file(repo):
     assert (p["state"], p["media_id"], p["permalink"]) == ("published", "m9", "https://t/x")
 
 
+def test_a_stop_holds_after_a_failed_try_and_a_deleted_post_stays_deleted(repo, monkeypatch):
+    from meta_engine import cli
+    (pid,) = posts.add_drafts("A", {"posts": [draft()]})
+    posts.record(pid, state="approved", publish_errors=1)  # the publisher tried once and failed
+    cli.main(["reject", pid])
+    assert posts.find(posts.load(), pid)["state"] == "rejected"
+    posts.record(pid, state="published", media_id="m1")
+    with pytest.raises(SystemExit, match="already public"):
+        cli.main(["reject", pid])
+    assert posts.find(posts.load(), pid)["state"] == "published"
+    monkeypatch.setattr(cli.threads, "delete", lambda account, media: None)
+    cli.main(["delete", pid])
+    assert posts.find(posts.load(), pid)["state"] == "deleted"
+
+
 def test_parse_reads_atom_entries_with_href_links():
     atom = b"""<feed xmlns="http://www.w3.org/2005/Atom"><title>The Verge</title>
 <entry><title>OpenAI ships a thing</title><link rel="alternate" href="https://theverge.com/x"/></entry></feed>"""

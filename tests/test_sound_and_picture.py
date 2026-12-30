@@ -158,7 +158,8 @@ def test_every_mood_and_effect_makes_sound():
     for e in sound.SFX:
         x = sound.effect(e)
         assert np.isfinite(x).all() and 0.99 < np.abs(x).max() <= 1.001 and e in sound.GAIN
-        assert sound.level(e) <= sound.GAIN[e] / 2
+        heard = np.convolve(sound._band(np.pad(x, sound.RATE // 10), 200, 12000) ** 2, np.ones(4800) / 4800, "valid").max() ** 0.5 * sound.level(e)
+        assert 20 * np.log10(heard) <= -45.9, f"{e} is too loud"  # the voice sits at -19
 
 
 @pytest.fixture(scope="module")

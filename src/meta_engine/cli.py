@@ -62,8 +62,12 @@ def cmd_approve(a):
 
 def cmd_reject(a):
     all_posts = posts.load()
-    for i in a.ids:
-        posts.find(all_posts, i)["state"] = "rejected"
+    targets = [posts.find(all_posts, i) for i in a.ids]
+    if gone := [p["id"] for p in targets if p["state"] in ("published", "deleted")]:
+        sys.exit(f"already public or deleted: {', '.join(gone)}; nothing changed (take a public post down with `meta delete`)")
+    for p in targets:
+        p["state"] = "rejected"
+        posts.record(p["id"], state="rejected")  # events win over posts.jsonl: an earlier failed try left "approved" there
     posts.save(all_posts)
     print(f"{len(a.ids)} post(s) -> rejected")
 
@@ -265,6 +269,7 @@ def cmd_delete(a):
             threads.delete(p["account"], p["reply_id"])
         threads.delete(p["account"], p["media_id"])
         p["state"], p["deleted_at"] = "deleted", posts.iso(config.now())
+        posts.record(pid, state="deleted", deleted_at=p["deleted_at"])  # else its "published" event wins and Instagram may still get it
         posts.save(all_posts)
         print(f"deleted {pid} {p.get('permalink', '')}")
         if p.get("ig_done"):

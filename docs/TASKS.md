@@ -156,9 +156,9 @@ Output: a table with Film | Page | Real footage or drawn | Licence, checked wher
 - **You need:** The laptop, folder `~/social-automation/Meta`; the Instagram app; Meta Business Suite for Facebook.
 - **Steps:**
   1. `git pull --rebase --autostash`
-  2. **Waiting on Threads:** `.venv/bin/meta queue` shows the IDs. `.venv/bin/meta reject <id>`, then `git add data/posts.jsonl`, `git commit -m "Stopped <id>"`, `git push`. This stops Instagram too.
-     Then `.venv/bin/meta queue` again. The post is still there (this happens when an earlier attempt to publish it failed): `echo '{"id": "<id>", "state": "rejected"}' >> data/events.jsonl`, look again, and commit `data/`.
-  3. **Public on Threads:** `.venv/bin/meta delete <id>` removes it for good. Then `echo '{"id": "<id>", "state": "deleted"}' >> data/events.jsonl`, or its Instagram copy may still go out. Commit `data/` and push.
+  2. **Waiting on Threads:** `.venv/bin/meta queue` shows the IDs. `.venv/bin/meta reject <id>`, then `git add data/posts.jsonl data/events.jsonl`, `git commit -m "Stopped <id>"`, `git push`. This stops Instagram too.
+     Then `.venv/bin/meta queue` again: the post is gone from the list.
+  3. **Public on Threads:** `.venv/bin/meta delete <id>` removes it for good. Commit and push as above, or its Instagram copy may still go out.
   4. **Public on Instagram:** delete the Reel in the Instagram app, on the right account.
   5. **Facebook:** `.venv/bin/meta film list` shows what is waiting. In Meta Business Suite, choose the Page, then Planner or Content, and delete the scheduled or public Reel. Take back the film's approval in its rights record ([M2](#m2-approve-a-film-and-its-rights-record)).
   6. Tell the person who asked.
@@ -183,8 +183,8 @@ Files to read: docs/WORKFLOW.md ("Stop a post"), docs/TASKS.md (task M3) and CLA
 Steps
 1. On branch main, git pull --rebase --autostash. Find the post; show me its ID, account, first line, state and platform.
 2. More than one matches, or none does: ask me and stop.
-3. Waiting on Threads: .venv/bin/meta reject <id>. Run .venv/bin/meta queue: if the post is still listed, append {"id": "<id>", "state": "rejected"} as one line to data/events.jsonl and look again. Commit data/, push.
-4. Public on Threads: ask me to confirm, because deleting is final. After my yes: .venv/bin/meta delete <id>, append {"id": "<id>", "state": "deleted"} as one line to data/events.jsonl (else Instagram may still get it), commit data/, push.
+3. Waiting on Threads: .venv/bin/meta reject <id>. Run .venv/bin/meta queue: the post must be gone. Commit data/posts.jsonl and data/events.jsonl, push.
+4. Public on Threads: ask me to confirm, because deleting is final. After my yes: .venv/bin/meta delete <id>, commit data/posts.jsonl and data/events.jsonl, push (else Instagram may still get it).
 5. Instagram or Facebook: tell me exactly where I have to delete it by hand.
 
 Do not: touch another post, post a replacement, open the platforms in a browser, print a token, write the reason into the public repo if it names a person, or add AI co-author lines.

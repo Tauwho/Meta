@@ -15,7 +15,7 @@ from pathlib import Path
 RATE = 48000
 LOUDNESS, PEAK = -14.0, -1.5            # LUFS and dBTP of the finished file, as in the TikTok engine: common practice, not a platform rule
 MUSIC_OPEN, MUSIC_UNDER = -27.0, -36.0  # dB RMS without and with somebody speaking (voices sit at -19)
-FX = -34.0         # dB RMS of the loudest tenth of a second of any effect: well under the voice (owner, 2026-12-30: "quite loud and disturbing")
+FX = -46.0         # dB RMS of the loudest tenth of a second of any effect: a hint, far under the voice (owner, 2026-12-30: "very small"; -34 was still too loud)
 CLEAR_OVER = 12.0  # dB every line keeps above music and effects
 
 MUSIC = {
@@ -216,7 +216,7 @@ def loop(mood: str, account: str):
         for k in range(32):
             play(k * 2, bass(33 + key + (1 if 16 <= k < 24 else 0), 0.16), 0.95 if k % 4 == 0 else 0.55)
         for k in range(16):
-            play(k * 4, drum("tick" if k % 2 == 0 else "tock"), 0.5, 0.4)
+            play(k * 4, drum("tick" if k % 2 == 0 else "tock"), 0.12, 0.4)
         for b, note in enumerate((57, 58, 59, 60)):
             play(b * 16, strings(note + key, 16 * s + 0.2, 0.8), 0.22, -0.2)
             play(b * 16, strings(note + key + 6, 16 * s + 0.2, 0.8), 0.14, 0.3)
@@ -234,7 +234,7 @@ def loop(mood: str, account: str):
         for k in range(0, 64, 8):
             for q in range(3):
                 t = _t(0.035)
-                play(k + 3 + q * 0.42, np.sin(2 * np.pi * 4300 * t) * np.sin(np.pi * t / 0.035) ** 2, 0.05, 0.6 if k % 16 else -0.6)
+                play(k + 3 + q * 0.42, np.sin(2 * np.pi * 4300 * t) * np.sin(np.pi * t / 0.035) ** 2, 0.012, 0.6 if k % 16 else -0.6)
     elif mood == "boast":
         for b, root in enumerate((48, 48, 53, 55)):
             o = b * 16
@@ -392,11 +392,11 @@ GAIN = {"pop": 0.10, "whoosh": 0.20, "boing": 0.24, "thud": 0.42, "ting": 0.17, 
 
 @lru_cache(maxsize=64)
 def level(name: str) -> float:
-    """How loud an effect goes into the mix: half its old gain, and never above FX."""
+    """How loud an effect goes into the mix: an eighth of its old gain, and never above FX."""
     np = np_()
     x, w = _band(effect(name), 200, 12000), RATE // 10  # what a phone speaker and the ear notice
     c = np.cumsum(np.concatenate([[0], np.concatenate([x, np.zeros(w)]) ** 2]))
-    return min(GAIN[name] / 2, 10 ** (FX / 20) / math.sqrt(((c[w:] - c[:-w]) / w).max() + 1e-12))
+    return min(GAIN[name] / 8, 10 ** (FX / 20) / math.sqrt(((c[w:] - c[:-w]) / w).max() + 1e-12))
 
 
 BY_MOVE = {  # what a move sounds like, and when in the shot
