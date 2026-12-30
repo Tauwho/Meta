@@ -1,6 +1,6 @@
 # How the content is decided
 
-People choose the ideas and score a small weekly sample. The AI drafts and checks every post. Nobody scores their own work.
+People choose the ideas and score a small weekly sample. The AI drafts and checks every post. Nobody scores their own work. **No post waits for an answer from the team** (owner, 30 December 2026): not on Threads, Instagram or Facebook.
 
 ## The week
 
@@ -28,10 +28,10 @@ A low score alone never takes a post down.
 
 Goycoon and Comtumb each have a Page with short film reviews (owner, 29 December 2026). A [daily run](FACEBOOK_RUN.md) on the laptop makes and posts them, and people decide in the same places as for Threads:
 
-1. **Pick.** The content owner of the matching Threads account says Yes or No to films, as with ideas.
+1. **Pick.** The content owner of the matching Threads account says Yes or No to films, as with ideas. No answer: the run goes on with the films dngvmnh approved.
 2. **Rights.** The run fills in a rights record (`docs/POLICY.md`). dngvmnh approves it; a Yes to the film does not replace that.
 3. **Make and post.** The run writes, reviews in a separate job, records, edits, checks and posts: at most one a day per Page.
-4. **Sample.** Film reviews are part of the weekly sample and use the same scorecard. The pilot films are all watched before the run is switched on.
+4. **Sample.** Film reviews are part of the weekly sample and use the same scorecard. Scores hold nothing.
 5. **Stop.** The same seven reasons as above. `meta film list` shows what is scheduled; until 12:00 it can be removed in Meta Business Suite.
 
 ## What the AI's scorecard does
