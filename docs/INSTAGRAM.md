@@ -1,6 +1,6 @@
 # Posting the same cartoons to Instagram
 
-The code is ready and switched off by the absence of tokens. Once an account has one, every cartoon that goes out on Threads is sent to that account's Instagram as a Reel in the same publisher run. Threads always goes first, and an Instagram problem never holds it up.
+Live on both accounts. Every video that goes out on Threads is sent to that account's Instagram as a Reel in the same publisher run. An account without a token is skipped; the setup below is for connecting one again. Threads always goes first, and an Instagram problem never holds it up.
 
 About 30 minutes for both accounts. Only you can do steps 1 to 3: they need your logins, and tokens must never be pasted into a chat.
 

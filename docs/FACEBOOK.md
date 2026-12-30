@@ -1,8 +1,8 @@
 # Facebook Pages: the connection
 
-Connected, and switched off. The owner chose film reviews for both Pages on 29 December 2026 (rules: [POLICY.md](POLICY.md)). A daily run on the laptop makes them and posts them, one a day per Page, public at 12:00 Vietnam time: [FACEBOOK_RUN.md](FACEBOOK_RUN.md). The cloud publisher that serves Threads and Instagram never posts here, and the Page tokens stay on the laptop. Who decides what: [WORKFLOW.md](WORKFLOW.md).
+Connected, and live since 30 December 2026. The owner chose film reviews for both Pages on 29 December 2026 (rules: [POLICY.md](POLICY.md)). A daily run on the laptop makes them and posts them, one a day per Page, public at 12:00 Vietnam time: [FACEBOOK_RUN.md](FACEBOOK_RUN.md). The cloud publisher that serves Threads and Instagram never posts here, and the Page tokens stay on the laptop. Who decides what: [WORKFLOW.md](WORKFLOW.md).
 
-**Switching it on:** the owner watches the pilot films and sets `"approved_for": "posting"` in the rights record of each film they accept; `facebook.enabled: true` in `config/meta.yaml`; `status: on` in `FACEBOOK_RUN.md`; push. Then look at the first Reel while logged out of Facebook, to see that the public can.
+**The switches:** `"approved_for": "posting"` in a film's rights record (only the owner sets it), `facebook.enabled` in `config/meta.yaml`, and the `status:` line in `FACEBOOK_RUN.md`.
 
 ## State on 29 December 2026
 
@@ -10,7 +10,6 @@ Connected, and switched off. The owner chose film reviews for both Pages on 29 D
 |---|---|---|
 | Facebook Page | exists, owned by the portfolio "Content Engine", category Digital creator | the same |
 | Token | stored, never expires, `meta fb-check` says OK | the same |
-| Posts | none | none |
 
 - **Meta app:** "Content Engine Pages", only for Facebook, owned by the same portfolio. Leave "Content Engine" (Threads) and "Content Engine Video" (Instagram) alone. Meta allows no "Facebook" in an app's name.
 - **System user:** `pages-publisher`, role Employee. It may create content on the two Pages and manage that one app, nothing else.
@@ -40,9 +39,9 @@ Connected, and switched off. The owner chose film reviews for both Pages on 29 D
 - `meta film list|check|post` shows, checks and sends film reviews (`films.py`). What was sent is in `data/facebook.jsonl`.
 - To cut access: "System users", `pages-publisher`, "Revoke tokens".
 
-## Before the first post
+## Limits and open points
 
-- **Not verified: whether posts from this app are public.** The app is "Unpublished". Meta says that data made in Development mode [is seen only by people with a role on the app](https://developers.facebook.com/documentation/development/build-and-test/app-modes); whether that holds for this newer kind of app is not stated. Its Publish page asks for a privacy policy URL.
+- **Posts from this app are public** (the owner confirmed it on 30 December 2026), although the app itself is "Unpublished".
 - App Review [is not required](https://developers.facebook.com/documentation/resp-plat-initiatives/individual-processes/app-review) when only people with a role on the app use it.
 - Reels on a Page: 9:16, 3 to 90 seconds, at most 30 API posts in 24 hours. [Reels publishing](https://developers.facebook.com/documentation/video-api/guides/reels-publishing)
 - System user tokens can last forever; Meta recommends 60 days. The owner chose never. [Tokens](https://developers.facebook.com/docs/business-management-apis/system-users/install-apps-and-generate-tokens)
