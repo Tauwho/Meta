@@ -164,3 +164,13 @@ def test_a_bad_voice_or_an_old_video_stops_it(film):
     os.utime(film / "out/doa.mp4", (1, 1))
     bad = " ".join(films.problems(KEY))
     assert "garbled voice: line 1" in bad and "changed after the video" in bad
+
+
+def test_a_licensed_film_names_the_licence_address_in_its_caption(film):
+    r = json.loads((film / "rights/doa.json").read_text())
+    put(film, "rights/doa.json", {**r, "licence": "CC BY 4.0", "licence_url": "https://creativecommons.org/licenses/by/4.0/"})
+    assert any("licence address creativecommons.org/licenses/by/4.0" in b for b in films.problems("doa"))
+    s = json.loads((film / "scripts/doa.json").read_text())
+    p = put(film, "scripts/doa.json", {**s, "caption": s["caption"] + ". CC BY 4.0: creativecommons.org/licenses/by/4.0"})
+    put(film, "reviews/doa.json", {"script": films._hash(p), "verdict": "pass"})
+    assert not any("licence" in b or "link" in b for b in films.problems("doa"))

@@ -95,6 +95,8 @@ def problems(key: str) -> list[str]:
             bad.append(f"its figures are only good until {r['good_until']}, before it would be public")
     elif any(not str(r.get(k, "")).startswith("Free") for k in ("us", "vietnam")) and not r.get("licence"):
         bad.append("the film is not recorded as free in both Vietnam and the United States, and there is no licence")
+    if (address := re.sub(r"^https?://|/$", "", r.get("licence_url") or "")) and address not in s.get("caption", ""):
+        bad.append(f"the caption does not name the licence address {address}")  # no line on the picture says it (owner, 2026-12-30)
     if r.get("approved_for") != "posting":
         bad.append("the owner has not approved this film for posting (approved_for in the rights record)")
     source = at / "films" / f"{film}.mp4"
