@@ -1,4 +1,4 @@
-status: off
+status: on
 
 # Facebook daily run (scheduled task on the always-on laptop)
 

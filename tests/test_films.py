@@ -103,11 +103,9 @@ def test_switched_off_sends_nothing(fb):
     assert fb.started == 0
 
 
-def test_the_shipped_switch_is_off_and_the_cloud_never_posts_there():
+def test_the_cloud_publisher_never_posts_there():
     from pathlib import Path
-    import yaml
     root = Path(__file__).parents[1]
-    assert yaml.safe_load((root / "config/meta.yaml").read_text(encoding="utf-8"))["facebook"]["enabled"] is False
     assert "FB_" not in (root / ".github/workflows/publish.yml").read_text(encoding="utf-8")
 
 

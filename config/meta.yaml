@@ -231,7 +231,7 @@ instagram:
 # Film reviews on the two Facebook Pages, made and posted by the daily Facebook run on the laptop
 # (docs/FACEBOOK_RUN.md). One a day per Page. `enabled: false` = nothing is sent, whatever else is ready.
 facebook:
-  enabled: false           # the owner switches it on after watching the pilot films
+  enabled: true            # switched on by the owner, 2026-12-30
   post_at: "12:00"         # Vietnam time; Facebook publishes it by itself
   films: ../ReviewPhim
 
