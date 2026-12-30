@@ -46,9 +46,13 @@ def import_csv(path: Path) -> tuple[int, list[str]]:
             continue
         idea = {k: r.get(c, "") for k, c in COLUMNS.items()}
         key, acc = accounts.get(r["Account"].lstrip("@"), (None, {}))
+        formats = acc.get("formats") or {}
+        live = [f for f, v in formats.items() if v.get("share")]
+        if idea["format"] in formats and idea["format"] not in live and len(live) == 1:
+            idea["format"] = live[0]  # its format is switched off: the idea is still good, tell it in the one that is on
         if not idea["id"] or not idea["idea"] or idea["id"] in kept:
             problems.append(f"{idea['id'] or '(no id)'}: needs its own ID and an idea")
-        elif not key or not (acc.get("formats") or {}).get(idea["format"], {}).get("share"):
+        elif not key or idea["format"] not in live:
             problems.append(f"{idea['id']}: no format {idea['format']!r} on account {r['Account']!r}")
         else:
             kept[idea["id"]] = {**idea, "account": key}
