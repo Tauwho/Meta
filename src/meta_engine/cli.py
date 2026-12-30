@@ -73,10 +73,10 @@ def cmd_reject(a):
 
 
 def cmd_ideas(a):
-    """With a file: take over the board's approved ideas. Always: list them, and the post that used each."""
+    """With a folder or a file: take over the team's checked scripts or the board's approved ideas. Always: list them, and the post that used each."""
     if a.csv:
         try:
-            n, problems = ideas.import_csv(a.csv)
+            n, problems = (ideas.import_team if a.csv.is_dir() else ideas.import_csv)(a.csv)
         except (OSError, ValueError) as e:
             sys.exit(str(e))
         print(f"{n} approved idea(s) imported")
@@ -451,7 +451,7 @@ def main(argv=None):
     rj = sub.add_parser("reject", help="reject posts by id")
     rj.add_argument("ids", nargs="+")
     rj.set_defaults(fn=cmd_reject)
-    im = sub.add_parser("ideas", help="list the ideas people approved; with a CSV export of the board, take them over first")
+    im = sub.add_parser("ideas", help="list the ideas people approved; with a folder of team scripts or a CSV export of the board, take them over first")
     im.add_argument("csv", nargs="?", type=Path)
     im.set_defaults(fn=cmd_ideas)
     sc = sub.add_parser("scores", help="the AI reviewer's scorecards as CSV")

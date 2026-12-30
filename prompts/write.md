@@ -28,7 +28,7 @@ $signals
 
 $approved
 
-Each row is an idea one of us said yes to. Fill the batch from these rows, top first, as far as they match the assigned formats, and return the row's id as `idea_id`. If a row has a first line, keep its meaning and change only what breaks a rule. Leave a row out only when it is already covered, belongs to the other account or TikTok, or breaks a hard rule. Everything below still applies to these ideas.
+Each row is an idea one of us said yes to. Fill the batch from these rows, top first, as far as they match the assigned formats, and return the row's id as `idea_id`. If a row has a first line, keep its meaning and change only what breaks a rule. Lines starting with `>` are a script the team wrote and checked: keep its story, order, jokes and wording, cut it into shots, and change only what breaks a rule or the length. Leave a row out only when it is already covered, belongs to the other account or TikTok, or breaks a hard rule. Everything below still applies to these ideas.
 
 ## Idea bank (wording and starting points; bring your own too, at most half of a batch from here)
 

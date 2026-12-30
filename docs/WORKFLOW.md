@@ -11,6 +11,7 @@ Last checked: 30 December 2026. Vietnam time.
 | Threads, @goycoon and @comtumb: 2 posts a day each | One between 05:00 and 08:00, one between 12:00 and 14:00 | `cadence.slots_vn` in `config/meta.yaml` |
 | Instagram, the same two accounts: the same videos as Reels | Right after Threads | `instagram` in `config/meta.yaml` |
 | Facebook, the Goycoon and Comtumb Pages: 1 film review a day each | 12:00 | `facebook.post_at` in `config/meta.yaml`; Facebook publishes it by itself |
+| The team's AI agents write and check the scripts | Once a day for each engine, from 4 January 2027 | `team/` in the private repo Tauwho/TikTok |
 | Run that makes the Threads and Instagram stories | 22:00, every day | Scheduled task `threads-engine` on dngvmnh's laptop; what it does: [SCHEDULED_RUN.md](SCHEDULED_RUN.md) |
 | Run that makes and schedules the film reviews | 13:00, every day | Scheduled task `facebook-engine`; what it does: [FACEBOOK_RUN.md](FACEBOOK_RUN.md) |
 
@@ -27,6 +28,10 @@ Threads and Instagram are published from GitHub ([publish.yml](../.github/workfl
 | **AI runs** on the laptop | Drafts, a separate check of every script, rendering, scheduling, the report | A person's choice, score or stop |
 
 What each person has to do, step by step: [TASKS.md](TASKS.md).
+
+## From 4 January 2027: the team's AI agents
+
+Owner, 30 December 2026: Nhan's agent writes the scripts for Threads, Instagram and Facebook once a day, Dat's agent checks them, and the runs take over what passed by themselves. It starts with one study of what people watch on each platform; the report is due on 15 January. Until the new scripts are there, the engine uses what is already made and its own ideas, as before. They replace steps 1 and 2 below. The weekly sample stays: only people can say whether something is funny. Everything about it: `team/README.md` in the private repo Tauwho/TikTok.
 
 ## The week
 
@@ -54,7 +59,7 @@ A low score alone never takes a post down.
 
 Goycoon and Comtumb each have a Page with short film reviews (owner, 29 December 2026). A [daily run](FACEBOOK_RUN.md) on the laptop makes and posts them, and people decide in the same places as for Threads:
 
-1. **Pick.** The run proposes films, first of all ones whose real pictures we may show (owner, 30 December 2026). It lists them in its report; a wish from Dat or Nhan goes to dngvmnh by message.
+1. **Pick.** The run proposes films, first of all ones whose real pictures we may show (owner, 30 December 2026). It lists them in its report; the team's agents keep a list of proposed films. **The owner's yes to a film is still needed.**
 2. **Rights.** The run fills in a rights record (`docs/POLICY.md`). dngvmnh approves it ([M2](TASKS.md#m2-approve-a-film-and-its-rights-record)); a Yes to the film does not replace that.
 3. **Make and post.** The run writes, reviews in a separate job, records, edits, checks and posts: at most one a day per Page.
 4. **Sample.** Not part of the weekly sample yet. Who scores one uses the same scorecard; scores hold nothing.
