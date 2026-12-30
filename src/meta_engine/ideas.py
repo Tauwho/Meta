@@ -1,10 +1,11 @@
 """Ideas a person said yes to (data/ideas.jsonl): the engine's copy of the team's idea board.
 
 People decide on the board. The daily run reads only this copy, so it never depends on the board being reachable.
-`meta ideas <export.csv>` replaces the copy with the rows of that export marked Yes. An idea is used once a post
+`meta ideas <folder>` replaces the copy with the team's checked scripts (daily run); `meta ideas <export.csv>` with
+the rows of that export marked Yes. An idea is used once a post
 that was not rejected carries its `idea_id`; after two rejected posts it is not tried again.
 
-This repo is public: only the columns in COLUMNS are copied. Who chose an idea, whom it is for and any notes stay out.
+This repo is public: only the columns in COLUMNS and the script are copied. Who chose an idea, whom it is for and any notes stay out.
 """
 
 from __future__ import annotations
@@ -38,10 +39,33 @@ def import_csv(path: Path) -> tuple[int, list[str]]:
     missing = [c for c in (*COLUMNS.values(), "Engine", "Account") if c not in rows[top]]
     if missing:
         raise ValueError(f"{path}: missing column(s) {', '.join(missing)}")
+    return _keep([{k: v.strip() for k, v in zip(rows[top], cells)} for cells in rows[top + 1:]], [])
+
+
+def import_team(folder: Path) -> tuple[int, list[str]]:
+    """The same from the team's scripts, one JSON file each (team/README.md in Tauwho/TikTok). A script counts only
+    when somebody who did not write it passed it. With none to take over, the copy stays as it is."""
+    rows, problems = [], []
+    for f in sorted(folder.glob("*.json"), key=lambda f: (f.stem[-3:], f.stem)):  # number first: concepts take turns
+        try:
+            x = json.loads(f.read_text(encoding="utf-8"))
+            check = x.get("check") or {}
+            if check.get("verdict") != "pass":
+                continue
+            if not check.get("by") or check["by"] == x.get("written_by"):
+                raise ValueError("passed by the one who wrote it")
+            row = {c: str(x.get(k) or "").strip() for k, c in COLUMNS.items()}
+            rows.append({**row, "Engine": x.get("engine"), "Account": str(x.get("account") or ""), "Decision": "Yes",
+                         "Script": "\n".join(str(s).strip() for s in x.get("script") or [])})
+        except (ValueError, AttributeError, TypeError) as e:
+            problems.append(f"{f.name}: {e}")
+    return _keep(rows, problems) if rows else (0, problems)
+
+
+def _keep(rows: list[dict], problems: list[str]) -> tuple[int, list[str]]:
     accounts = {acc["handle"]: (key, acc) for key, acc in config.settings()["accounts"].items() if acc.get("handle")}
-    kept, problems = {}, []
-    for cells in rows[top + 1:]:
-        r = {k: v.strip() for k, v in zip(rows[top], cells)}
+    kept = {}
+    for r in rows:
         if r.get("Engine") != ENGINE or r.get("Decision") != "Yes":
             continue
         idea = {k: r.get(c, "") for k, c in COLUMNS.items()}
@@ -55,7 +79,7 @@ def import_csv(path: Path) -> tuple[int, list[str]]:
         elif not key or idea["format"] not in live:
             problems.append(f"{idea['id']}: no format {idea['format']!r} on account {r['Account']!r}")
         else:
-            kept[idea["id"]] = {**idea, "account": key}
+            kept[idea["id"]] = {**idea, "account": key, **({"script": r["Script"]} if r.get("Script") else {})}
     _path().write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in kept.values()), encoding="utf-8")
     return len(kept), problems
 
@@ -73,9 +97,13 @@ def waiting(all_posts: list[dict], account: str) -> list[dict]:
     return [x for x in load() if x["account"] == account and x["id"] not in done]
 
 
+def script(x: dict) -> str:
+    return "".join(f"\n    > {line}" for line in x["script"].splitlines()) if x.get("script") else ""
+
+
 def for_prompt(all_posts: list[dict], account: str, formats: list[str], season: str) -> str:
     """The chosen ideas for these formats; one marked with a season shows only while that season is on."""
     now = [x for x in waiting(all_posts, account) if x["format"] in formats and x["season"] in season]
     return "\n".join(f"- [{x['id']}] `{x['format']}` {x['idea']}"
-                     + (f" | first line a person wrote: {x['first_line']}" if x["first_line"] else "")
+                     + (f" | first line a person wrote: {x['first_line']}" if x["first_line"] else "") + script(x)
                      for x in now[:20]) or "(none waiting for these formats: use the idea bank and your own)"
