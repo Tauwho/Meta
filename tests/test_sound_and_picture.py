@@ -158,6 +158,7 @@ def test_every_mood_and_effect_makes_sound():
     for e in sound.SFX:
         x = sound.effect(e)
         assert np.isfinite(x).all() and 0.99 < np.abs(x).max() <= 1.001 and e in sound.GAIN
+        assert sound.level(e) <= sound.GAIN[e] / 2
 
 
 @pytest.fixture(scope="module")

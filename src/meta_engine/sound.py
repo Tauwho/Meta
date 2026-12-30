@@ -15,6 +15,7 @@ from pathlib import Path
 RATE = 48000
 LOUDNESS, PEAK = -14.0, -1.5            # LUFS and dBTP of the finished file, as in the TikTok engine: common practice, not a platform rule
 MUSIC_OPEN, MUSIC_UNDER = -27.0, -36.0  # dB RMS without and with somebody speaking (voices sit at -19)
+FX = -34.0         # dB RMS of the loudest tenth of a second of any effect: well under the voice (owner, 2026-12-30: "quite loud and disturbing")
 CLEAR_OVER = 12.0  # dB every line keeps above music and effects
 
 MUSIC = {
@@ -380,12 +381,24 @@ def effect(name: str):
         x = _many(0.9, [(0, burst(0.12, 200, 1500, 26), 1), (0.10, sum(np.sin(2 * np.pi * f * t[:int(0.7 * RATE)]) for f in (1318, 1976)) * np.exp(-6 * t[:int(0.7 * RATE)]), 0.35)])
     else:  # button
         x = _many(1.0, [(0, pluck(48, 0.8, 0.5), 1), (0, bass(36, 0.6), 0.9)] + [(0.02 * j, pluck(c, 0.8, 0.45), 0.7) for j, c in enumerate((60, 64, 67, 72))])
+    x = _band(x, 20, 7000)  # without the sharp top
     return x / max(1e-9, np.max(np.abs(x)))
 
 
 GAIN = {"pop": 0.10, "whoosh": 0.20, "boing": 0.24, "thud": 0.42, "ting": 0.17, "tick": 0.22, "knock": 0.32, "creak": 0.17, "door": 0.38, "crunch": 0.36, "gulp": 0.30,
         "melt": 0.17, "rise": 0.15, "buzz": 0.20, "phone": 0.22, "keys": 0.16, "crash": 0.26, "crickets": 0.09, "scratch": 0.26, "heart": 0.50, "drum": 0.22,
         "hit": 0.32, "sad": 0.24, "sparkle": 0.15, "click": 0.30, "rain": 0.05, "snore": 0.16, "steps": 0.16, "horn": 0.16, "bell": 0.14, "fridge": 0.26, "button": 0.30}
+
+
+@lru_cache(maxsize=64)
+def level(name: str) -> float:
+    """How loud an effect goes into the mix: half its old gain, and never above FX."""
+    np = np_()
+    x, w = _band(effect(name), 200, 12000), RATE // 10  # what a phone speaker and the ear notice
+    c = np.cumsum(np.concatenate([[0], np.concatenate([x, np.zeros(w)]) ** 2]))
+    return min(GAIN[name] / 2, 10 ** (FX / 20) / math.sqrt(((c[w:] - c[:-w]) / w).max() + 1e-12))
+
+
 BY_MOVE = {  # what a move sounds like, and when in the shot
     "jump": [("boing", 0.09)], "enter": [("steps", 0.0)], "leave": [("whoosh", 0.20)], "fall": [("thud", 0.42)], "chomp": [("whoosh", 0.14), ("crunch", 0.52), ("gulp", 1.0)],
     "sink": [("melt", 0.0)], "float": [("rise", 0.0)], "grow": [("rise", 0.0)], "shrink": [("melt", 0.0)], "sneak": [("steps", 0.1)], "spin": [("whoosh", 0.0)],
@@ -470,7 +483,7 @@ def mix(plan: dict, takes: list[dict], out: Path, ceiling: float = 0.0) -> dict:
         music[i:j] += x
     music *= _duck(n, spans)[:, None]
     for at, name, g in events(plan):
-        _put(fx, at, effect(name), g * GAIN[name])
+        _put(fx, at, effect(name), g * level(name))
     fx = reverb(fx, 0.10) * (_duck(n, spans, 0.0, -7.0))[:, None]
     room = _band(_noise(n, 21), 60, 900)[:, None] * 10 ** (-60 / 20) * 3
     bed = music + fx + room

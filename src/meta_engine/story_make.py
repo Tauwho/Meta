@@ -297,7 +297,7 @@ def mix(p: dict, takes: list[dict], d: Path, ceiling=0.0) -> dict:
         mu[i:j] += q
     mu *= sound._duck(n, spans)[:, None]
     for t, name in effects(p):
-        sound._put(fx, max(0, t), sound.effect(name), sound.GAIN[name])
+        sound._put(fx, max(0, t), sound.effect(name), sound.level(name))
     bed = mu + sound.reverb(fx, 0.1)[:n] * sound._duck(n, spans, 0, -7)[:, None]
     band = lambda y: sound._band(y.mean(1), 300, 4000) ** 2
     over = lambda: [10 * np.log10((v[int(s * R):int(e * R)].mean() + 1e-9) / (u[int(s * R):int(e * R)].mean() + 1e-9)) for s, e in spans]
