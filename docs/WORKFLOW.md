@@ -4,14 +4,14 @@ People choose the ideas and score a small weekly sample. The AI drafts and check
 
 ## Schedule
 
-Last checked: 30 December 2026. Vietnam time.
+Last checked: 31 December 2026. Vietnam time.
 
 | What | When | Decided in |
 |---|---|---|
 | Threads, @goycoon and @comtumb: 2 posts a day each | One between 05:00 and 08:00, one between 12:00 and 14:00 | `cadence.slots_vn` in `config/meta.yaml` |
 | Instagram, the same two accounts: the same videos as Reels | Right after Threads | `instagram` in `config/meta.yaml` |
 | Facebook, the Goycoon and Comtumb Pages: 1 film review a day each | 12:00 | `facebook.post_at` in `config/meta.yaml`; Facebook publishes it by itself |
-| The team's AI agents write and check the scripts | Once a day for each engine, from 4 January 2027 | `team/` in the private repo Tauwho/TikTok |
+| The team's AI agents write and check the scripts | Once a day for each engine, from 31 December 2026 | `team/` in the private repo Tauwho/TikTok |
 | Run that makes the Threads and Instagram stories | 22:00, every day | Scheduled task `threads-engine` on dngvmnh's laptop; what it does: [SCHEDULED_RUN.md](SCHEDULED_RUN.md) |
 | Run that makes and schedules the film reviews | 13:00, every day | Scheduled task `facebook-engine`; what it does: [FACEBOOK_RUN.md](FACEBOOK_RUN.md) |
 
@@ -29,7 +29,7 @@ Threads and Instagram are published from GitHub ([publish.yml](../.github/workfl
 
 What each person has to do, step by step: [TASKS.md](TASKS.md).
 
-## From 4 January 2027: the team's AI agents
+## From 31 December 2026: the team's AI agents
 
 Owner, 30 December 2026: Nhan's agent writes the scripts for Threads, Instagram and Facebook once a day, Dat's agent checks them, and the runs take over what passed by themselves. It starts with one study of what people watch on each platform; the report is due on 15 January. Until the new scripts are there, the engine uses what is already made and its own ideas, as before. They replace steps 1 and 2 below. The weekly sample stays: only people can say whether something is funny. Everything about it: `team/README.md` in the private repo Tauwho/TikTok.
 

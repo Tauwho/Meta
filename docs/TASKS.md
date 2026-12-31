@@ -13,7 +13,7 @@ The schedule and the roles are in [WORKFLOW.md](WORKFLOW.md).
 
 ## Dat (`phatdat220707`)
 
-**You own:** the scores for the Threads videos, and the check of every script for Threads, Instagram and Facebook. Your agent does the checks every day from 4 January 2027 (Tauwho/TikTok, `team/START.md`).
+**You own:** the scores for the Threads videos, and the check of every script for Threads, Instagram and Facebook. Your agent does the checks every day from 31 December 2026 (Tauwho/TikTok, `team/START.md`).
 **You do not own:** the Threads ideas (Nhan does; that is why you score them), rendering, posting.
 
 | Day | Task | Where it is described |
@@ -26,7 +26,7 @@ The schedule and the roles are in [WORKFLOW.md](WORKFLOW.md).
 
 ## Nhan (`NhanVoNguynThnh`)
 
-**You own:** the ideas and scripts for Threads, Instagram and Facebook. Your agent writes them every day from 4 January 2027 (Tauwho/TikTok, `team/START.md`).
+**You own:** the ideas and scripts for Threads, Instagram and Facebook. Your agent writes them every day from 31 December 2026 (Tauwho/TikTok, `team/START.md`).
 **You do not own:** scoring Threads (Dat does, because the ideas are yours), rendering, posting.
 
 | Day | Task | Time |
@@ -37,7 +37,7 @@ The schedule and the roles are in [WORKFLOW.md](WORKFLOW.md).
 
 ### M1. Choose the Threads ideas
 
-> **From 4 January 2027 the daily agents do this** (Tauwho/TikTok, `team/DAILY.md`). What follows is the way by hand, and still says what a good idea is.
+> **From 31 December 2026 the daily agents do this** (Tauwho/TikTok, `team/DAILY.md`). What follows is the way by hand, and still says what a good idea is.
 
 - **Task:** Say Yes or No to the Threads ideas on the board, and write a better first line where you have one.
 - **Why:** The run writes your Yes ideas before its own.
@@ -103,7 +103,7 @@ If I have not pasted any rows yet, ask me for them and stop.
 | When a run reports it | [M4. Fix a token](#m4-fix-a-token) | 15 min |
 | After the Threads run, by the next evening | [M5. Answer replies](#m5-answer-replies) | 10 min |
 
-Shared with TikTok and YouTube, in Tauwho/TikTok, `docs/TASKS.md`: copy the chosen ideas (T3, only until 4 January 2027), prepare the weekly sample (T4, Sunday before 20:00), check the runs (T5, every day).
+Shared with TikTok and YouTube, in Tauwho/TikTok, `docs/TASKS.md`: copy the chosen ideas (T3, only until the first checked team script), prepare the weekly sample (T4, Sunday before 20:00), check the runs (T5, every day).
 
 ### M2. Approve a film and its rights record
 
