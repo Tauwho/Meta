@@ -10,3 +10,7 @@
 {"key": "jumanji", "state": "sent"}
 {"key": "dune3", "video_id": "3744582585696774", "sha256": "427a20f1631172401202c08dbb5f2e505494ac4ce10a0429d9ebd2d21e0977fd", "state": "uploaded", "replaces": "30166862026287986"}
 {"key": "dune3", "state": "sent"}
+{"key": "wing_it", "account": "A", "video_id": "3100591810288813", "sha256": "f7396fe0071f34a61fab21c7d8e726def89845ea52464dc0593854447bb19b0e", "at": "2027-01-01T12:00:00+07:00", "state": "uploaded"}
+{"key": "wing_it", "state": "sent"}
+{"key": "coffee_run", "account": "B", "video_id": "1545339361128421", "sha256": "e7c09fe858930962832cf77b301ca17ddb24fb54336c02a476b6e6bf5e9e4128", "at": "2027-01-01T12:00:00+07:00", "state": "uploaded"}
+{"key": "coffee_run", "state": "sent"}
