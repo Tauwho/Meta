@@ -1,8 +1,8 @@
 """Ideas a person said yes to (data/ideas.jsonl): the engine's copy of the team's idea board.
 
 People decide on the board. The daily run reads only this copy, so it never depends on the board being reachable.
-`meta ideas <folder>` replaces the copy with the team's checked scripts (daily run); `meta ideas <export.csv>` with
-the rows of that export marked Yes. An idea is used once a post
+`meta ideas <folder>` puts the team's checked scripts in front of the board ideas (daily run); `meta ideas <export.csv>`
+replaces the whole copy with the rows of that export marked Yes. An idea is used once a post
 that was not rejected carries its `idea_id`; after two rejected posts it is not tried again.
 
 This repo is public: only the columns in COLUMNS and the script are copied. Who chose an idea, whom it is for and any notes stay out.
@@ -44,7 +44,8 @@ def import_csv(path: Path) -> tuple[int, list[str]]:
 
 def import_team(folder: Path) -> tuple[int, list[str]]:
     """The same from the team's scripts, one JSON file each (team/README.md in Tauwho/TikTok). A script counts only
-    when somebody who did not write it passed it. With none to take over, the copy stays as it is."""
+    when somebody who did not write it passed it. The board ideas already in the copy stay, behind
+    the scripts; a script the team took back goes. With none to take over, the copy stays as it is."""
     rows, problems = [], []
     for f in sorted(folder.glob("*.json"), key=lambda f: (f.stem[-3:], f.stem)):  # number first: concepts take turns
         try:
@@ -59,10 +60,10 @@ def import_team(folder: Path) -> tuple[int, list[str]]:
                          "Script": "\n".join(str(s).strip() for s in x.get("script") or [])})
         except (ValueError, AttributeError, TypeError) as e:
             problems.append(f"{f.name}: {e}")
-    return _keep(rows, problems) if rows else (0, problems)
+    return _keep(rows, problems, [x for x in load() if not x.get("script")]) if rows else (0, problems)
 
 
-def _keep(rows: list[dict], problems: list[str]) -> tuple[int, list[str]]:
+def _keep(rows: list[dict], problems: list[str], board: list[dict] = ()) -> tuple[int, list[str]]:
     accounts = {acc["handle"]: (key, acc) for key, acc in config.settings()["accounts"].items() if acc.get("handle")}
     kept = {}
     for r in rows:
@@ -80,7 +81,8 @@ def _keep(rows: list[dict], problems: list[str]) -> tuple[int, list[str]]:
             problems.append(f"{idea['id']}: no format {idea['format']!r} on account {r['Account']!r}")
         else:
             kept[idea["id"]] = {**idea, "account": key, **({"script": r["Script"]} if r.get("Script") else {})}
-    _path().write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in kept.values()), encoding="utf-8")
+    lines = [*kept.values(), *(x for x in board if x["id"] not in kept)]
+    _path().write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in lines), encoding="utf-8")
     return len(kept), problems
 
 
@@ -102,8 +104,8 @@ def script(x: dict) -> str:
 
 
 def for_prompt(all_posts: list[dict], account: str, formats: list[str], season: str) -> str:
-    """The chosen ideas for these formats; one marked with a season shows only while that season is on."""
+    """The chosen ideas for these formats; one marked with a season shows only while that season is on, and then first."""
     now = [x for x in waiting(all_posts, account) if x["format"] in formats and x["season"] in season]
     return "\n".join(f"- [{x['id']}] `{x['format']}` {x['idea']}"
                      + (f" | first line a person wrote: {x['first_line']}" if x["first_line"] else "") + script(x)
-                     for x in now[:20]) or "(none waiting for these formats: use the idea bank and your own)"
+                     for x in sorted(now, key=lambda x: not x["season"])[:20]) or "(none waiting for these formats: use the idea bank and your own)"
