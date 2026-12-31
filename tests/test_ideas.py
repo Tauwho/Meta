@@ -29,3 +29,21 @@ def test_a_team_script_needs_somebody_elses_pass(tmp_path, monkeypatch):
     assert kept == 1 and "wrote it" in problems[0]
     assert "private" not in (tmp_path / "ideas.jsonl").read_text(encoding="utf-8")  # this repo is public
     assert "\n    > Tui tin." in ideas.for_prompt([], "A", ["chuyennha"], "")
+
+
+def test_board_ideas_stay_behind_the_team_scripts_and_a_season_goes_first(tmp_path, monkeypatch):
+    monkeypatch.setattr(ideas.config, "data_dir", lambda: tmp_path)
+    monkeypatch.setattr(ideas.config, "settings", lambda: {"accounts": {"A": {"handle": "goycoon", "formats": {"chuyennha": {"share": 1}}}}})
+    row = {"format": "chuyennha", "account": "A", "first_line": ""}
+    (tmp_path / "ideas.jsonl").write_text("".join(json.dumps({**row, "id": i, "idea": i, "season": s, **more}) + "\n" for i, s, more in (
+        ("TH-A01", "", {}), ("TH-A02", "Tết", {}), ("TH-A-C1-000", "", {"script": "taken back"}))), encoding="utf-8")
+    team = tmp_path / "team"
+    team.mkdir()
+    (team / "TH-A-C1-001.json").write_text(json.dumps({**row, "id": "TH-A-C1-001", "engine": "Threads", "account": "@goycoon", "idea": "mới",
+        "script": ["Một."], "written_by": "Nhan", "check": {"by": "Dat", "verdict": "pass"}}), encoding="utf-8")
+    for _ in range(2):  # every day again: nothing doubles
+        assert ideas.import_team(team) == (1, [])
+        assert [x["id"] for x in ideas.load()] == ["TH-A-C1-001", "TH-A01", "TH-A02"]
+    shown = lambda season: [x[3:].split("]")[0] for x in ideas.for_prompt([], "A", ["chuyennha"], season).splitlines() if x.startswith("- [")]
+    assert shown("") == ["TH-A-C1-001", "TH-A01"]
+    assert shown("Tết 2027") == ["TH-A02", "TH-A-C1-001", "TH-A01"]
